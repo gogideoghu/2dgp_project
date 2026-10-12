@@ -1,0 +1,107 @@
+{
+  "legacy_defense": {
+    "games": 200,
+    "first_wins": 100,
+    "second_wins": 100,
+    "draws": 0,
+    "policy_wins": {
+      "tactical_skills": 200
+    },
+    "KO": 200,
+    "mean_end_turn": 8.17,
+    "attacker_order": {
+      "first": {
+        "games": 100,
+        "wins": 100,
+        "draws": 0
+      },
+      "second": {
+        "games": 100,
+        "wins": 100,
+        "draws": 0
+      }
+    },
+    "averages": {
+      "attacker": {
+        "move": 4.8,
+        "attack": 3.75,
+        "claim": 5.04,
+        "teleport": 3.485,
+        "territory": 4.44,
+        "hp": 10.335
+      },
+      "defender": {
+        "move": 0.0,
+        "attack": 0.0,
+        "claim": 16.41,
+        "teleport": 2.765,
+        "territory": 30.1,
+        "hp": 0.0
+      }
+    }
+  },
+  "metadata": {
+    "seeds": 50,
+    "games": 500,
+    "hashes": {
+      "game_model.py": "344ca780e1ac1081077410741cef11606e1ec937cc1fe2203b3b88465e95b055",
+      "balance_test.py": "ea67591a685335ec067663318da9a35a02016d23bb4a341ee675630b442cc81b",
+      "tactical_policy.py": "1f7741d6c6acc71bb5416fe4be4ea11712f2b7963e9b49bc143cb7203b61162c",
+      "defensive_policy.py": "0846b7042420835963c5b3d7bd1970d953a7292a9c22633bd986edeb0f48222b",
+      "defense_test.py": "4a6d864fe4d5de800444513e9eec9823aa5ea5f26cb49153a43f15fd58afb939"
+    }
+  },
+  "combo_aware_defense": {
+    "games": 200,
+    "first_wins": 100,
+    "second_wins": 100,
+    "draws": 0,
+    "policy_wins": {
+      "tactical_skills": 200
+    },
+    "KO": 200,
+    "mean_end_turn": 9.54,
+    "attacker_order": {
+      "first": {
+        "games": 100,
+        "wins": 100,
+        "draws": 0
+      },
+      "second": {
+        "games": 100,
+        "wins": 100,
+        "draws": 0
+      }
+    },
+    "averages": {
+      "attacker": {
+        "move": 4.93,
+        "attack": 3.71,
+        "claim": 8.25,
+        "teleport": 3.74,
+        "territory": 5.035,
+        "hp": 9.815
+      },
+      "defender": {
+        "move": 1.12,
+        "attack": 0.0,
+        "claim": 18.085,
+        "teleport": 3.395,
+        "territory": 35.795,
+        "hp": 0.0
+      }
+    }
+  },
+  "defense_mirror": {
+    "games": 100,
+    "first_wins": 11,
+    "second_wins": 86,
+    "draws": 3,
+    "policy_wins": {
+      "territory_defense": 97,
+      "draw": 3
+    },
+    "KO": 0,
+    "mean_end_turn": 20.0
+  }
+}

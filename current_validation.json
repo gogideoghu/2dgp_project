@@ -1,0 +1,15 @@
+{
+  "games": 12,
+  "first_wins": 12,
+  "second_wins": 0,
+  "draws": 0,
+  "unresolved": 0,
+  "policy_wins": {
+    "tactical": 12
+  },
+  "KO": 12,
+  "mean_end_turn": 7.0,
+  "minimum_end_turn": 7,
+  "maximum_end_turn": 7,
+  "scope": "12 integration matches, not a balanced-strategy win-rate study"
+}

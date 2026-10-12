@@ -1,0 +1,6659 @@
+{
+  "legacy_defense_tactical_skills_KO_False": {
+    "match": {
+      "suite": "legacy_defense",
+      "seed": 0,
+      "p0": "territory",
+      "p1": "tactical_skills",
+      "first": 0,
+      "winner": 1,
+      "winner_policy": "tactical_skills",
+      "first_won": false,
+      "draw": false,
+      "end_turn": 8,
+      "reason": "KO",
+      "territory0": 33,
+      "territory1": 4,
+      "hp0": 0,
+      "hp1": 11,
+      "move0": 0,
+      "attack0": 0,
+      "claim0": 18,
+      "teleport0": 2,
+      "move1": 4,
+      "attack1": 4,
+      "claim1": 5,
+      "teleport1": 3
+    },
+    "actions": [
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -4,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "move",
+        "target": [
+          3,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "move",
+        "target": [
+          2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "move",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "move",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -3,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          12,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          12,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          -4,
+          0
+        ],
+        "hp": [
+          9,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -2,
+          -2
+        ],
+        "hp": [
+          9,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          1,
+          1
+        ],
+        "hp": [
+          8,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          3,
+          0
+        ],
+        "hp": [
+          8,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          2,
+          0
+        ],
+        "hp": [
+          8,
+          11
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          8,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          8,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          8,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          8,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          1,
+          1
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          2,
+          0
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          -4,
+          1
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          -3
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          3
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          -1
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          -4,
+          0
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          -4,
+          1
+        ],
+        "hp": [
+          2,
+          11
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          -4,
+          1
+        ],
+        "hp": [
+          0,
+          11
+        ],
+        "cost": 0
+      }
+    ]
+  },
+  "legacy_defense_tactical_skills_KO_True": {
+    "match": {
+      "suite": "legacy_defense",
+      "seed": 0,
+      "p0": "territory",
+      "p1": "tactical_skills",
+      "first": 1,
+      "winner": 1,
+      "winner_policy": "tactical_skills",
+      "first_won": true,
+      "draw": false,
+      "end_turn": 7,
+      "reason": "KO",
+      "territory0": 22,
+      "territory1": 4,
+      "hp0": 0,
+      "hp1": 11,
+      "move0": 0,
+      "attack0": 0,
+      "claim0": 12,
+      "teleport0": 3,
+      "move1": 5,
+      "attack1": 4,
+      "claim1": 3,
+      "teleport1": 3
+    },
+    "actions": [
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "move",
+        "target": [
+          3,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "move",
+        "target": [
+          2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "move",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "move",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          -1
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -4,
+          1
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          -2
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 3,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          11,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 3,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          11,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 3,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          -4,
+          0
+        ],
+        "hp": [
+          8,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 3,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -2,
+          0
+        ],
+        "hp": [
+          8,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          1,
+          -2
+        ],
+        "hp": [
+          7,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          3,
+          0
+        ],
+        "hp": [
+          7,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          3,
+          0
+        ],
+        "hp": [
+          7,
+          11
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          7,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          7,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 5,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          2,
+          0
+        ],
+        "hp": [
+          7,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 5,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          3,
+          0
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 5,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          3,
+          0
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          -4,
+          2
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          2
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 7,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          -4,
+          0
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 7,
+        "player": 1,
+        "action": "move",
+        "target": [
+          -4,
+          1
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 7,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          -4,
+          2
+        ],
+        "hp": [
+          0,
+          11
+        ],
+        "cost": 1
+      }
+    ]
+  },
+  "combo_aware_defense_tactical_skills_KO_False": {
+    "match": {
+      "suite": "combo_aware_defense",
+      "seed": 0,
+      "p0": "territory_defense",
+      "p1": "tactical_skills",
+      "first": 0,
+      "winner": 1,
+      "winner_policy": "tactical_skills",
+      "first_won": false,
+      "draw": false,
+      "end_turn": 12,
+      "reason": "KO",
+      "territory0": 44,
+      "territory1": 2,
+      "hp0": 0,
+      "hp1": 10,
+      "move0": 2,
+      "attack0": 0,
+      "claim0": 23,
+      "teleport0": 5,
+      "move1": 6,
+      "attack1": 4,
+      "claim1": 11,
+      "teleport1": 4
+    },
+    "actions": [
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "move",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "move",
+        "target": [
+          3,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "move",
+        "target": [
+          2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "move",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -2,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          2,
+          0
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          0
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -2,
+          1
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          -2,
+          1
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          8,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          8,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          -4,
+          0
+        ],
+        "hp": [
+          8,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          8,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          1
+        ],
+        "hp": [
+          8,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          8,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          -1
+        ],
+        "hp": [
+          8,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          8,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          8,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          -4,
+          0
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -2,
+          -1
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          4,
+          0
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          2
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          2
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          3,
+          -1
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          4,
+          -1
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "move",
+        "target": [
+          -2,
+          0
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "move",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "move",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          3,
+          0
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          2,
+          1
+        ],
+        "hp": [
+          5,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          -3,
+          1
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "move",
+        "target": [
+          -3,
+          2
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          -2
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 10,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 10,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 10,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          -3,
+          2
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 10,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -3,
+          1
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          -2,
+          -2
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          1
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          0
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 12,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          -2
+        ],
+        "hp": [
+          1,
+          10
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 12,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          -1,
+          -2
+        ],
+        "hp": [
+          1,
+          10
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 12,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          -2,
+          -2
+        ],
+        "hp": [
+          0,
+          10
+        ],
+        "cost": 1
+      }
+    ]
+  },
+  "combo_aware_defense_tactical_skills_KO_True": {
+    "match": {
+      "suite": "combo_aware_defense",
+      "seed": 0,
+      "p0": "territory_defense",
+      "p1": "tactical_skills",
+      "first": 1,
+      "winner": 1,
+      "winner_policy": "tactical_skills",
+      "first_won": true,
+      "draw": false,
+      "end_turn": 9,
+      "reason": "KO",
+      "territory0": 33,
+      "territory1": 8,
+      "hp0": 0,
+      "hp1": 11,
+      "move0": 1,
+      "attack0": 0,
+      "claim0": 16,
+      "teleport0": 3,
+      "move1": 5,
+      "attack1": 4,
+      "claim1": 7,
+      "teleport1": 4
+    },
+    "actions": [
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "move",
+        "target": [
+          3,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "move",
+        "target": [
+          2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "move",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "move",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          1
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          -1
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 3,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          11,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 3,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          11,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 3,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          -4,
+          0
+        ],
+        "hp": [
+          8,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 3,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -2,
+          0
+        ],
+        "hp": [
+          8,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          7,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          3,
+          0
+        ],
+        "hp": [
+          7,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          7,
+          11
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          7,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          2,
+          0
+        ],
+        "hp": [
+          7,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 5,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          7,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 5,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          7,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 5,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 5,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          -2
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          1,
+          -2
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 7,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          -2
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 7,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          0,
+          -2
+        ],
+        "hp": [
+          4,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 7,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          1,
+          -2
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 7,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 8,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          0,
+          2
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 8,
+        "player": 0,
+        "action": "move",
+        "target": [
+          0,
+          3
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 8,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          2,
+          -1
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 8,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 8,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          3
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 9,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          -2,
+          4
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 9,
+        "player": 1,
+        "action": "move",
+        "target": [
+          -1,
+          3
+        ],
+        "hp": [
+          1,
+          11
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 9,
+        "player": 1,
+        "action": "attack",
+        "target": [
+          0,
+          3
+        ],
+        "hp": [
+          0,
+          11
+        ],
+        "cost": 1
+      }
+    ]
+  },
+  "defense_mirror_territory_defense_score_False": {
+    "match": {
+      "suite": "defense_mirror",
+      "seed": 0,
+      "p0": "territory_defense",
+      "p1": "territory_defense",
+      "first": 0,
+      "winner": 1,
+      "winner_policy": "territory_defense",
+      "first_won": false,
+      "draw": false,
+      "end_turn": 20,
+      "reason": "score",
+      "territory0": 18,
+      "territory1": 22,
+      "hp0": 12,
+      "hp1": 12,
+      "move0": 3,
+      "attack0": 0,
+      "claim0": 46,
+      "teleport0": 1,
+      "move1": 4,
+      "attack1": 0,
+      "claim1": 46,
+      "teleport1": 0
+    },
+    "actions": [
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "move",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "move",
+        "target": [
+          3,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "move",
+        "target": [
+          -4,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "move",
+        "target": [
+          3,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "move",
+        "target": [
+          -4,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 10,
+        "player": 1,
+        "action": "move",
+        "target": [
+          3,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 10,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 10,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 10,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 10,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 12,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 12,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 12,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 12,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 12,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 13,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 13,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 13,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 13,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 13,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 14,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 14,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 14,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 14,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 14,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          -2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 15,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          -4,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 15,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          -2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 15,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 15,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 15,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 16,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 16,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 16,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 16,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 16,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          -2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 17,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          -2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 17,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 17,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 17,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 17,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 18,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 18,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 18,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 18,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 18,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          -2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 19,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 19,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          -2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 19,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 19,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 19,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 20,
+        "player": 1,
+        "action": "move",
+        "target": [
+          3,
+          -2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 20,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 20,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 20,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 20,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          -2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      }
+    ]
+  },
+  "defense_mirror_territory_defense_score_True": {
+    "match": {
+      "suite": "defense_mirror",
+      "seed": 4,
+      "p0": "territory_defense",
+      "p1": "territory_defense",
+      "first": 1,
+      "winner": 1,
+      "winner_policy": "territory_defense",
+      "first_won": true,
+      "draw": false,
+      "end_turn": 20,
+      "reason": "score",
+      "territory0": 20,
+      "territory1": 26,
+      "hp0": 11,
+      "hp1": 12,
+      "move0": 4,
+      "attack0": 0,
+      "claim0": 44,
+      "teleport0": 2,
+      "move1": 0,
+      "attack1": 0,
+      "claim1": 45,
+      "teleport1": 5
+    },
+    "actions": [
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          3,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          2,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 1,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          3,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "move",
+        "target": [
+          -4,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 2,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 3,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          4,
+          -2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 3,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          4,
+          -2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 3,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 3,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 3,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 4,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 5,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          3,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 5,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 5,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 5,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 5,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 6,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 7,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 7,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 7,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 7,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 7,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 8,
+        "player": 0,
+        "action": "move",
+        "target": [
+          -3,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 8,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 8,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 8,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 8,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 9,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 9,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          -1,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 9,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 9,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 9,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 10,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 10,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 10,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 10,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 10,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 11,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -2,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 11,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 11,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 11,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 11,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 12,
+        "player": 0,
+        "action": "move",
+        "target": [
+          -3,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 12,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 12,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 12,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 12,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 13,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          3,
+          -3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 13,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          2,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 13,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          -2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 13,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 13,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 14,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 14,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 14,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 14,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 14,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 15,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 15,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 15,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 15,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 15,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 16,
+        "player": 0,
+        "action": "move",
+        "target": [
+          -2,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 16,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 16,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 16,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          0
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 16,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 17,
+        "player": 1,
+        "action": "teleport",
+        "target": [
+          -2,
+          4
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 17,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -3,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 17,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -3,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 17,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 17,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 18,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          -4,
+          0
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 18,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -3,
+          1
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 18,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          0
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 18,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 18,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 19,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 19,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 19,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -4,
+          2
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 19,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -3,
+          1
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 19,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 20,
+        "player": 0,
+        "action": "teleport",
+        "target": [
+          1,
+          -4
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 20,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          -2
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 20,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          1,
+          -1
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 20,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          2,
+          -1
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 20,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          0,
+          -2
+        ],
+        "hp": [
+          11,
+          12
+        ],
+        "cost": 0
+      }
+    ]
+  },
+  "defense_mirror_draw_score_False": {
+    "match": {
+      "suite": "defense_mirror",
+      "seed": 12,
+      "p0": "territory_defense",
+      "p1": "territory_defense",
+      "first": 0,
+      "winner": -1,
+      "winner_policy": "draw",
+      "first_won": false,
+      "draw": true,
+      "end_turn": 20,
+      "reason": "score",
+      "territory0": 13,
+      "territory1": 13,
+      "hp0": 12,
+      "hp1": 12,
+      "move0": 1,
+      "attack0": 0,
+      "claim0": 49,
+      "teleport0": 0,
+      "move1": 1,
+      "attack1": 0,
+      "claim1": 49,
+      "teleport1": 0
+    },
+    "actions": [
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "move",
+        "target": [
+          -4,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          -1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 1,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "move",
+        "target": [
+          3,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 2,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 3,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 4,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 5,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 6,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 7,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 8,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 9,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 10,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 10,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 10,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 10,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 10,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 11,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 12,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 12,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 12,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 12,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 12,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 13,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 13,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 13,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 13,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 13,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 14,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 14,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 14,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 14,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 14,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 15,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 15,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 15,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 15,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 15,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 16,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 16,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 16,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 16,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 16,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 17,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 17,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 17,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 17,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 17,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 18,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 18,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 18,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 18,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 18,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 19,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 19,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 19,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 19,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -2,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 19,
+        "player": 0,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      },
+      {
+        "turn": 20,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 4
+      },
+      {
+        "turn": 20,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          0,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 3
+      },
+      {
+        "turn": 20,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          2
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 2
+      },
+      {
+        "turn": 20,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          3
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 1
+      },
+      {
+        "turn": 20,
+        "player": 1,
+        "action": "claim",
+        "target": [
+          -1,
+          1
+        ],
+        "hp": [
+          12,
+          12
+        ],
+        "cost": 0
+      }
+    ]
+  }
+}
