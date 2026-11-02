@@ -1,0 +1,20 @@
+from pathlib import Path
+
+WIDTH, HEIGHT = 1280, 720
+GROUND_Y = 80
+PLAYER_START_X = WIDTH / 2
+PLAYER_START_Y = GROUND_Y
+MOVE_SPEED = 300.0
+GRAVITY = 1800.0
+JUMP_HEIGHT = 180.0
+JUMP_SPEED = (2 * GRAVITY * JUMP_HEIGHT) ** 0.5
+DASH_SPEED = 850.0
+DASH_DURATION = 0.16
+DASH_COOLDOWN = 0.6
+PLAYER_HEIGHT = 150
+COLLISION_WIDTH, COLLISION_HEIGHT = 48, 145
+IMAGE_PATH = Path(__file__).resolve().parent / 'dummy.png'
+# First standing pose, tightly cropped; pico2d uses bottom-left image coordinates.
+PLAYER_FRAME = (38, 363, 124, 300)
+BACKGROUND_COLOR = (40, 47, 61)
+GROUND_COLOR = (95, 114, 104)
