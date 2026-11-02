@@ -1,6 +1,6 @@
-# ARMORSHIFT — 1단계
+# vessel — 1단계
 
-이 저장소는 Python과 pico2d로 만드는 2D 게임 프로젝트의 새 작업 공간입니다.
+vessel은 Python과 pico2d로 만드는 2D 횡스크롤 메트로배니아 게임입니다.
 
 ## 개발 기준
 
