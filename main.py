@@ -1,22 +1,28 @@
 import pico2d as p
 import settings as s
 from player import Player
+from combat import Combat
 
 
-def handle_events(player):
+def handle_events(player, combat):
     running = True
     for event in p.get_events():
         if event.type == p.SDL_QUIT or (event.type == p.SDL_KEYDOWN and event.key == p.SDLK_ESCAPE):
             running = False
+        if event.type == p.SDL_KEYDOWN and event.key == p.SDLK_r:
+            player.__init__()
+            combat.__init__(player)
+        combat.handle_event(event)
         player.handle_event(event)
     return running
 
 
-def draw(player):
+def draw(player, combat, font):
     p.clear_canvas()
     p.draw_rectangle(0, 0, s.WIDTH - 1, s.HEIGHT - 1, *s.BACKGROUND_COLOR, filled=True)
     p.draw_rectangle(0, 0, s.WIDTH - 1, s.GROUND_Y, *s.GROUND_COLOR, filled=True)
     player.draw()
+    combat.draw(font)
     p.update_canvas()
 
 
@@ -24,13 +30,19 @@ def main(smoke_test=False):
     p.open_canvas(s.WIDTH, s.HEIGHT)
     try:
         player = Player()
+        combat = Combat(player)
+        font = p.load_font('C:/Windows/Fonts/consola.ttf', 18)
         previous = p.get_time()
+        accumulator = 0.0
         frames = 0
-        while handle_events(player):
+        while handle_events(player, combat):
             now = p.get_time()
             dt, previous = now - previous, now
-            player.update(dt)
-            draw(player)
+            accumulator += min(dt, .25)
+            while accumulator >= 1 / 120:
+                combat.update(1 / 120)
+                accumulator -= 1 / 120
+            draw(player, combat, font)
             p.delay(0.001)
             frames += 1
             if smoke_test and frames >= 5:

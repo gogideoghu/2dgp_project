@@ -1,0 +1,185 @@
+"""Flat combat sandbox. All values are provisional; no equipment UI yet."""
+from dataclasses import dataclass
+import pico2d as p
+import settings as s
+
+
+@dataclass(frozen=True)
+class Weapon:
+    name: str = 'Test sword'
+    damage: int = 25
+    defense: int = 0
+    attacks_per_second: float = 2
+    reach: float = 100
+    windup: float = .10
+    active: float = .12
+    move_multiplier: float = .4
+
+
+WEAPON = Weapon()
+MAX_HP = 100
+PARRY_WINDOW, PARRY_RECOVERY = .18, .35
+HIT_STUN, HIT_INVULNERABILITY = .18, .55
+DASH_INVULNERABILITY = .10
+ENEMY_DAMAGE, ENEMY_HP = 15, 75
+
+
+def overlaps(a, b):
+    return a[0] < b[2] and a[2] > b[0] and a[1] < b[3] and a[3] > b[1]
+
+
+def forward_box(x, y, facing, reach):
+    return (x, y + 20, x + reach, y + 115) if facing > 0 else (x - reach, y + 20, x, y + 115)
+
+
+class Enemy:
+    def __init__(self, x, kind):
+        self.x, self.y, self.kind = x, s.GROUND_Y, kind
+        self.hp = ENEMY_HP
+        self.state, self.timer = 'idle', 0.0
+        self.facing = -1
+        self.hit = False
+
+    def get_bb(self):
+        return self.x - 23, self.y, self.x + 23, self.y + 110
+
+    def hurt(self, damage):
+        self.hp = max(0, self.hp - damage)
+        self.state = 'dead' if self.hp == 0 else 'hurt'
+        self.timer = .3
+
+    def update(self, dt, arena):
+        if self.hp == 0 or arena.hp == 0:
+            return
+        self.timer -= dt
+        if self.state in ('hurt', 'stunned', 'recover'):
+            if self.timer <= 0:
+                self.state = 'idle'
+            return
+        if self.state == 'windup':
+            if self.timer <= 0:
+                self.state, self.timer, self.hit = 'attack', .12, False
+                if self.kind == 'ranged':
+                    arena.projectiles.append([self.x, self.y + 65, self.facing * 330])
+            return
+        if self.state == 'attack':
+            if self.kind == 'melee' and not self.hit and overlaps(forward_box(self.x, self.y, self.facing, 85), arena.player.get_bb()):
+                self.hit = True
+                arena.receive_hit(self)
+            if self.state == 'attack' and self.timer <= 0:
+                self.state, self.timer = 'recover', .65
+            return
+        distance = arena.player.x - self.x
+        self.facing = 1 if distance >= 0 else -1
+        reach = 380 if self.kind == 'ranged' else 75
+        if abs(distance) > 550:
+            self.state = 'idle'
+        elif abs(distance) > reach:
+            self.state = 'chase'
+            self.x += self.facing * 100 * dt
+        else:
+            self.state, self.timer = 'windup', .65
+
+
+class Combat:
+    def __init__(self, player):
+        self.player = player
+        self.weapon = WEAPON
+        self.hp = MAX_HP
+        self.state, self.elapsed = 'idle', 0.0
+        self.invulnerable = 0.0
+        self.attack_facing = 1
+        self.hit_targets = set()
+        self.enemies = [Enemy(930, 'melee'), Enemy(240, 'ranged')]
+        self.projectiles = []
+        self.message = 'U: attack   SPACE: parry   SHIFT: dash   R: restart'
+
+    def handle_event(self, event):
+        if event.type != p.SDL_KEYDOWN or event.key in self.player.keys:
+            return
+        if self.hp == 0 or self.state != 'idle' or self.player.dash_remaining > 0:
+            return
+        if event.key == p.SDLK_u:
+            self.state, self.elapsed = 'attack', 0.0
+            self.attack_facing = self.player.facing
+            self.hit_targets.clear()
+        elif event.key == p.SDLK_SPACE:
+            self.state, self.elapsed = 'parry', 0.0
+
+    def attack_box(self):
+        return forward_box(self.player.x, self.player.y, self.attack_facing, self.weapon.reach)
+
+    def attack_active(self):
+        return self.state == 'attack' and self.weapon.windup <= self.elapsed < self.weapon.windup + self.weapon.active
+
+    def receive_hit(self, enemy=None):
+        if self.hp == 0 or self.invulnerable > 0:
+            return
+        if self.state == 'parry' and self.elapsed < PARRY_WINDOW:
+            self.state, self.elapsed = 'idle', 0.0
+            self.invulnerable = .15
+            self.message = 'PARRY! Counterattack now.'
+            if enemy:
+                enemy.state, enemy.timer = 'stunned', .9
+            return
+        if self.player.dash_remaining > s.DASH_DURATION - DASH_INVULNERABILITY:
+            return
+        self.hp = max(0, self.hp - max(1, ENEMY_DAMAGE - self.weapon.defense))
+        self.state, self.elapsed = ('dead' if self.hp == 0 else 'hurt'), 0.0
+        self.invulnerable = HIT_INVULNERABILITY
+        self.player.dash_remaining = 0.0
+        self.message = 'Defeated. Press R to restart.' if self.hp == 0 else 'HIT!'
+
+    def update(self, dt):
+        self.elapsed += dt
+        self.invulnerable = max(0, self.invulnerable - dt)
+        duration = {'attack': 1 / self.weapon.attacks_per_second,
+                    'parry': PARRY_WINDOW + PARRY_RECOVERY, 'hurt': HIT_STUN}
+        if self.state in duration and self.elapsed >= duration[self.state]:
+            self.state, self.elapsed = 'idle', 0.0
+        if self.state != 'idle':
+            self.player.dash_requested = False
+        original_x = self.player.x
+        keys = self.player.keys.copy()
+        if self.state in ('parry', 'hurt', 'dead'):
+            self.player.keys.difference_update((p.SDLK_a, p.SDLK_d))
+            self.player.jump_requested = False
+        self.player.update(dt)
+        self.player.keys = keys
+        if self.state == 'attack':
+            self.player.x = original_x + (self.player.x - original_x) * self.weapon.move_multiplier
+        if self.attack_active():
+            for enemy in self.enemies:
+                if enemy.hp and enemy not in self.hit_targets and overlaps(self.attack_box(), enemy.get_bb()):
+                    enemy.hurt(self.weapon.damage)
+                    self.hit_targets.add(enemy)
+        for enemy in self.enemies:
+            enemy.update(dt, self)
+        for shot in self.projectiles[:]:
+            shot[0] += shot[2] * dt
+            if overlaps((shot[0]-8, shot[1]-5, shot[0]+8, shot[1]+5), self.player.get_bb()):
+                self.receive_hit()
+                self.projectiles.remove(shot)
+            elif shot[0] < 0 or shot[0] > s.WIDTH:
+                self.projectiles.remove(shot)
+
+    def draw(self, font):
+        for enemy in self.enemies:
+            if not enemy.hp:
+                continue
+            color = (240, 170, 60) if enemy.state == 'windup' else (155, 65, 70)
+            if enemy.state in ('hurt', 'stunned'):
+                color = (160, 180, 240)
+            p.draw_rectangle(*enemy.get_bb(), *color, filled=True)
+            p.draw_rectangle(enemy.x-25, enemy.y+125, enemy.x-25+50*enemy.hp/ENEMY_HP, enemy.y+131, 220, 70, 70, filled=True)
+            font.draw(enemy.x-30, enemy.y+148, enemy.kind, (230, 230, 230))
+            if enemy.state == 'attack' and enemy.kind == 'melee':
+                p.draw_rectangle(*forward_box(enemy.x, enemy.y, enemy.facing, 85), 255, 80, 60)
+        for x, y, _ in self.projectiles:
+            p.draw_rectangle(x-8, y-5, x+8, y+5, 240, 180, 60, filled=True)
+        if self.attack_active():
+            p.draw_rectangle(*self.attack_box(), 240, 230, 140)
+        if self.state == 'parry' and self.elapsed < PARRY_WINDOW:
+            p.draw_rectangle(*self.player.get_bb(), 80, 200, 255)
+        font.draw(20, 58, f'HP {self.hp}/{MAX_HP}   {self.state.upper()}   {self.weapon.name}', (240, 240, 240))
+        font.draw(20, 27, self.message, (230, 230, 230))

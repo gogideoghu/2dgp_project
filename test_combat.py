@@ -1,0 +1,88 @@
+import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+import pico2d as p
+from player import Player
+from combat import Combat, Enemy, ENEMY_DAMAGE
+import settings as s
+
+
+class CombatTests(unittest.TestCase):
+    def setUp(self):
+        with patch('player.p.load_image'):
+            self.player = Player()
+        self.combat = Combat(self.player)
+        self.combat.enemies = []
+
+    def advance(self, seconds):
+        for _ in range(round(seconds * 120)):
+            self.combat.update(1 / 120)
+
+    def press(self, key):
+        event = SimpleNamespace(type=p.SDL_KEYDOWN, key=key)
+        self.combat.handle_event(event)
+        self.player.handle_event(event)
+
+    def test_attack_hits_once_and_only_forward(self):
+        front = Enemy(self.player.x+60, 'melee')
+        back = Enemy(self.player.x-60, 'melee')
+        self.combat.enemies = [front, back]
+        self.press(p.SDLK_u)
+        self.advance(.3)
+        self.assertEqual(front.hp, 50)
+        self.assertEqual(back.hp, 75)
+        self.advance(.25)
+        self.assertEqual(self.combat.state, 'idle')
+
+    def test_parry_success_failure_and_recovery(self):
+        enemy = Enemy(700, 'melee')
+        self.press(p.SDLK_SPACE)
+        self.combat.receive_hit(enemy)
+        self.assertEqual(self.combat.hp, 100)
+        self.assertEqual(enemy.state, 'stunned')
+        self.combat.invulnerable = 0
+        self.combat.state, self.combat.elapsed = 'parry', .2
+        self.combat.receive_hit()
+        self.assertEqual(self.combat.hp, 100 - ENEMY_DAMAGE)
+
+    def test_dash_invulnerability_and_death(self):
+        self.press(p.SDLK_LSHIFT)
+        self.advance(.02)
+        self.combat.receive_hit()
+        self.assertEqual(self.combat.hp, 100)
+        self.advance(.1)
+        self.combat.receive_hit()
+        self.assertEqual(self.combat.hp, 85)
+        self.combat.hp = 1
+        self.combat.invulnerable = 0
+        self.combat.receive_hit()
+        self.press(p.SDLK_d)
+        x = self.player.x
+        self.advance(.5)
+        self.assertEqual(self.player.x, x)
+        self.assertEqual(self.combat.state, 'dead')
+
+    def test_enemy_telegraph_and_projectile(self):
+        enemy = Enemy(self.player.x+150, 'ranged')
+        self.combat.enemies = [enemy]
+        self.advance(.4)
+        self.assertEqual(enemy.state, 'windup')
+        self.assertEqual(self.combat.hp, 100)
+        self.advance(1)
+        self.assertLess(self.combat.hp, 100)
+
+    def test_action_lock_and_enemy_death(self):
+        self.press(p.SDLK_u)
+        self.press(p.SDLK_LSHIFT)
+        self.advance(.02)
+        self.assertEqual(self.player.dash_remaining, 0)
+        enemy = Enemy(self.player.x+50, 'melee')
+        enemy.hurt(100)
+        self.combat.enemies = [enemy]
+        self.advance(2)
+        self.assertEqual(enemy.state, 'dead')
+        self.assertEqual(self.combat.hp, 100)
+
+
+if __name__ == '__main__':
+    unittest.main()
