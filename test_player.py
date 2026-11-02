@@ -61,6 +61,29 @@ class MovementTests(unittest.TestCase):
             self.assertAlmostEqual(x, results[0][0])
             self.assertAlmostEqual(y, results[0][1])
 
+    def test_animation_and_dash_facing(self):
+        self.key(p.SDLK_d)
+        self.player.update(.1)
+        self.assertEqual(self.player.animation, 'walk')
+        self.assertEqual(self.player.frame_index, 1)
+        self.key(p.SDLK_LSHIFT)
+        self.player.update(.02)
+        self.assertEqual(self.player.animation, 'dash')
+        first = self.player.frame_index
+        self.key(p.SDLK_d, False)
+        self.key(p.SDLK_a)
+        self.player.update(.04)
+        self.assertGreater(self.player.frame_index, first)
+        self.player.draw()
+        self.assertEqual(self.player.image.clip_composite_draw.call_args.args[5], '')
+        self.player.update(.2)
+        self.assertEqual(self.player.animation, 'walk')
+        self.player.draw()
+        self.assertEqual(self.player.image.clip_composite_draw.call_args.args[5], 'h')
+        self.key(p.SDLK_a, False)
+        self.player.update(.1)
+        self.assertEqual((self.player.animation, self.player.frame_index), ('idle', 0))
+
 
 if __name__ == '__main__':
     unittest.main()

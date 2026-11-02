@@ -13,6 +13,9 @@ class Player:
         self.jump_requested = self.dash_requested = False
         self.dash_remaining = self.cooldown = 0.0
         self.dash_direction = 1
+        self.animation = 'idle'
+        self.animation_time = 0.0
+        self.frame_index = 0
         self.display_height = s.PLAYER_HEIGHT
         self.display_width = self.display_height * s.PLAYER_FRAME[2] / s.PLAYER_FRAME[3]
 
@@ -59,8 +62,25 @@ class Player:
             self.y = s.GROUND_Y
             self.vy = 0.0
             self.is_grounded = True
+        self.update_animation(dt, direction)
+
+    def update_animation(self, dt, direction):
+        if self.dash_remaining > 0:
+            self.animation = 'dash'
+            self.animation_time = s.DASH_DURATION - self.dash_remaining
+            self.frame_index = min(len(s.DASH_FRAMES) - 1,
+                                   int(self.animation_time / s.DASH_DURATION * len(s.DASH_FRAMES)))
+            return
+        animation = 'walk' if direction and self.is_grounded else 'idle'
+        if animation != self.animation:
+            self.animation_time = 0.0
+        self.animation = animation
+        self.animation_time += dt
+        self.frame_index = int(self.animation_time * s.WALK_FPS) % len(s.WALK_FRAMES) if animation == 'walk' else 0
 
     def draw(self):
-        self.image.clip_composite_draw(*s.PLAYER_FRAME, 0, 'h' if self.facing < 0 else '',
+        frames = s.DASH_FRAMES if self.animation == 'dash' else s.WALK_FRAMES
+        facing = self.dash_direction if self.animation == 'dash' else self.facing
+        self.image.clip_composite_draw(*frames[self.frame_index], 0, 'h' if facing < 0 else '',
                                        self.x, self.y + self.display_height / 2,
                                        self.display_width, self.display_height)

@@ -14,7 +14,12 @@ DASH_COOLDOWN = 0.6
 PLAYER_HEIGHT = 150
 COLLISION_WIDTH, COLLISION_HEIGHT = 48, 145
 IMAGE_PATH = Path(__file__).resolve().parent / 'dummy.png'
-# First standing pose, tightly cropped; pico2d uses bottom-left image coordinates.
-PLAYER_FRAME = (38, 363, 124, 300)
+# Equal-width cells preserve the poses' original scale and horizontal alignment.
+# Both rows are anchored at their feet; coordinates use the bottom-left origin.
+SPRITE_HEIGHT = 309
+WALK_FRAMES = tuple((198 * i, 363, 198, SPRITE_HEIGHT) for i in range(8))
+DASH_FRAMES = tuple((198 * i, 0, 198, SPRITE_HEIGHT) for i in range(8))
+PLAYER_FRAME = WALK_FRAMES[0]
+WALK_FPS = 12.0
 BACKGROUND_COLOR = (40, 47, 61)
 GROUND_COLOR = (95, 114, 104)
