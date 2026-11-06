@@ -1,7 +1,7 @@
 import pico2d as p
 import settings as s
 from player import Player
-from combat import Combat
+from combat import Combat, Enemy
 from inventory import Inventory
 from world import World, SPAWN_X
 
@@ -9,7 +9,9 @@ from world import World, SPAWN_X
 def setup_map(player, combat, world):
     player.world = world
     player.x = SPAWN_X
-    combat.enemies.clear()
+    combat.enemies = [Enemy(x, kind) for x, kind in
+                      ((1050, 'melee'), (1670, 'melee'), (2160, 'melee'),
+                       (2390, 'ranged'), (2870, 'ranged'), (3440, 'melee'))]
     world.follow(player)
 
 
