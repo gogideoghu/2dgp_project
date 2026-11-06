@@ -1,6 +1,7 @@
-"""Display-only inventory. No equipment mutation or item selection."""
+"""Character selection and equipment display."""
 import pico2d as p
 import settings as s
+from characters import CHARACTERS
 
 
 class Inventory:
@@ -8,7 +9,7 @@ class Inventory:
         self.is_open = False
         self.tab_down = False
 
-    def handle_event(self, event, player):
+    def handle_event(self, event, player, combat=None):
         if event.type == p.SDL_KEYUP and event.key == p.SDLK_TAB:
             self.tab_down = False
             return True
@@ -22,6 +23,16 @@ class Inventory:
                 player.jump_requested = player.dash_requested = False
             return True
         if self.is_open:
+            selection = None
+            if event.type == p.SDL_KEYDOWN and not getattr(event, 'repeat', False):
+                selection = {p.SDLK_1: 0, p.SDLK_2: 1, p.SDLK_3: 2}.get(event.key)
+            if event.type == p.SDL_MOUSEBUTTONDOWN and event.button == p.SDL_BUTTON_LEFT:
+                y = s.HEIGHT - 1 - event.y
+                for index in range(3):
+                    if 810 <= event.x <= 1170 and 355-index*85 <= y <= 430-index*85:
+                        selection = index
+            if selection is not None and combat is not None:
+                combat.equip_character(CHARACTERS[selection])
             if event.type == p.SDL_KEYDOWN and event.key == p.SDLK_ESCAPE:
                 self.is_open = False
             return True
@@ -40,18 +51,19 @@ class Inventory:
         p.draw_rectangle(65, 75, 1215, 650, 126, 146, 165)
         text(90, 618, 'VESSEL / INVENTORY', (235, 203, 133))
         text(875, 618, 'TAB / ESC : Close')
-        text(90, 584, 'Game paused - equipment preview only', (149, 163, 182))
+        text(90, 584, 'Game paused - click a character or press 1 / 2 / 3', (149, 163, 182))
         for left, right in ((90, 360), (380, 770), (790, 1190)):
             box(left, 145, right, 555, (30, 39, 52))
         text(110, 526, 'CHARACTER')
         height = 240
-        width = height * s.PLAYER_FRAME[2] / s.PLAYER_FRAME[3]
-        player.image.clip_composite_draw(*s.PLAYER_FRAME, 0, '', 225, 365, width, height)
+        frame = player.character.frames[0]
+        width = height * frame[2] / frame[3]
+        player.image.clip_composite_draw(*frame, 0, '', 225, 365, width, height)
         text(110, 205, 'Current appearance')
         text(400, 526, 'EQUIPPED')
         text(400, 482, 'ARMOR', (235, 203, 133))
-        text(400, 450, 'Not equipped')
-        text(400, 418, 'Armor system coming later', (149, 163, 182))
+        text(400, 450, f'{player.character.name}   HP {combat.hp}/{combat.max_hp}')
+        text(400, 418, f'Move speed {player.character.speed:g} px/s', (149, 163, 182))
         text(400, 368, 'WEAPON', (235, 203, 133))
         weapon = combat.weapon
         text(400, 336, weapon.name)
@@ -60,10 +72,11 @@ class Inventory:
         text(400, 240, f'Range  {weapon.reach:g} px')
         text(400, 186, 'I / J / K : Not available', (149, 163, 182))
         text(810, 526, 'STORAGE')
-        text(810, 491, 'No inventory items yet', (149, 163, 182))
-        for row in range(3):
-            for col in range(4):
-                x, y = 810 + col * 91, 380 - row * 91
-                box(x, y, x + 76, y + 76, (21, 29, 40))
-                p.draw_rectangle(x, y, x + 76, y + 76, 65, 82, 101)
-        text(90, 109, 'Item selection and equipment changes are not implemented.', (149, 163, 182))
+        text(810, 491, 'SELECT CHARACTER', (149, 163, 182))
+        for index, character in enumerate(CHARACTERS):
+            y = 355 - index * 85
+            selected = character == player.character
+            box(810, y, 1170, y + 75, (57, 67, 78) if selected else (21, 29, 40))
+            text(825, y + 52, f'{index+1}  {character.name}' + ('  [ON]' if selected else ''))
+            text(825, y + 23, f'HP {character.max_hp} / Speed {character.speed:g}')
+        text(90, 109, 'Switching never heals. Current HP is capped at the new maximum.', (149, 163, 182))

@@ -85,7 +85,7 @@ class Combat:
     def __init__(self, player):
         self.player = player
         self.weapon = WEAPON
-        self.hp = MAX_HP
+        self.hp = player.character.max_hp
         self.state, self.elapsed = 'idle', 0.0
         self.invulnerable = 0.0
         self.attack_facing = 1
@@ -93,6 +93,14 @@ class Combat:
         self.enemies = [Enemy(930, 'melee'), Enemy(240, 'ranged')]
         self.projectiles = []
         self.message = 'U: attack   SPACE: parry   SHIFT: dash   R: restart'
+
+    @property
+    def max_hp(self):
+        return self.player.character.max_hp
+
+    def equip_character(self, character):
+        self.player.equip_character(character)
+        self.hp = min(self.hp, self.max_hp)
 
     def handle_event(self, event):
         if event.type != p.SDL_KEYDOWN or event.key in self.player.keys:
@@ -181,5 +189,5 @@ class Combat:
             p.draw_rectangle(*self.attack_box(), 240, 230, 140)
         if self.state == 'parry' and self.elapsed < PARRY_WINDOW:
             p.draw_rectangle(*self.player.get_bb(), 80, 200, 255)
-        font.draw(20, 58, f'HP {self.hp}/{MAX_HP}   {self.state.upper()}   {self.weapon.name}', (240, 240, 240))
+        font.draw(20, 58, f'HP {self.hp}/{self.max_hp}   {self.state.upper()}   {self.weapon.name}', (240, 240, 240))
         font.draw(20, 27, self.message, (230, 230, 230))

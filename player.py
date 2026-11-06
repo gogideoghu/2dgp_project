@@ -1,5 +1,6 @@
 import pico2d as p
 import settings as s
+from characters import CHARACTERS
 
 
 class Player:
@@ -18,6 +19,17 @@ class Player:
         self.frame_index = 0
         self.display_height = s.PLAYER_HEIGHT
         self.display_width = self.display_height * s.PLAYER_FRAME[2] / s.PLAYER_FRAME[3]
+        self.character = CHARACTERS[0]
+
+    def equip_character(self, character):
+        image = p.load_image(str(s.IMAGE_PATH.parent / (character.name + '.png')))
+        self.image = image
+        self.character = character
+        frame = character.frames[0]
+        self.display_width = self.display_height * frame[2] / frame[3]
+        self.animation, self.animation_time, self.frame_index = 'idle', 0.0, 0
+        margin = max(self.display_width, s.COLLISION_WIDTH) / 2
+        self.x = max(margin, min(s.WIDTH - margin, self.x))
 
     def handle_event(self, event):
         if event.type == p.SDL_KEYDOWN and event.key not in self.keys:
@@ -49,10 +61,10 @@ class Player:
             self.dash_direction = self.facing
         self.jump_requested = self.dash_requested = False
         dash_dt = min(dt, self.dash_remaining)
-        self.x += self.dash_direction * s.DASH_SPEED * dash_dt + direction * s.MOVE_SPEED * (dt - dash_dt)
+        self.x += self.dash_direction * s.DASH_SPEED * dash_dt + direction * self.character.speed * (dt - dash_dt)
         self.dash_remaining = max(0.0, self.dash_remaining - dt)
         self.cooldown = max(0.0, self.cooldown - dt)
-        self.vx = self.dash_direction * s.DASH_SPEED if self.dash_remaining > 0 else direction * s.MOVE_SPEED
+        self.vx = self.dash_direction * s.DASH_SPEED if self.dash_remaining > 0 else direction * self.character.speed
         margin = max(self.display_width, s.COLLISION_WIDTH) / 2
         self.x = max(margin, min(s.WIDTH - margin, self.x))
         if not self.is_grounded:
@@ -68,18 +80,18 @@ class Player:
         if self.dash_remaining > 0:
             self.animation = 'dash'
             self.animation_time = s.DASH_DURATION - self.dash_remaining
-            self.frame_index = min(len(s.DASH_FRAMES) - 1,
-                                   int(self.animation_time / s.DASH_DURATION * len(s.DASH_FRAMES)))
+            self.frame_index = min(len(self.character.dash_frames) - 1,
+                                   int(self.animation_time / s.DASH_DURATION * len(self.character.dash_frames)))
             return
         animation = 'walk' if direction and self.is_grounded else 'idle'
         if animation != self.animation:
             self.animation_time = 0.0
         self.animation = animation
         self.animation_time += dt
-        self.frame_index = int(self.animation_time * s.WALK_FPS) % len(s.WALK_FRAMES) if animation == 'walk' else 0
+        self.frame_index = int(self.animation_time * s.WALK_FPS) % len(self.character.frames) if animation == 'walk' else 0
 
     def draw(self):
-        frames = s.DASH_FRAMES if self.animation == 'dash' else s.WALK_FRAMES
+        frames = self.character.dash_frames if self.animation == 'dash' else self.character.frames
         facing = self.dash_direction if self.animation == 'dash' else self.facing
         self.image.clip_composite_draw(*frames[self.frame_index], 0, 'h' if facing < 0 else '',
                                        self.x, self.y + self.display_height / 2,

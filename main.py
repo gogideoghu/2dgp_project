@@ -11,7 +11,7 @@ def handle_events(player, combat, inventory):
         if event.type == p.SDL_QUIT:
             running = False
             continue
-        if inventory.handle_event(event, player):
+        if inventory.handle_event(event, player, combat):
             continue
         if event.type == p.SDL_QUIT or (event.type == p.SDL_KEYDOWN and event.key == p.SDLK_ESCAPE):
             running = False
