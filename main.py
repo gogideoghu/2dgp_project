@@ -3,6 +3,14 @@ import settings as s
 from player import Player
 from combat import Combat
 from inventory import Inventory
+from world import World, SPAWN_X
+
+
+def setup_map(player, combat, world):
+    player.world = world
+    player.x = SPAWN_X
+    combat.enemies.clear()
+    world.follow(player)
 
 
 def handle_events(player, combat, inventory):
@@ -16,8 +24,11 @@ def handle_events(player, combat, inventory):
         if event.type == p.SDL_QUIT or (event.type == p.SDL_KEYDOWN and event.key == p.SDLK_ESCAPE):
             running = False
         if event.type == p.SDL_KEYDOWN and event.key == p.SDLK_r:
+            world = player.world
             player.__init__()
             combat.__init__(player)
+            if world:
+                setup_map(player, combat, world)
         combat.handle_event(event)
         player.handle_event(event)
     return running
@@ -26,9 +37,15 @@ def handle_events(player, combat, inventory):
 def draw(player, combat, font, inventory):
     p.clear_canvas()
     p.draw_rectangle(0, 0, s.WIDTH - 1, s.HEIGHT - 1, *s.BACKGROUND_COLOR, filled=True)
-    p.draw_rectangle(0, 0, s.WIDTH - 1, s.GROUND_Y, *s.GROUND_COLOR, filled=True)
-    player.draw()
-    combat.draw(font)
+    camera_x = 0
+    if player.world:
+        player.world.follow(player)
+        player.world.draw()
+        camera_x = player.world.camera_x
+    else:
+        p.draw_rectangle(0, 0, s.WIDTH - 1, s.GROUND_Y, *s.GROUND_COLOR, filled=True)
+    player.draw(camera_x)
+    combat.draw(font, camera_x)
     inventory.draw(player, combat, font)
     p.update_canvas()
 
@@ -38,6 +55,7 @@ def main(smoke_test=False):
     try:
         player = Player()
         combat = Combat(player)
+        setup_map(player, combat, World())
         inventory = Inventory()
         font = p.load_font('C:/Windows/Fonts/consola.ttf', 18)
         previous = p.get_time()

@@ -147,7 +147,7 @@ class Combat:
             self.state, self.elapsed = 'idle', 0.0
         if self.state != 'idle':
             self.player.dash_requested = False
-        original_x = self.player.x
+        original_x, original_y = self.player.x, self.player.y
         keys = self.player.keys.copy()
         if self.state in ('parry', 'hurt', 'dead'):
             self.player.keys.difference_update((p.SDLK_a, p.SDLK_d))
@@ -156,6 +156,8 @@ class Combat:
         self.player.keys = keys
         if self.state == 'attack':
             self.player.x = original_x + (self.player.x - original_x) * self.weapon.move_multiplier
+            if self.player.world:
+                self.player.world.resolve(self.player, original_x, original_y)
         if self.attack_active():
             for enemy in self.enemies:
                 if enemy.hp and enemy not in self.hit_targets and overlaps(self.attack_box(), enemy.get_bb()):
@@ -171,23 +173,25 @@ class Combat:
             elif shot[0] < 0 or shot[0] > s.WIDTH:
                 self.projectiles.remove(shot)
 
-    def draw(self, font):
+    def draw(self, font, camera_x=0):
+        def rectangle(left, bottom, right, top, *args, **kwargs):
+            p.draw_rectangle(left-camera_x, bottom, right-camera_x, top, *args, **kwargs)
         for enemy in self.enemies:
             if not enemy.hp:
                 continue
             color = (240, 170, 60) if enemy.state == 'windup' else (155, 65, 70)
             if enemy.state in ('hurt', 'stunned'):
                 color = (160, 180, 240)
-            p.draw_rectangle(*enemy.get_bb(), *color, filled=True)
-            p.draw_rectangle(enemy.x-25, enemy.y+125, enemy.x-25+50*enemy.hp/ENEMY_HP, enemy.y+131, 220, 70, 70, filled=True)
-            font.draw(enemy.x-30, enemy.y+148, enemy.kind, (230, 230, 230))
+            rectangle(*enemy.get_bb(), *color, filled=True)
+            rectangle(enemy.x-25, enemy.y+125, enemy.x-25+50*enemy.hp/ENEMY_HP, enemy.y+131, 220, 70, 70, filled=True)
+            font.draw(enemy.x-30-camera_x, enemy.y+148, enemy.kind, (230, 230, 230))
             if enemy.state == 'attack' and enemy.kind == 'melee':
-                p.draw_rectangle(*forward_box(enemy.x, enemy.y, enemy.facing, 85), 255, 80, 60)
+                rectangle(*forward_box(enemy.x, enemy.y, enemy.facing, 85), 255, 80, 60)
         for x, y, _ in self.projectiles:
-            p.draw_rectangle(x-8, y-5, x+8, y+5, 240, 180, 60, filled=True)
+            rectangle(x-8, y-5, x+8, y+5, 240, 180, 60, filled=True)
         if self.attack_active():
-            p.draw_rectangle(*self.attack_box(), 240, 230, 140)
+            rectangle(*self.attack_box(), 240, 230, 140)
         if self.state == 'parry' and self.elapsed < PARRY_WINDOW:
-            p.draw_rectangle(*self.player.get_bb(), 80, 200, 255)
+            rectangle(*self.player.get_bb(), 80, 200, 255)
         font.draw(20, 58, f'HP {self.hp}/{self.max_hp}   {self.state.upper()}   {self.weapon.name}', (240, 240, 240))
         font.draw(20, 27, self.message, (230, 230, 230))
