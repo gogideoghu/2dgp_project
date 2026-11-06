@@ -1,0 +1,60 @@
+import unittest
+from unittest.mock import Mock, patch
+
+from characters import CHARACTERS
+from player import Player
+import settings as s
+
+
+class AnimationTests(unittest.TestCase):
+    def setUp(self):
+        loader = patch('player.p.load_image', side_effect=lambda path: Mock(name=path))
+        loader.start()
+        self.addCleanup(loader.stop)
+        self.player = Player()
+
+    def test_air_wall_and_landing_transitions_for_each_character(self):
+        player = self.player
+        for character in CHARACTERS:
+            player.equip_character(character)
+            player.is_grounded = False
+            player.vy = 400
+            player.update_animation(.06, 1)
+            self.assertEqual((player.animation, player.frame_index), ('jump', 1))
+            player.vy = -50
+            player.update_animation(.01, 1)
+            self.assertEqual(player.animation, 'fall')
+            player.wall_side = -1
+            player.update_animation(.25, 1)
+            self.assertEqual((player.animation, player.frame_index), ('wall', 1))
+            player.draw()
+            args = player.images['actions'].clip_composite_draw.call_args.args
+            self.assertEqual(args[5], 'h')
+            self.assertAlmostEqual(args[6] - args[8] / 2, player.x - s.COLLISION_WIDTH / 2)
+            player.wall_side = 0
+            player.fast_falling = True
+            player.update_animation(.01, 0)
+            self.assertEqual(player.animation, 'fast_fall')
+            player.is_grounded = True
+            player.fast_falling = False
+            player.update_animation(.01, 0)
+            self.assertEqual(player.animation, 'land')
+            player.update_animation(.2, 0)
+            player.update_animation(.01, 0)
+            self.assertEqual(player.animation, 'idle')
+
+    def test_sheets_feet_and_collision_are_independent(self):
+        player = self.player
+        original_box = player.get_bb()
+        for state, count in (('idle', 1), ('walk', 6), ('dash', 4), ('jump', 3),
+                             ('fall', 1), ('fast_fall', 1), ('wall_jump', 1), ('land', 1)):
+            for index in range(count):
+                player.animation, player.frame_index = state, index
+                player.draw(10)
+                sheet, frame, reference = player.character.sprite(state, index)
+                args = player.images[sheet].clip_composite_draw.call_args.args
+                self.assertEqual(args[:4], frame)
+                self.assertAlmostEqual(args[6], player.x - 10)
+                self.assertAlmostEqual(args[7] - args[9] / 2, player.y)
+                self.assertAlmostEqual(args[8] / args[9], frame[2] / frame[3])
+                self.assertEqual(player.get_bb(), original_box)

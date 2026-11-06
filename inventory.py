@@ -58,9 +58,9 @@ class Inventory:
             box(left, 145, right, 555, (30, 39, 52))
         text(110, 526, 'CHARACTER')
         height = 240
-        frame = player.character.frames[0]
+        frame = player.character.idle_frame
         width = height * frame[2] / frame[3]
-        player.image.clip_composite_draw(*frame, 0, '', 225, 365, width, height)
+        player.images['idle'].clip_composite_draw(*frame, 0, '', 225, 365, width, height)
         text(110, 205, 'Current appearance')
         text(400, 526, 'EQUIPPED')
         text(400, 482, 'ARMOR', (235, 203, 133))

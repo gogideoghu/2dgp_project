@@ -1,0 +1,24 @@
+# Vessel 캐릭터 애니메이션
+
+- `dummy.png`: 마지막 세 첨부 이미지 중 이동 시트로 교체한 6프레임 걷기.
+- `chain.png`, `tail.png`: 기존 투명 걷기 시트 유지.
+- `dummy_idle.png`, `chain_idle.png`, `tail_idle.png`: 새 정지 자세. 인벤토리에도 사용.
+- `dummy_actions.png`, `chain_actions.png`, `tail_actions.png`: 4열 × 3행 동작 시트.
+- `sprite_frames.json`: 실제 출력 이미지에서 측정한 프레임 좌표 (pico2d 좌하단 기준).
+
+동작 시트의 첫 행은 점프 준비·상승·하강·착지, 둘째 행은 벽 밀착 두 자세·급강하·벽점프,
+셋째 행은 대시 4프레임이다. 왼쪽 방향은 좌우 반전한다. 벽 밀착은 손이 벽에 맞도록 정렬한다.
+점프 준비와 착지는 시각 효과이며 물리/입력에 지연을 추가하지 않는다.
+각 시트의 기준 신장으로 동일 비율 확대/축소하고 프레임의 아래쪽을 발 좌표에 맞춘다.
+포즈에 따른 표시 크기 변화는 충돌 박스에 영향을 주지 않는다.
+
+배경 제거는 imagegen으로 각 첨부 이미지에 적용하고 RGBA 출력 그대로 저장했다.
+사용 프롬프트: “Remove only the white background to true transparent alpha. Preserve all original
+character poses, armor details, colors, silhouettes, relative positions, layout and aspect ratio.
+Do not add or rearrange poses. No shadows or checkerboard. Remove any tiny isolated red annotation dot.”
+원본 다운로드/클립보드 파일은 수정하지 않았다. 이미지 처리 결과는 원본과 해상도가 다르므로
+원본 크기를 전제로 프레임 좌표를 계산하지 않는다.
+
+실행: `python main.py` / 검사: `python -m unittest discover -v`, `python main.py --smoke-test`.
+기존 대시점프, 같은 벽 반복 벽점프, 공중 S 두 번 급강하, tail 상승 공격,
+chain 착지 광역 공격과 테스트 맵의 적은 유지된다.

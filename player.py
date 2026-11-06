@@ -6,7 +6,6 @@ from characters import CHARACTERS
 
 class Player:
     def __init__(self):
-        self.image = p.load_image(str(s.IMAGE_PATH))
         self.x, self.y = s.PLAYER_START_X, s.PLAYER_START_Y
         self.vx = self.vy = 0.0
         self.is_grounded = self.y <= s.GROUND_Y
@@ -19,7 +18,6 @@ class Player:
         self.animation_time = 0.0
         self.frame_index = 0
         self.display_height = s.PLAYER_HEIGHT
-        self.display_width = self.display_height * s.PLAYER_FRAME[2] / s.PLAYER_FRAME[3]
         self.character = CHARACTERS[0]
         self.world = None
         self.wall_side = 0
@@ -29,13 +27,19 @@ class Player:
         self.down_tap_timer = 0.0
         self.fast_falling = False
         self.fast_fall_requested = False
+        self.equip_character(self.character)
 
     def equip_character(self, character):
-        image = p.load_image(str(s.IMAGE_PATH.parent / (character.name + '.png')))
-        self.image = image
+        self.images = {kind: p.load_image(str(s.IMAGE_PATH.parent / (
+            character.name + ('' if kind == 'walk' else '_' + kind) + '.png')))
+            for kind in ('walk', 'idle', 'actions')}
+        self.image = self.images['walk']
         self.character = character
-        frame = character.frames[0]
-        self.display_width = self.display_height * frame[2] / frame[3]
+        # Reserve enough room for the widest pose at the outer world boundaries.
+        self.display_width = max(self.display_height * frame[2] / reference
+                                 for state, count in (('idle', 1), ('walk', 6), ('dash', 4))
+                                 for index in range(count)
+                                 for _, frame, reference in [character.sprite(state, index)])
         self.animation, self.animation_time, self.frame_index = 'idle', 0.0, 0
         margin = max(self.display_width, s.COLLISION_WIDTH) / 2
         self.x = max(margin, min((self.world.width if self.world else s.WIDTH) - margin, self.x))
@@ -140,16 +144,35 @@ class Player:
             self.frame_index = min(len(self.character.dash_frames) - 1,
                                    int(self.animation_time / s.DASH_DURATION * len(self.character.dash_frames)))
             return
-        animation = 'walk' if direction and self.is_grounded else 'idle'
+        if self.wall_side:
+            animation = 'wall'
+        elif not self.is_grounded:
+            animation = ('fast_fall' if self.fast_falling else
+                         'wall_jump' if self.wall_release > 0 and self.vy > 0 else
+                         'jump' if self.vy > 0 else 'fall')
+        elif self.animation in ('jump', 'fall', 'fast_fall', 'wall_jump', 'wall'):
+            animation = 'land'
+        elif self.animation == 'land' and self.animation_time < s.LANDING_POSE_TIME:
+            animation = 'land'
+        else:
+            animation = 'walk' if direction else 'idle'
         if animation != self.animation:
             self.animation_time = 0.0
         self.animation = animation
         self.animation_time += dt
         self.frame_index = int(self.animation_time * s.WALK_FPS) % len(self.character.frames) if animation == 'walk' else 0
+        if animation == 'wall':
+            self.frame_index = int(self.animation_time * s.WALL_POSE_FPS) % 2
+        elif animation == 'jump':
+            self.frame_index = 0 if self.animation_time < .05 else (1 if self.vy > 120 else 2)
 
     def draw(self, camera_x=0):
-        frames = self.character.dash_frames if self.animation == 'dash' else self.character.frames
+        sheet, frame, reference = self.character.sprite(self.animation, self.frame_index)
         facing = self.dash_direction if self.animation == 'dash' else self.facing
-        self.image.clip_composite_draw(*frames[self.frame_index], 0, 'h' if facing < 0 else '',
-                                       self.x - camera_x, self.y + self.display_height / 2,
-                                       self.display_width, self.display_height)
+        width, height = frame[2] * self.display_height / reference, frame[3] * self.display_height / reference
+        x = self.x - camera_x
+        if self.animation == 'wall':
+            facing = self.wall_side
+            x += self.wall_side * (s.COLLISION_WIDTH - width) / 2
+        self.images[sheet].clip_composite_draw(*frame, 0, 'h' if facing < 0 else '',
+                                               x, self.y + height / 2, width, height)
