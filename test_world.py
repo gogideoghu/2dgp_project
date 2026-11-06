@@ -45,7 +45,7 @@ class WorldTests(unittest.TestCase):
                     player.update(1/120)
                     self.assertLessEqual(player.x + s.COLLISION_WIDTH/2, left)
                     self.assertLess(player.y, top)
-                self.assertEqual(player.y, s.GROUND_Y)
+                self.assertLess(player.y, top)
 
     def test_walk_off_and_camera_and_swap(self):
         player = self.make_player(CHARACTERS[0])

@@ -152,6 +152,7 @@ class Combat:
         if self.state in ('parry', 'hurt', 'dead'):
             self.player.keys.difference_update((p.SDLK_a, p.SDLK_d))
             self.player.jump_requested = False
+            self.player.fast_fall_requested = False
         self.player.update(dt)
         self.player.keys = keys
         if self.state == 'attack':

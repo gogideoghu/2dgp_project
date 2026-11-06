@@ -21,6 +21,8 @@ class Inventory:
                 self.is_open = not self.is_open
                 player.keys.clear()
                 player.jump_requested = player.dash_requested = False
+                player.fast_fall_requested = False
+                player.down_tap_timer = 0.0
             return True
         if self.is_open:
             selection = None

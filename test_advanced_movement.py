@@ -1,0 +1,92 @@
+import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
+import pico2d as p
+import settings as s
+from player import Player
+from world import World
+from characters import CHARACTERS
+
+
+class AdvancedMovementTests(unittest.TestCase):
+    def make(self):
+        with patch('player.p.load_image'):
+            return Player()
+
+    def press(self, player, key):
+        player.handle_event(SimpleNamespace(type=p.SDL_KEYUP, key=key))
+        player.handle_event(SimpleNamespace(type=p.SDL_KEYDOWN, key=key))
+
+    def advance(self, player, seconds):
+        for _ in range(round(seconds * 120)):
+            player.update(1/120)
+
+    def test_dash_jump_boost_and_expiration(self):
+        for direction, key in ((1, p.SDLK_d), (-1, p.SDLK_a)):
+            player = self.make()
+            player.facing = direction
+            self.press(player, p.SDLK_LSHIFT)
+            self.advance(player, .18)
+            x = player.x
+            self.press(player, p.SDLK_w)
+            self.advance(player, .15)
+            self.assertGreater((player.x-x)*direction, 60)
+            self.assertFalse(player.is_grounded)
+        player = self.make()
+        self.press(player, p.SDLK_LSHIFT)
+        self.advance(player, .5)
+        self.press(player, p.SDLK_w)
+        player.update(1/120)
+        self.assertEqual(player.air_boost, 0)
+
+    def test_same_wall_repeat_for_each_character(self):
+        for character in CHARACTERS:
+            player = self.make()
+            player.character = character
+            player.world = World()
+            player.x, player.y = 2576, 100
+            player.is_grounded = False
+            player.keys = {p.SDLK_d}
+            self.advance(player, .05)
+            self.assertEqual(player.wall_side, 1)
+            y = player.y
+            self.advance(player, .5)
+            self.assertEqual(player.y, y)
+            for _ in range(3):
+                y = player.y
+                self.press(player, p.SDLK_w)
+                self.advance(player, .5)
+                self.assertGreater(player.y, y + 50)
+                self.assertEqual(player.wall_side, 1)
+
+    def test_double_s_from_wall_and_landing(self):
+        player = self.make()
+        player.world = World()
+        player.x, player.y = 2576, 400
+        player.is_grounded = False
+        player.world.attach_wall(player)
+        self.press(player, p.SDLK_s)
+        self.advance(player, .1)
+        self.assertFalse(player.fast_falling)
+        self.press(player, p.SDLK_s)
+        player.update(1/120)
+        self.assertTrue(player.fast_falling)
+        self.assertEqual(player.wall_side, 0)
+        self.assertLessEqual(player.vy, -s.FAST_FALL_SPEED)
+        self.advance(player, .5)
+        self.assertEqual(player.y, s.GROUND_Y)
+        self.assertFalse(player.fast_falling)
+
+    def test_fast_fall_platform_and_no_key_repeat(self):
+        player = self.make()
+        player.world = World()
+        player.x, player.y = 1315, 500
+        player.is_grounded = False
+        self.press(player, p.SDLK_s)
+        player.handle_event(SimpleNamespace(type=p.SDL_KEYDOWN, key=p.SDLK_s))
+        self.assertFalse(player.fast_fall_requested)
+        self.advance(player, .05)
+        self.press(player, p.SDLK_s)
+        self.advance(player, .4)
+        self.assertEqual(player.y, s.GROUND_Y + 140)
+        self.assertTrue(player.is_grounded)

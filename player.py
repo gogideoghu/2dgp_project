@@ -1,4 +1,5 @@
 import pico2d as p
+import math
 import settings as s
 from characters import CHARACTERS
 
@@ -21,6 +22,13 @@ class Player:
         self.display_width = self.display_height * s.PLAYER_FRAME[2] / s.PLAYER_FRAME[3]
         self.character = CHARACTERS[0]
         self.world = None
+        self.wall_side = 0
+        self.wall_release = 0.0
+        self.air_boost = 0.0
+        self.dash_jump_timer = 0.0
+        self.down_tap_timer = 0.0
+        self.fast_falling = False
+        self.fast_fall_requested = False
 
     def equip_character(self, character):
         image = p.load_image(str(s.IMAGE_PATH.parent / (character.name + '.png')))
@@ -35,8 +43,14 @@ class Player:
     def handle_event(self, event):
         if event.type == p.SDL_KEYDOWN and event.key not in self.keys:
             self.keys.add(event.key)
-            if event.key == p.SDLK_w and self.is_grounded:
+            if event.key == p.SDLK_w and (self.is_grounded or self.wall_side):
                 self.jump_requested = True
+            if event.key == p.SDLK_s and not self.is_grounded:
+                if self.down_tap_timer > 0:
+                    self.fast_fall_requested = True
+                    self.down_tap_timer = 0.0
+                else:
+                    self.down_tap_timer = s.FAST_FALL_TAP_WINDOW
             if event.key in (p.SDLK_LSHIFT, p.SDLK_RSHIFT):
                 self.dash_requested = True
         elif event.type == p.SDL_KEYUP:
@@ -44,6 +58,8 @@ class Player:
         elif event.type == p.SDL_WINDOWEVENT and event.event == p.SDL_WINDOWEVENT_FOCUS_LOST:
             self.keys.clear()
             self.jump_requested = self.dash_requested = False
+            self.fast_fall_requested = False
+            self.down_tap_timer = 0.0
 
     def get_bb(self):
         return (self.x - s.COLLISION_WIDTH / 2, self.y,
@@ -54,22 +70,48 @@ class Player:
         direction = int(p.SDLK_d in self.keys) - int(p.SDLK_a in self.keys)
         if direction:
             self.facing = direction
-        if self.jump_requested and self.is_grounded:
+        if self.jump_requested and (self.is_grounded or self.wall_side):
             self.vy = s.JUMP_SPEED
+            if self.wall_side and not self.is_grounded:
+                self.air_boost = -self.wall_side * s.WALL_JUMP_PUSH
+                self.wall_release = s.WALL_JUMP_RELEASE
+                self.wall_side = 0
+            elif self.dash_jump_timer > 0:
+                self.air_boost = self.dash_direction * s.DASH_JUMP_BOOST
+                self.dash_remaining = 0.0
+            self.dash_jump_timer = 0.0
+            self.fast_falling = False
             self.is_grounded = False
         if self.dash_requested and self.cooldown <= 0 and self.dash_remaining <= 0:
             self.dash_remaining = s.DASH_DURATION
             self.cooldown = s.DASH_COOLDOWN
             self.dash_direction = self.facing
+            self.dash_jump_timer = s.DASH_DURATION + s.DASH_JUMP_WINDOW
+            self.wall_release = s.WALL_JUMP_RELEASE
+            self.wall_side = 0
+            self.air_boost = 0.0
+        if self.fast_fall_requested and not self.is_grounded:
+            self.fast_falling = True
+            self.wall_side = 0
+            self.dash_remaining = 0.0
+            self.dash_jump_timer = 0.0
+            self.air_boost = 0.0
+            self.vy = -s.FAST_FALL_SPEED
+        self.fast_fall_requested = False
         self.jump_requested = self.dash_requested = False
         dash_dt = min(dt, self.dash_remaining)
         self.x += self.dash_direction * s.DASH_SPEED * dash_dt + direction * self.character.speed * (dt - dash_dt)
         self.dash_remaining = max(0.0, self.dash_remaining - dt)
         self.cooldown = max(0.0, self.cooldown - dt)
         self.vx = self.dash_direction * s.DASH_SPEED if self.dash_remaining > 0 else direction * self.character.speed
+        if not self.is_grounded:
+            decay = math.exp(-s.AIR_BOOST_DECAY * dt)
+            self.x += self.air_boost * (1 - decay) / s.AIR_BOOST_DECAY
+            self.air_boost *= decay
+            self.vx += self.air_boost
         margin = max(self.display_width, s.COLLISION_WIDTH) / 2
         self.x = max(margin, min((self.world.width if self.world else s.WIDTH) - margin, self.x))
-        if not self.is_grounded:
+        if not self.is_grounded and not self.wall_side:
             self.y += self.vy * dt - 0.5 * s.GRAVITY * dt * dt
             self.vy -= s.GRAVITY * dt
         if self.y <= s.GROUND_Y:
@@ -78,6 +120,17 @@ class Player:
             self.is_grounded = True
         if self.world:
             self.world.resolve(self, old_x, old_y)
+            if self.vx == 0:
+                self.air_boost = 0.0
+            self.world.attach_wall(self)
+        if self.is_grounded:
+            self.air_boost = 0.0
+            self.fast_falling = False
+            self.down_tap_timer = 0.0
+            self.wall_side = 0
+        self.wall_release = max(0.0, self.wall_release - dt)
+        self.dash_jump_timer = max(0.0, self.dash_jump_timer - dt)
+        self.down_tap_timer = max(0.0, self.down_tap_timer - dt)
         self.update_animation(dt, direction)
 
     def update_animation(self, dt, direction):

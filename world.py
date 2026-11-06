@@ -43,6 +43,25 @@ class World:
         if player.y <= s.GROUND_Y:
             player.y, player.vy, player.is_grounded = s.GROUND_Y, 0.0, True
 
+    def attach_wall(self, player):
+        player.wall_side = 0
+        if player.is_grounded or player.fast_falling or player.wall_release > 0 or player.vy > 0:
+            return
+        direction = int(p.SDLK_d in player.keys) - int(p.SDLK_a in player.keys)
+        half = s.COLLISION_WIDTH / 2
+        for left, bottom, right, top in self.walls:
+            if player.y >= top or player.y + s.COLLISION_HEIGHT <= bottom:
+                continue
+            if direction >= 0 and 0 <= left - (player.x + half) <= s.WALL_CONTACT_DISTANCE:
+                player.x, player.wall_side = left - half, 1
+            elif direction <= 0 and 0 <= player.x - half - right <= s.WALL_CONTACT_DISTANCE:
+                player.x, player.wall_side = right + half, -1
+            if player.wall_side:
+                player.vx = player.vy = player.air_boost = 0.0
+                player.dash_remaining = 0.0
+                player.dash_jump_timer = 0.0
+                return
+
     def draw(self):
         color = (155, 158, 163)
         p.draw_rectangle(-self.camera_x, 0, self.width-self.camera_x, s.GROUND_Y,
