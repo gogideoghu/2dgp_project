@@ -16,4 +16,7 @@ min(기존 현재 체력, 새 최대 체력)이다. 교체로 회복하거나 �
 tail.png는 Gemini_Generated_Image_58enup58enup58en (1).png,
 chain.png는 Gemini_Generated_Image_58enup58enup58en.png를 사용한다.
 추가 시트 위 행의 오른쪽 방향 6개 포즈를 이동과 대시에 사용하며 왼쪽 이동은 반전한다.
-원본 배경을 유지한다.
+chain/tail의 흰 배경은 내장 imagegen 도구로 알파 투명 처리했다.
+요청: 흰 배경과 팔다리 사이 빈 공간만 제거하고 12개 포즈와 배치를 유지한다.
+출력 크기는 1678×937이며 해당 크기에 맞게 프레임 좌표를 환산했다.
+게임과 인벤토리는 루트의 chain.png/tail.png 투명 PNG를 사용한다.
