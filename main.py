@@ -2,11 +2,17 @@ import pico2d as p
 import settings as s
 from player import Player
 from combat import Combat
+from inventory import Inventory
 
 
-def handle_events(player, combat):
+def handle_events(player, combat, inventory):
     running = True
     for event in p.get_events():
+        if event.type == p.SDL_QUIT:
+            running = False
+            continue
+        if inventory.handle_event(event, player):
+            continue
         if event.type == p.SDL_QUIT or (event.type == p.SDL_KEYDOWN and event.key == p.SDLK_ESCAPE):
             running = False
         if event.type == p.SDL_KEYDOWN and event.key == p.SDLK_r:
@@ -17,12 +23,13 @@ def handle_events(player, combat):
     return running
 
 
-def draw(player, combat, font):
+def draw(player, combat, font, inventory):
     p.clear_canvas()
     p.draw_rectangle(0, 0, s.WIDTH - 1, s.HEIGHT - 1, *s.BACKGROUND_COLOR, filled=True)
     p.draw_rectangle(0, 0, s.WIDTH - 1, s.GROUND_Y, *s.GROUND_COLOR, filled=True)
     player.draw()
     combat.draw(font)
+    inventory.draw(player, combat, font)
     p.update_canvas()
 
 
@@ -31,18 +38,22 @@ def main(smoke_test=False):
     try:
         player = Player()
         combat = Combat(player)
+        inventory = Inventory()
         font = p.load_font('C:/Windows/Fonts/consola.ttf', 18)
         previous = p.get_time()
         accumulator = 0.0
         frames = 0
-        while handle_events(player, combat):
+        while handle_events(player, combat, inventory):
             now = p.get_time()
             dt, previous = now - previous, now
-            accumulator += min(dt, .25)
+            if inventory.is_open:
+                accumulator = 0.0
+            else:
+                accumulator += min(dt, .25)
             while accumulator >= 1 / 120:
                 combat.update(1 / 120)
                 accumulator -= 1 / 120
-            draw(player, combat, font)
+            draw(player, combat, font, inventory)
             p.delay(0.001)
             frames += 1
             if smoke_test and frames >= 5:
