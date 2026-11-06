@@ -44,20 +44,49 @@ class AdvancedMovementTests(unittest.TestCase):
             player = self.make()
             player.character = character
             player.world = World()
-            player.x, player.y = 2576, 100
+            player.x, player.y = 2576, 150
             player.is_grounded = False
             player.keys = {p.SDLK_d}
             self.advance(player, .05)
             self.assertEqual(player.wall_side, 1)
             y = player.y
             self.advance(player, .5)
-            self.assertEqual(player.y, y)
+            self.assertAlmostEqual(player.y, y - s.WALL_SLIDE_SPEED * .5)
             for _ in range(3):
                 y = player.y
                 self.press(player, p.SDLK_w)
                 self.advance(player, .5)
                 self.assertGreater(player.y, y + 50)
                 self.assertEqual(player.wall_side, 1)
+
+    def test_wall_slide_both_sides_frame_rates_and_landing(self):
+        for x, side in ((2576, 1), (2754, -1)):
+            for fps in (30, 60, 144):
+                player = self.make()
+                player.world = World()
+                player.x, player.y = x, 400
+                player.is_grounded = False
+                player.world.attach_wall(player)
+                for _ in range(fps):
+                    player.update(1 / fps)
+                self.assertAlmostEqual(player.y, 400 - s.WALL_SLIDE_SPEED)
+                self.assertEqual(player.wall_side, side)
+                self.assertEqual(player.animation, 'wall')
+                self.assertEqual(player.x, x)
+                self.advance(player, 6)
+                self.assertEqual((player.y, player.vy, player.wall_side), (s.GROUND_Y, 0, 0))
+                self.assertTrue(player.is_grounded)
+
+    def test_moving_away_restores_gravity(self):
+        player = self.make()
+        player.world = World()
+        player.x, player.y = 2576, 400
+        player.is_grounded = False
+        player.world.attach_wall(player)
+        self.press(player, p.SDLK_a)
+        player.update(.1)
+        self.assertEqual(player.wall_side, 0)
+        self.assertLess(player.vy, -s.WALL_SLIDE_SPEED)
 
     def test_double_s_from_wall_and_landing(self):
         player = self.make()

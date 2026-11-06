@@ -57,7 +57,8 @@ class World:
             elif direction <= 0 and 0 <= player.x - half - right <= s.WALL_CONTACT_DISTANCE:
                 player.x, player.wall_side = right + half, -1
             if player.wall_side:
-                player.vx = player.vy = player.air_boost = 0.0
+                player.vx = player.air_boost = 0.0
+                player.vy = -s.WALL_SLIDE_SPEED
                 player.dash_remaining = 0.0
                 player.dash_jump_timer = 0.0
                 return

@@ -115,7 +115,13 @@ class Player:
             self.vx += self.air_boost
         margin = max(self.display_width, s.COLLISION_WIDTH) / 2
         self.x = max(margin, min((self.world.width if self.world else s.WIDTH) - margin, self.x))
-        if not self.is_grounded and not self.wall_side:
+        # Moving away releases the wall; jump/dash/fast fall already release it above.
+        if self.wall_side and direction == -self.wall_side:
+            self.wall_side = 0
+        if not self.is_grounded and self.wall_side:
+            self.vy = -s.WALL_SLIDE_SPEED
+            self.y += self.vy * dt
+        elif not self.is_grounded:
             self.y += self.vy * dt - 0.5 * s.GRAVITY * dt * dt
             self.vy -= s.GRAVITY * dt
         if self.y <= s.GROUND_Y:
