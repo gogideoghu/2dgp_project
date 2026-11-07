@@ -27,11 +27,11 @@ class Inventory:
         if self.is_open:
             selection = None
             if event.type == p.SDL_KEYDOWN and not getattr(event, 'repeat', False):
-                selection = {p.SDLK_1: 0, p.SDLK_2: 1, p.SDLK_3: 2}.get(event.key)
+                selection = {p.SDLK_1 + index: index for index in range(len(CHARACTERS))}.get(event.key)
             if event.type == p.SDL_MOUSEBUTTONDOWN and event.button == p.SDL_BUTTON_LEFT:
                 y = s.HEIGHT - 1 - event.y
-                for index in range(3):
-                    if 810 <= event.x <= 1170 and 355-index*85 <= y <= 430-index*85:
+                for index in range(len(CHARACTERS)):
+                    if 810 <= event.x <= 1170 and 430-index*60 <= y <= 482-index*60:
                         selection = index
             if selection is not None and combat is not None:
                 combat.equip_character(CHARACTERS[selection])
@@ -53,7 +53,7 @@ class Inventory:
         p.draw_rectangle(65, 75, 1215, 650, 126, 146, 165)
         text(90, 618, 'VESSEL / INVENTORY', (235, 203, 133))
         text(875, 618, 'TAB / ESC : Close')
-        text(90, 584, 'Game paused - click a character or press 1 / 2 / 3', (149, 163, 182))
+        text(90, 584, 'Game paused - click a character or press 1 / 2 / 3 / 4 / 5', (149, 163, 182))
         for left, right in ((90, 360), (380, 770), (790, 1190)):
             box(left, 145, right, 555, (30, 39, 52))
         text(110, 526, 'CHARACTER')
@@ -76,9 +76,9 @@ class Inventory:
         text(810, 526, 'STORAGE')
         text(810, 491, 'SELECT CHARACTER', (149, 163, 182))
         for index, character in enumerate(CHARACTERS):
-            y = 355 - index * 85
+            y = 430 - index * 60
             selected = character == player.character
-            box(810, y, 1170, y + 75, (57, 67, 78) if selected else (21, 29, 40))
-            text(825, y + 52, f'{index+1}  {character.name}' + ('  [ON]' if selected else ''))
-            text(825, y + 23, f'HP {character.max_hp} / Speed {character.speed:g}')
+            box(810, y, 1170, y + 52, (57, 67, 78) if selected else (21, 29, 40))
+            text(825, y + 32, f'{index+1}  {character.name}' + ('  [ON]' if selected else ''))
+            text(825, y + 11, f'HP {character.max_hp} / Speed {character.speed:g}')
         text(90, 109, 'Switching never heals. Current HP is capped at the new maximum.', (149, 163, 182))

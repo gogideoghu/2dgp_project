@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import math
 import pico2d as p
 import settings as s
+from characters import atlas_frame
 
 
 @dataclass(frozen=True)
@@ -458,13 +459,11 @@ class Combat:
                                   else (self.player.x, self.player.y + s.COLLISION_HEIGHT * .55))
             p.draw_line(source_x-camera_x, source_y-camera_y, hook['x']-camera_x, hook['y']-camera_y,
                         72, 220, 220)
-            if Combat._grapple_hook_image is None:
-                Combat._grapple_hook_image = p.load_image(str(s.IMAGE_PATH.parent / 'tail_grapple_hook.png'))
-            frame = GRAPPLE_HOOK_FRAMES[0 if hook['phase'] == 'flying' else 1]
+            frame = atlas_frame('tail', 'hook', GRAPPLE_HOOK_FRAMES[0 if hook['phase'] == 'flying' else 1])
             height = 38
             width = frame[2] * height / GRAPPLE_HOOK_REFERENCE_HEIGHT
             angle = (0 if hook['direction'] > 0 else math.pi) if hook['phase'] == 'flying' else math.atan2(hook['y'] - source_y, hook['x'] - source_x)
-            Combat._grapple_hook_image.clip_composite_draw(*frame, angle, '', hook['x']-camera_x,
-                                                            hook['y']-camera_y, width, height)
+            self.player.images['atlas'].clip_composite_draw(*frame, angle, '', hook['x']-camera_x,
+                                                             hook['y']-camera_y, width, height)
         font.draw(20, 58, f'HP {self.hp}/{self.max_hp}   {self.state.upper()}   {self.weapon.name}', (240, 240, 240))
         font.draw(20, 27, self.message, (230, 230, 230))

@@ -5,13 +5,14 @@ import pico2d as p
 from player import Player
 from combat import Combat
 from characters import CHARACTERS
+from characters import ATLAS_MANIFEST
 from inventory import Inventory
 
 
 class CharacterTests(unittest.TestCase):
     def setUp(self):
         self.loader = patch('player.p.load_image')
-        self.loader.start()
+        self.load_image = self.loader.start()
         self.addCleanup(self.loader.stop)
         self.player = Player()
         self.combat = Combat(self.player)
@@ -39,7 +40,25 @@ class CharacterTests(unittest.TestCase):
             distances.append(self.player.x - 640)
             self.player.draw()
             self.assertLess(self.player.frame_index, len(character.frames))
-        self.assertEqual(distances, [30, 36, 43])
+        self.assertEqual(distances, [30, 36, 43, 33, 40])
+
+    def test_each_character_loads_one_atlas_with_safe_sheet_gaps(self):
+        for character in CHARACTERS:
+            self.load_image.reset_mock()
+            self.player.equip_character(character)
+            self.assertEqual(self.load_image.call_count, 1)
+            self.assertTrue(self.load_image.call_args.args[0].endswith(character.name + '_atlas.png'))
+            sheets = list(ATLAS_MANIFEST[character.name]['sheets'].values())
+            for index, first in enumerate(sheets):
+                for second in sheets[index + 1:]:
+                    first_right, second_right = first['x'] + first['width'], second['x'] + second['width']
+                    first_bottom, second_bottom = first['top'] + first['height'], second['top'] + second['height']
+                    horizontal_overlap = first['x'] < second_right and second['x'] < first_right
+                    vertical_overlap = first['top'] < second_bottom and second['top'] < first_bottom
+                    if horizontal_overlap:
+                        self.assertGreaterEqual(max(second['top'] - first_bottom, first['top'] - second_bottom), 64)
+                    if vertical_overlap:
+                        self.assertGreaterEqual(max(second['x'] - first_right, first['x'] - second_right), 64)
 
     def test_inventory_keyboard_and_mouse(self):
         ui = Inventory()
@@ -47,6 +66,6 @@ class CharacterTests(unittest.TestCase):
         ui.handle_event(SimpleNamespace(type=p.SDL_KEYDOWN, key=p.SDLK_3), self.player, self.combat)
         self.assertEqual(self.player.character.name, 'tail')
         ui.handle_event(SimpleNamespace(type=p.SDL_MOUSEBUTTONDOWN, button=p.SDL_BUTTON_LEFT,
-                                       x=900, y=719-390), self.player, self.combat)
+                                       x=900, y=719-455), self.player, self.combat)
         self.assertEqual(self.player.character.name, 'dummy')
         self.assertEqual(self.combat.hp, 50)

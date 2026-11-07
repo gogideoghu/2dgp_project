@@ -31,14 +31,12 @@ class Player:
         self.equip_character(self.character)
 
     def equip_character(self, character):
-        self.images = {kind: p.load_image(str(s.IMAGE_PATH.parent / (
-            character.name + ('' if kind == 'walk' else '_' + kind) + '.png')))
-            for kind in ('walk', 'idle', 'actions', 'combat')}
-        if character.air_combat_frames:
-            self.images['air_combat'] = p.load_image(str(s.IMAGE_PATH.parent / (character.name + '_air_combat.png')))
-        if character.skill_frames:
-            self.images['skill'] = p.load_image(str(s.IMAGE_PATH.parent / (character.name + '_grapple_cast.png')))
-        self.image = self.images['walk']
+        atlas = p.load_image(str(s.IMAGE_PATH.parent / (character.name + '_atlas.png')))
+        # Sheet names remain aliases for draw code, but each alias shares one
+        # GPU texture.  A character switch therefore loads exactly one PNG.
+        self.images = {kind: atlas for kind in ('atlas', 'walk', 'idle', 'actions', 'combat',
+                                                  'air_combat', 'skill', 'hook')}
+        self.image = atlas
         self.character = character
         # Reserve enough room for the widest pose at the outer world boundaries.
         self.display_width = max(self.display_height * frame[2] / reference

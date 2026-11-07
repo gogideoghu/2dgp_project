@@ -1,0 +1,200 @@
+﻿{
+    "tail":  {
+                 "sheets":  {
+                                "hook":  {
+                                             "width":  1702,
+                                             "bottom":  2010,
+                                             "top":  1050,
+                                             "height":  924,
+                                             "x":  1200
+                                         },
+                                "walk":  {
+                                             "width":  1678,
+                                             "bottom":  3047,
+                                             "top":  0,
+                                             "height":  937,
+                                             "x":  1200
+                                         },
+                                "combat":  {
+                                               "width":  1674,
+                                               "bottom":  1005,
+                                               "top":  2040,
+                                               "height":  939,
+                                               "x":  1800
+                                           },
+                                "skill":  {
+                                              "width":  1672,
+                                              "bottom":  0,
+                                              "top":  3043,
+                                              "height":  941,
+                                              "x":  1800
+                                          },
+                                "idle":  {
+                                             "width":  1075,
+                                             "bottom":  2521,
+                                             "top":  0,
+                                             "height":  1463,
+                                             "x":  0
+                                         },
+                                "actions":  {
+                                                "width":  1678,
+                                                "bottom":  1007,
+                                                "top":  2040,
+                                                "height":  937,
+                                                "x":  0
+                                            },
+                                "air_combat":  {
+                                                   "width":  1690,
+                                                   "bottom":  10,
+                                                   "top":  3043,
+                                                   "height":  931,
+                                                   "x":  0
+                                               }
+                            },
+                 "width":  3474,
+                 "height":  3984
+             },
+    "chain":  {
+                  "sheets":  {
+                                 "air_combat":  {
+                                                    "width":  1687,
+                                                    "bottom":  0,
+                                                    "top":  2601,
+                                                    "height":  932,
+                                                    "x":  0
+                                                },
+                                 "actions":  {
+                                                 "width":  1679,
+                                                 "bottom":  996,
+                                                 "top":  1600,
+                                                 "height":  937,
+                                                 "x":  0
+                                             },
+                                 "idle":  {
+                                              "width":  1073,
+                                              "bottom":  2067,
+                                              "top":  0,
+                                              "height":  1466,
+                                              "x":  0
+                                          },
+                                 "combat":  {
+                                                "width":  1684,
+                                                "bottom":  999,
+                                                "top":  1600,
+                                                "height":  934,
+                                                "x":  1800
+                                            },
+                                 "walk":  {
+                                              "width":  1678,
+                                              "bottom":  2596,
+                                              "top":  0,
+                                              "height":  937,
+                                              "x":  1200
+                                          }
+                             },
+                  "width":  3484,
+                  "height":  3533
+              },
+    "dummy":  {
+                  "sheets":  {
+                                 "actions":  {
+                                                 "width":  1683,
+                                                 "bottom":  3,
+                                                 "top":  1600,
+                                                 "height":  935,
+                                                 "x":  0
+                                             },
+                                 "idle":  {
+                                              "width":  1028,
+                                              "bottom":  1008,
+                                              "top":  0,
+                                              "height":  1530,
+                                              "x":  0
+                                          },
+                                 "combat":  {
+                                                "width":  1676,
+                                                "bottom":  0,
+                                                "top":  1600,
+                                                "height":  938,
+                                                "x":  1800
+                                            },
+                                 "walk":  {
+                                              "width":  1697,
+                                              "bottom":  1611,
+                                              "top":  0,
+                                              "height":  927,
+                                              "x":  1200
+                                          }
+                             },
+                  "width":  3476,
+                  "height":  2538
+              },
+    "shock":  {
+                  "sheets":  {
+                                 "actions":  {
+                                                 "width":  1017,
+                                                 "bottom":  0,
+                                                 "top":  800,
+                                                 "height":  571,
+                                                 "x":  0
+                                             },
+                                 "idle":  {
+                                              "width":  481,
+                                              "bottom":  716,
+                                              "top":  0,
+                                              "height":  655,
+                                              "x":  0
+                                          },
+                                 "combat":  {
+                                                "width":  1017,
+                                                "bottom":  0,
+                                                "top":  800,
+                                                "height":  571,
+                                                "x":  1150
+                                            },
+                                 "walk":  {
+                                              "width":  1010,
+                                              "bottom":  811,
+                                              "top":  0,
+                                              "height":  560,
+                                              "x":  600
+                                          }
+                             },
+                  "width":  2167,
+                  "height":  1371
+              },
+    "gauntlet":  {
+                     "sheets":  {
+                                    "actions":  {
+                                                    "width":  1014,
+                                                    "bottom":  3,
+                                                    "top":  800,
+                                                    "height":  561,
+                                                    "x":  0
+                                                },
+                                    "idle":  {
+                                                 "width":  447,
+                                                 "bottom":  728,
+                                                 "top":  0,
+                                                 "height":  636,
+                                                 "x":  0
+                                             },
+                                    "combat":  {
+                                                   "width":  1001,
+                                                   "bottom":  0,
+                                                   "top":  800,
+                                                   "height":  564,
+                                                   "x":  1150
+                                               },
+                                    "walk":  {
+                                                 "width":  1007,
+                                                 "bottom":  805,
+                                                 "top":  0,
+                                                 "height":  559,
+                                                 "x":  600
+                                             }
+                                },
+                     "width":  2151,
+                     "height":  1364
+                 }
+}

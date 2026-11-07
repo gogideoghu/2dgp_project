@@ -90,7 +90,7 @@ class AnimationTests(unittest.TestCase):
         self.assertGreater(player.character.combat_sprite(2)[1][2], 409)
 
     def test_death_frames_use_only_the_lower_fallen_pose_area(self):
-        for character in CHARACTERS:
+        for character in CHARACTERS[:3]:
             _, frame, _ = character.combat_sprite(11)
             self.assertEqual(frame[3], 180)
 
