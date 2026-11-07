@@ -74,6 +74,21 @@ class AnimationTests(unittest.TestCase):
             dead_args = player.images['combat'].clip_composite_draw.call_args.args
             self.assertEqual(dead_args[:4], character.combat_sprite(11)[1])
 
+    def test_tail_attack_body_anchor_is_stable_and_hit_effect_is_not_clipped(self):
+        player = self.player
+        player.equip_character(CHARACTERS[2])
+        for index, elapsed in enumerate((.01, .09, .20)):
+            player.draw(combat_state='attack', combat_elapsed=elapsed)
+            args = player.images['combat'].clip_composite_draw.call_args.args
+            _, frame, reference = player.character.combat_sprite(index)
+            self.assertEqual(args[:4], frame)
+            self.assertAlmostEqual(args[6], player.x + player.character.combat_x_offset(index) * player.display_height / reference)
+        player.draw(combat_state='attack', combat_elapsed=.20, combat_facing=-1)
+        args = player.images['combat'].clip_composite_draw.call_args.args
+        _, _, reference = player.character.combat_sprite(2)
+        self.assertAlmostEqual(args[6], player.x - player.character.combat_x_offset(2) * player.display_height / reference)
+        self.assertGreater(player.character.combat_sprite(2)[1][2], 409)
+
     def test_tail_and_chain_air_attack_sheets_follow_combat_state(self):
         player = self.player
         player.equip_character(CHARACTERS[2])

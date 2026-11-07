@@ -192,6 +192,7 @@ class Player:
         elif self.character.name == 'tail' and combat_state == 'grapple_pull':
             skill_frame = 3 + min(2, int(combat_elapsed * 8))
         combat_frame = None
+        draw_x_offset = 0.0
         if skill_frame is not None:
             sheet, frame, reference = self.character.skill_sprite('grapple', skill_frame)
         elif air_combat_frame is not None:
@@ -209,11 +210,12 @@ class Player:
             sheet, frame, reference = self.character.sprite(self.animation, self.frame_index)
         elif skill_frame is None and air_combat_frame is None:
             sheet, frame, reference = self.character.combat_sprite(combat_frame)
+            draw_x_offset = self.character.combat_x_offset(combat_frame)
         facing = self.dash_direction if self.animation == 'dash' else self.facing
         if (combat_frame is not None or air_combat_frame is not None or skill_frame is not None) and combat_state in ('attack', 'grapple_cast', 'grapple_pull') and combat_facing is not None:
             facing = combat_facing
         width, height = frame[2] * self.display_height / reference, frame[3] * self.display_height / reference
-        x = self.x - camera_x
+        x = self.x - camera_x + facing * draw_x_offset * self.display_height / reference
         if self.animation == 'wall':
             facing = self.wall_side
             x += self.wall_side * (s.COLLISION_WIDTH - width) / 2

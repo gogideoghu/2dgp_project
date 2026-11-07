@@ -14,6 +14,7 @@ class Character:
     action_frames: tuple
     combat_frames: tuple
     combat_reference_height: float
+    combat_x_offsets: tuple
     air_combat_frames: tuple
     air_combat_reference_height: float
     skills: tuple
@@ -33,6 +34,10 @@ class Character:
 
     def combat_sprite(self, index):
         return 'combat', self.combat_frames[index], self.combat_reference_height
+
+    def combat_x_offset(self, index):
+        """Horizontal render-only offset in source pixels for a combat frame."""
+        return self.combat_x_offsets[index]
 
     def air_combat_sprite(self, index):
         return 'air_combat', self.air_combat_frames[index], self.air_combat_reference_height
@@ -63,6 +68,13 @@ COMBAT_FRAME_DATA = {
              (476, 6, 236, 307), (852, 9, 345, 304), (1267, 2, 404, 311)),
 }
 
+# Wide weapon and effect poses do not have their body at the crop's center.
+# Keep the body over the player's physical position while letting the effect
+# extend forward.  Offsets are source pixels and are scaled at draw time.
+COMBAT_X_OFFSETS = {
+    'tail': (88, -43, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+}
+
 AIR_COMBAT_FRAME_DATA = {
     'tail': ((90, 506, 327, 395), (564, 492, 542, 438), (1206, 469, 438, 450),
              (25, 11, 519, 426), (571, 51, 448, 354), (1186, 17, 374, 290)),
@@ -82,11 +94,16 @@ def character(name, hp, speed, skills):
     data = FRAME_DATA[name]
     actions = tuple(tuple(f) for f in data['actions'])
     combat = COMBAT_FRAME_DATA[name]
+    # The last basic tail hit frame contains the complete forward beam.  Its
+    # original crop cut the end off just before the next pose begins.
+    if name == 'tail':
+        combat = combat[:2] + ((847, 626, 458, 313),) + combat[3:]
     air_combat = AIR_COMBAT_FRAME_DATA.get(name, ())
     skill_frames = SKILL_FRAME_DATA.get(name, {})
     return Character(name, hp, speed, tuple(tuple(f) for f in data['walk']),
                      actions[8:12], tuple(data['idle'][0]), actions, combat,
-                     max(frame[3] for frame in combat), air_combat,
+                     max(frame[3] for frame in combat),
+                     COMBAT_X_OFFSETS.get(name, (0,) * len(combat)), air_combat,
                      max((frame[3] for frame in air_combat), default=0), skills, skill_frames)
 
 
