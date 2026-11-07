@@ -32,7 +32,7 @@ Do not add or rearrange poses. No shadows or checkerboard. Remove any tiny isola
 원본 크기를 전제로 프레임 좌표를 계산하지 않는다.
 
 실행: `python main.py` / 검사: `python -m unittest discover -v`, `python main.py --smoke-test`.
-기존 대시점프, 같은 벽 반복 벽점프, 공중 S 두 번 급강하, tail 상승 공격,
+기존 대시점프, 같은 벽 반복 벽점프, 공중 S 급강하, tail 상승 공격,
 chain 착지 광역 공격과 테스트 맵의 적은 유지된다.
 
 ## 전투 시트

@@ -107,23 +107,22 @@ class AdvancedMovementTests(unittest.TestCase):
             self.assertLess(player.vy, s.JUMP_SPEED - s.GRAVITY / 120, character.name)
             self.assertGreater(second_y, first_y, character.name)
 
-    def test_double_s_from_wall_and_landing(self):
-        player = self.make()
-        player.world = World()
-        player.x, player.y = 2576, 400
-        player.is_grounded = False
-        player.world.attach_wall(player)
-        self.press(player, p.SDLK_s)
-        self.advance(player, .1)
-        self.assertFalse(player.fast_falling)
-        self.press(player, p.SDLK_s)
-        player.update(1/120)
-        self.assertTrue(player.fast_falling)
-        self.assertEqual(player.wall_side, 0)
-        self.assertLessEqual(player.vy, -s.FAST_FALL_SPEED)
-        self.advance(player, .5)
-        self.assertEqual(player.y, s.GROUND_Y)
-        self.assertFalse(player.fast_falling)
+    def test_s_fast_falls_each_character_from_air_or_wall(self):
+        for character in CHARACTERS:
+            player = self.make()
+            player.character = character
+            player.world = World()
+            player.x, player.y = 2576, 400
+            player.is_grounded = False
+            player.world.attach_wall(player)
+            self.press(player, p.SDLK_s)
+            player.update(1/120)
+            self.assertTrue(player.fast_falling, character.name)
+            self.assertEqual(player.wall_side, 0, character.name)
+            self.assertLessEqual(player.vy, -s.FAST_FALL_SPEED, character.name)
+            self.advance(player, .5)
+            self.assertEqual(player.y, s.GROUND_Y, character.name)
+            self.assertFalse(player.fast_falling, character.name)
 
     def test_fast_fall_platform_and_no_key_repeat(self):
         player = self.make()
@@ -132,9 +131,8 @@ class AdvancedMovementTests(unittest.TestCase):
         player.is_grounded = False
         self.press(player, p.SDLK_s)
         player.handle_event(SimpleNamespace(type=p.SDL_KEYDOWN, key=p.SDLK_s))
-        self.assertFalse(player.fast_fall_requested)
+        self.assertTrue(player.fast_fall_requested)
         self.advance(player, .05)
-        self.press(player, p.SDLK_s)
         self.advance(player, .4)
         self.assertEqual(player.y, s.GROUND_Y + 140)
         self.assertTrue(player.is_grounded)

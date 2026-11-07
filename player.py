@@ -24,7 +24,6 @@ class Player:
         self.wall_release = 0.0
         self.air_boost = 0.0
         self.dash_jump_timer = 0.0
-        self.down_tap_timer = 0.0
         self.fast_falling = False
         self.fast_fall_requested = False
         self.air_jump_available = True
@@ -53,11 +52,7 @@ class Player:
             if event.key == p.SDLK_w and (self.is_grounded or self.wall_side or self.air_jump_available):
                 self.jump_requested = True
             if event.key == p.SDLK_s and not self.is_grounded:
-                if self.down_tap_timer > 0:
-                    self.fast_fall_requested = True
-                    self.down_tap_timer = 0.0
-                else:
-                    self.down_tap_timer = s.FAST_FALL_TAP_WINDOW
+                self.fast_fall_requested = True
             if event.key in (p.SDLK_LSHIFT, p.SDLK_RSHIFT):
                 self.dash_requested = True
         elif event.type == p.SDL_KEYUP:
@@ -66,7 +61,6 @@ class Player:
             self.keys.clear()
             self.jump_requested = self.dash_requested = False
             self.fast_fall_requested = False
-            self.down_tap_timer = 0.0
 
     def get_bb(self):
         return (self.x - s.COLLISION_WIDTH / 2, self.y,
@@ -142,11 +136,9 @@ class Player:
             self.air_boost = 0.0
             self.air_jump_available = True
             self.fast_falling = False
-            self.down_tap_timer = 0.0
             self.wall_side = 0
         self.wall_release = max(0.0, self.wall_release - dt)
         self.dash_jump_timer = max(0.0, self.dash_jump_timer - dt)
-        self.down_tap_timer = max(0.0, self.down_tap_timer - dt)
         self.update_animation(dt, direction)
 
     def update_animation(self, dt, direction):
