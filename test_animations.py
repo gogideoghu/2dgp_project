@@ -73,3 +73,20 @@ class AnimationTests(unittest.TestCase):
             player.draw(combat_state='dead')
             dead_args = player.images['combat'].clip_composite_draw.call_args.args
             self.assertEqual(dead_args[:4], character.combat_sprite(11)[1])
+
+    def test_tail_and_chain_air_attack_sheets_follow_combat_state(self):
+        player = self.player
+        player.equip_character(CHARACTERS[2])
+        player.is_grounded = False
+        player.facing = -1
+        player.draw(combat_state='attack', combat_elapsed=.25, combat_facing=1)
+        args = player.images['air_combat'].clip_composite_draw.call_args.args
+        self.assertEqual(args[:4], player.character.air_combat_sprite(2)[1])
+        self.assertEqual(args[5], '')
+        player.equip_character(CHARACTERS[1])
+        player.draw(combat_state='slam', combat_elapsed=.12)
+        args = player.images['air_combat'].clip_composite_draw.call_args.args
+        self.assertEqual(args[:4], player.character.air_combat_sprite(1)[1])
+        player.draw(combat_state='slam_recovery', combat_elapsed=.2)
+        args = player.images['air_combat'].clip_composite_draw.call_args.args
+        self.assertEqual(args[:4], player.character.air_combat_sprite(4)[1])

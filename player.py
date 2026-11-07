@@ -34,6 +34,8 @@ class Player:
         self.images = {kind: p.load_image(str(s.IMAGE_PATH.parent / (
             character.name + ('' if kind == 'walk' else '_' + kind) + '.png')))
             for kind in ('walk', 'idle', 'actions', 'combat')}
+        if character.air_combat_frames:
+            self.images['air_combat'] = p.load_image(str(s.IMAGE_PATH.parent / (character.name + '_air_combat.png')))
         self.image = self.images['walk']
         self.character = character
         # Reserve enough room for the widest pose at the outer world boundaries.
@@ -177,19 +179,28 @@ class Player:
             self.frame_index = 0 if self.animation_time < .05 else (1 if self.vy > 120 else 2)
 
     def draw(self, camera_x=0, camera_y=0, combat_state='idle', combat_elapsed=0.0, combat_facing=None):
+        air_combat_frame = None
+        if self.character.name == 'tail' and not self.is_grounded and combat_state == 'attack':
+            air_combat_frame = min(4, int(combat_elapsed * 10))
+        elif self.character.name == 'chain' and combat_state == 'slam':
+            air_combat_frame = min(2, int(combat_elapsed * 12))
+        elif self.character.name == 'chain' and combat_state == 'slam_recovery':
+            air_combat_frame = 3 + min(2, int(combat_elapsed / s.CHAIN_SLAM_RECOVERY * 3))
         combat_frame = None
-        if combat_state == 'attack':
+        if air_combat_frame is not None:
+            sheet, frame, reference = self.character.air_combat_sprite(air_combat_frame)
+        elif combat_state == 'attack':
             combat_frame = min(5, int(combat_elapsed * 12))
         elif combat_state == 'hurt':
             combat_frame = 8
         elif combat_state == 'dead':
             combat_frame = 11
-        if combat_frame is None:
+        if air_combat_frame is None and combat_frame is None:
             sheet, frame, reference = self.character.sprite(self.animation, self.frame_index)
-        else:
+        elif air_combat_frame is None:
             sheet, frame, reference = self.character.combat_sprite(combat_frame)
         facing = self.dash_direction if self.animation == 'dash' else self.facing
-        if combat_frame is not None and combat_state == 'attack' and combat_facing is not None:
+        if (combat_frame is not None or air_combat_frame is not None) and combat_state == 'attack' and combat_facing is not None:
             facing = combat_facing
         width, height = frame[2] * self.display_height / reference, frame[3] * self.display_height / reference
         x = self.x - camera_x

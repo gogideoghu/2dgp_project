@@ -14,6 +14,8 @@ class Character:
     action_frames: tuple
     combat_frames: tuple
     combat_reference_height: float
+    air_combat_frames: tuple
+    air_combat_reference_height: float
 
     def sprite(self, animation, index=0):
         """Return sheet, crop and scale reference; collision size stays independent."""
@@ -29,6 +31,9 @@ class Character:
 
     def combat_sprite(self, index):
         return 'combat', self.combat_frames[index], self.combat_reference_height
+
+    def air_combat_sprite(self, index):
+        return 'air_combat', self.air_combat_frames[index], self.air_combat_reference_height
 
 
 # Crops use pico2d's bottom-left coordinates, measured from the transparent assets.
@@ -52,14 +57,23 @@ COMBAT_FRAME_DATA = {
              (476, 6, 236, 307), (852, 9, 345, 304), (1267, 2, 404, 311)),
 }
 
+AIR_COMBAT_FRAME_DATA = {
+    'tail': ((90, 506, 327, 395), (564, 492, 542, 438), (1206, 469, 438, 450),
+             (25, 11, 519, 426), (571, 51, 448, 354), (1186, 17, 374, 290)),
+    'chain': ((85, 466, 293, 434), (562, 466, 563, 462), (1125, 466, 499, 464),
+              (87, 8, 475, 458), (562, 1, 563, 465), (1125, 11, 533, 455)),
+}
+
 
 def character(name, hp, speed):
     data = FRAME_DATA[name]
     actions = tuple(tuple(f) for f in data['actions'])
     combat = COMBAT_FRAME_DATA[name]
+    air_combat = AIR_COMBAT_FRAME_DATA.get(name, ())
     return Character(name, hp, speed, tuple(tuple(f) for f in data['walk']),
                      actions[8:12], tuple(data['idle'][0]), actions, combat,
-                     max(frame[3] for frame in combat))
+                     max(frame[3] for frame in combat), air_combat,
+                     max((frame[3] for frame in air_combat), default=0))
 
 
 CHARACTERS = tuple(character(*values) for values in
