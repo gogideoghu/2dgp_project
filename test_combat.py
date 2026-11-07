@@ -40,6 +40,13 @@ class CombatTests(unittest.TestCase):
         self.advance(.25)
         self.assertEqual(self.combat.state, 'idle')
 
+    def test_attack_ends_after_impact_without_recovery_animation(self):
+        self.press(p.SDLK_u)
+        self.advance(.21)
+        self.assertEqual(self.combat.state, 'attack')
+        self.advance(.02)
+        self.assertEqual(self.combat.state, 'idle')
+
     def test_parry_success_failure_and_recovery(self):
         enemy = Enemy(700, 'melee')
         self.press(p.SDLK_SPACE)

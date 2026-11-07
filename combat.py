@@ -18,6 +18,7 @@ class Weapon:
 
 
 WEAPON = Weapon()
+ATTACK_DURATION = s.ATTACK_ANIMATION_DURATION
 MAX_HP = 100
 PARRY_WINDOW, PARRY_RECOVERY = .18, .35
 HIT_STUN, HIT_INVULNERABILITY = .18, .55
@@ -367,7 +368,9 @@ class Combat:
             effect[4] -= dt
         self.effects[:] = [effect for effect in self.effects if effect[4] > 0]
         self.invulnerable = max(0, self.invulnerable - dt)
-        duration = {'attack': 1 / self.weapon.attacks_per_second,
+        # An attack ends at the final hit frame.  The remaining source-sheet
+        # frames are recovery poses and are deliberately not played.
+        duration = {'attack': ATTACK_DURATION,
                     'parry': PARRY_WINDOW + PARRY_RECOVERY, 'hurt': HIT_STUN,
                     'slam_recovery': s.CHAIN_SLAM_RECOVERY}
         if self.state in duration and self.elapsed >= duration[self.state]:

@@ -186,8 +186,6 @@ class Player:
             air_combat_frame = min(4, int(combat_elapsed * 10))
         elif self.character.name == 'chain' and combat_state == 'slam':
             air_combat_frame = min(2, int(combat_elapsed * 12))
-        elif self.character.name == 'chain' and combat_state == 'slam_recovery':
-            air_combat_frame = 3 + min(2, int(combat_elapsed / s.CHAIN_SLAM_RECOVERY * 3))
         skill_frame = None
         if self.character.name == 'tail' and combat_state == 'grapple_cast':
             skill_frame = min(2, int(combat_elapsed * 15))
@@ -199,7 +197,10 @@ class Player:
         elif air_combat_frame is not None:
             sheet, frame, reference = self.character.air_combat_sprite(air_combat_frame)
         elif combat_state == 'attack':
-            combat_frame = min(5, int(combat_elapsed * 12))
+            # Only windup and impact poses (the first three frames) are used.
+            # Recovery poses from the supplied sheet made every strike feel
+            # overly long before returning to the player's normal animation.
+            combat_frame = min(2, int(combat_elapsed / s.ATTACK_ANIMATION_DURATION * 3))
         elif combat_state == 'hurt':
             combat_frame = 8
         elif combat_state == 'dead':
