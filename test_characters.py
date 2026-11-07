@@ -42,23 +42,29 @@ class CharacterTests(unittest.TestCase):
             self.assertLess(self.player.frame_index, len(character.frames))
         self.assertEqual(distances, [30, 36, 43, 33, 40])
 
-    def test_each_character_loads_one_atlas_with_safe_sheet_gaps(self):
+    def test_each_character_loads_one_atlas_with_safe_frame_gaps(self):
         for character in CHARACTERS:
             self.load_image.reset_mock()
             self.player.equip_character(character)
             self.assertEqual(self.load_image.call_count, 1)
             self.assertTrue(self.load_image.call_args.args[0].endswith(character.name + '_atlas.png'))
-            sheets = list(ATLAS_MANIFEST[character.name]['sheets'].values())
-            for index, first in enumerate(sheets):
-                for second in sheets[index + 1:]:
-                    first_right, second_right = first['x'] + first['width'], second['x'] + second['width']
-                    first_bottom, second_bottom = first['top'] + first['height'], second['top'] + second['height']
-                    horizontal_overlap = first['x'] < second_right and second['x'] < first_right
-                    vertical_overlap = first['top'] < second_bottom and second['top'] < first_bottom
+            atlas = ATLAS_MANIFEST[character.name]
+            frames = list(atlas['frames'].values())
+            for index, first in enumerate(frames):
+                for second in frames[index + 1:]:
+                    first_right, second_right = first[0] + first[2], second[0] + second[2]
+                    first_top, second_top = first[1] + first[3], second[1] + second[3]
+                    horizontal_overlap = first[0] < second_right and second[0] < first_right
+                    vertical_overlap = first[1] < second_top and second[1] < first_top
                     if horizontal_overlap:
-                        self.assertGreaterEqual(max(second['top'] - first_bottom, first['top'] - second_bottom), 64)
+                        self.assertGreaterEqual(max(second[1] - first_top, first[1] - second_top), 128)
                     if vertical_overlap:
-                        self.assertGreaterEqual(max(second['x'] - first_right, first['x'] - second_right), 64)
+                        self.assertGreaterEqual(max(second[0] - first_right, first[0] - second_right), 128)
+            for x, y, width, height in frames:
+                self.assertGreaterEqual(x, 64)
+                self.assertGreaterEqual(y, 64)
+                self.assertLessEqual(x + width + 64, atlas['width'])
+                self.assertLessEqual(y + height + 64, atlas['height'])
 
     def test_inventory_keyboard_and_mouse(self):
         ui = Inventory()

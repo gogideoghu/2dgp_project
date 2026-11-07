@@ -71,7 +71,8 @@ dummy와 chain의 슬롯 및 J/K 슬롯은 이후 능력을 등록할 수 있도
 독립적으로 관리한다.
 
 각 캐릭터의 모든 포즈는 `*_atlas.png` 하나에 배치된다. 게임은 캐릭터 교체 때 아틀라스 PNG
-하나만 로드하며, 시트 사이에는 최소 64px 이상의 투명 여백을 두어 인접 동작이 출력되지 않는다.
+하나만 로드하며, 프레임마다 64px 투명 테두리(프레임 간 최소 128px)를 두어 인접 동작이
+출력되지 않는다.
 
 ### 전투와 적
 
@@ -106,8 +107,7 @@ world.py                 지형 충돌, 벽 밀착, 카메라
 characters.py            캐릭터 능력치와 아틀라스 프레임 선택
 inventory.py             Tab 인벤토리와 캐릭터 교체 UI
 settings.py              화면, 물리, 전투, 카메라 상수
-atlas_manifest.json      캐릭터 아틀라스의 시트 배치와 프레임 변환 정보
-tools/build_character_atlases.ps1  아틀라스 생성 도구
+atlas_manifest.json      캐릭터 아틀라스의 개별 프레임 좌표 정보
 test_*.py                이동·전투·캐릭터·맵 회귀 테스트
 ```
 

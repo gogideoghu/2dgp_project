@@ -3,10 +3,10 @@
 ## 런타임 아틀라스
 
 `dummy_atlas.png`, `chain_atlas.png`, `tail_atlas.png`, `gauntlet_atlas.png`, `shock_atlas.png`은
-캐릭터별 정지·이동·동작·전투 시트를 하나로 패킹한 런타임 텍스처다. 시트 간에는 최소 64px
-투명 여백을 확보해 인접 애니메이션 일부가 잘려 나오지 않는다. `characters.py`는
-`atlas_manifest.json`을 읽어 기존 프레임 좌표를 아틀라스 좌표로 변환하며, `Player`는 캐릭터당
-하나의 PNG만 로드한다.
+캐릭터별 정지·이동·동작·전투 시트를 하나로 패킹한 런타임 텍스처다. 각 **개별 프레임**의
+네 변에 64px 투명 테두리를 두어, 인접 프레임 간 간격이 최소 128px가 되게 했다.
+`characters.py`는 `atlas_manifest.json`의 프레임별 좌표를 읽으며, `Player`는 캐릭터당 하나의
+PNG만 로드한다.
 
 GAUNTLET과 SHOCK은 제공된 정지·이동·동작·전투 시트로 추가된 캐릭터다. 두 캐릭터는 현재
 기본 이동·점프·대시·벽 이동·기본 공격을 공유하고, 고유 공중 공격과 I/J/K 스킬은 예약 상태다.

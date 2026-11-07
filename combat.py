@@ -50,7 +50,6 @@ EFFECT_FRAMES = (
     (9, 64, 382, 246), (480, 20, 303, 250), (846, 79, 406, 231), (1346, 35, 280, 222),
 )
 EFFECT_REFERENCE_HEIGHT = 304
-GRAPPLE_HOOK_FRAMES = ((144, 462, 1381, 363), (144, 24, 1382, 438))
 GRAPPLE_HOOK_REFERENCE_HEIGHT = 438
 SKILL_KEYS = {p.SDLK_i: 0, p.SDLK_j: 1, p.SDLK_k: 2}
 
@@ -462,7 +461,7 @@ class Combat:
             source_x, source_y = self.grapple_source(hook['direction'])
             p.draw_line(source_x-camera_x, source_y-camera_y, hook['x']-camera_x, hook['y']-camera_y,
                         72, 220, 220)
-            frame = atlas_frame('tail', 'hook', GRAPPLE_HOOK_FRAMES[0 if hook['phase'] == 'flying' else 1])
+            frame = atlas_frame('tail', 'hook', 0 if hook['phase'] == 'flying' else 1)
             height = 38
             width = frame[2] * height / GRAPPLE_HOOK_REFERENCE_HEIGHT
             angle = (0 if hook['direction'] > 0 else math.pi) if hook['phase'] == 'flying' else math.atan2(hook['y'] - source_y, hook['x'] - source_x)
