@@ -23,3 +23,11 @@ Do not add or rearrange poses. No shadows or checkerboard. Remove any tiny isola
 실행: `python main.py` / 검사: `python -m unittest discover -v`, `python main.py --smoke-test`.
 기존 대시점프, 같은 벽 반복 벽점프, 공중 S 두 번 급강하, tail 상승 공격,
 chain 착지 광역 공격과 테스트 맵의 적은 유지된다.
+
+## 전투 시트
+
+`dummy_combat.png`, `chain_combat.png`, `tail_combat.png`은 기본 공격의 6프레임과
+피격·쓰러짐·사망 포즈를 제공한다. `melee_enemy.png`과 `ranged_enemy.png`은 각각
+대기·추적·공격 예고·공격·회복·피격·사망 포즈에 사용한다. `combat_effects.png`은
+명중, 급강하 착지, 패링, 원거리 발사 효과에 사용한다. 모든 전투 시트는 알파 투명 PNG이며,
+표시 프레임이 바뀌어도 기존 충돌 상자와 피해 판정은 변경하지 않는다.

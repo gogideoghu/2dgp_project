@@ -58,3 +58,18 @@ class AnimationTests(unittest.TestCase):
                 self.assertAlmostEqual(args[7] - args[9] / 2, player.y)
                 self.assertAlmostEqual(args[8] / args[9], frame[2] / frame[3])
                 self.assertEqual(player.get_bb(), original_box)
+
+    def test_combat_sheet_replaces_player_pose_without_changing_collision(self):
+        player = self.player
+        original_box = player.get_bb()
+        for character in CHARACTERS:
+            player.equip_character(character)
+            player.draw(combat_state='attack', combat_elapsed=.25, combat_facing=-1)
+            args = player.images['combat'].clip_composite_draw.call_args.args
+            _, frame, _ = character.combat_sprite(3)
+            self.assertEqual(args[:4], frame)
+            self.assertEqual(args[5], 'h')
+            self.assertEqual(player.get_bb(), original_box)
+            player.draw(combat_state='dead')
+            dead_args = player.images['combat'].clip_composite_draw.call_args.args
+            self.assertEqual(dead_args[:4], character.combat_sprite(11)[1])

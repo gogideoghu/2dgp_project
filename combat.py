@@ -32,6 +32,21 @@ MELEE_FRAMES = (
     (870, 22, 272, 290), (1261, 12, 313, 300),
 )
 MELEE_REFERENCE_HEIGHT = 313
+RANGED_DISPLAY_HEIGHT = 150
+RANGED_FRAMES = (
+    (122, 619, 217, 298), (339, 619, 339, 282), (678, 619, 309, 271),
+    (1016, 619, 339, 274), (1355, 619, 257, 275),
+    (112, 309, 284, 310), (460, 309, 387, 277), (847, 309, 379, 304),
+    (1345, 309, 283, 310), (112, 0, 281, 309), (461, 1, 300, 308),
+    (891, 1, 379, 308), (1270, 0, 320, 309),
+)
+RANGED_REFERENCE_HEIGHT = 310
+EFFECT_FRAMES = (
+    (69, 638, 303, 271), (469, 628, 340, 270), (891, 637, 345, 268), (1368, 659, 252, 223),
+    (48, 310, 334, 304), (452, 326, 359, 247), (904, 310, 308, 300), (1342, 327, 265, 241),
+    (9, 64, 382, 246), (480, 20, 303, 250), (846, 79, 406, 231), (1346, 35, 280, 222),
+)
+EFFECT_REFERENCE_HEIGHT = 304
 
 
 def overlaps(a, b):
@@ -44,6 +59,7 @@ def forward_box(x, y, facing, reach):
 
 class Enemy:
     _melee_image = None
+    _ranged_image = None
 
     def __init__(self, x, kind):
         self.x, self.y, self.kind = x, s.GROUND_Y, kind
@@ -68,31 +84,37 @@ class Enemy:
         self.state, self.timer = state, timer
 
     def sprite_frame(self):
+        frames = RANGED_FRAMES if self.kind == 'ranged' else MELEE_FRAMES
         if self.state == 'dead':
-            return MELEE_FRAMES[12]
+            return frames[12]
         if self.state == 'hurt':
-            return MELEE_FRAMES[10]
+            return frames[10]
         if self.state == 'stunned':
-            return MELEE_FRAMES[9]
+            return frames[9]
         if self.state == 'windup':
-            return MELEE_FRAMES[5]
+            return frames[5]
         if self.state == 'attack':
-            return MELEE_FRAMES[6]
+            return frames[6]
         if self.state == 'recover':
-            return MELEE_FRAMES[7 if self.animation_time < .32 else 8]
+            return frames[7 if self.animation_time < .32 else 8]
         if self.state == 'chase':
-            return MELEE_FRAMES[1 + int(self.animation_time * 10) % 4]
-        return MELEE_FRAMES[0]
+            return frames[1 + int(self.animation_time * 10) % 4]
+        return frames[0]
 
     def draw_sprite(self, camera_x, camera_y):
-        if Enemy._melee_image is None:
-            Enemy._melee_image = p.load_image(str(s.IMAGE_PATH.parent / 'melee_enemy.png'))
+        if self.kind == 'ranged':
+            if Enemy._ranged_image is None:
+                Enemy._ranged_image = p.load_image(str(s.IMAGE_PATH.parent / 'ranged_enemy.png'))
+            image, display_height, reference = Enemy._ranged_image, RANGED_DISPLAY_HEIGHT, RANGED_REFERENCE_HEIGHT
+        else:
+            if Enemy._melee_image is None:
+                Enemy._melee_image = p.load_image(str(s.IMAGE_PATH.parent / 'melee_enemy.png'))
+            image, display_height, reference = Enemy._melee_image, MELEE_DISPLAY_HEIGHT, MELEE_REFERENCE_HEIGHT
         frame = self.sprite_frame()
-        width = frame[2] * MELEE_DISPLAY_HEIGHT / MELEE_REFERENCE_HEIGHT
-        height = frame[3] * MELEE_DISPLAY_HEIGHT / MELEE_REFERENCE_HEIGHT
-        Enemy._melee_image.clip_composite_draw(*frame, 0, 'h' if self.facing < 0 else '',
-                                               self.x - camera_x, self.y - camera_y + height / 2,
-                                               width, height)
+        width = frame[2] * display_height / reference
+        height = frame[3] * display_height / reference
+        image.clip_composite_draw(*frame, 0, 'h' if self.facing < 0 else '',
+                                  self.x - camera_x, self.y - camera_y + height / 2, width, height)
 
     def update(self, dt, arena):
         if self.hp == 0 or arena.hp == 0:
@@ -109,6 +131,7 @@ class Enemy:
                 self.hit = False
                 if self.kind == 'ranged':
                     arena.projectiles.append([self.x, self.y + 65, self.facing * 330])
+                    arena.spawn_effect(self.x + self.facing * 55, self.y + 70, 10, 110, .12)
             return
         if self.state == 'attack':
             if (self.kind == 'melee' and not self.hit and overlaps(forward_box(self.x, self.y, self.facing, 85), arena.player.get_bb())
@@ -139,6 +162,8 @@ class Enemy:
 
 
 class Combat:
+    _effects_image = None
+
     def __init__(self, player):
         self.player = player
         self.weapon = WEAPON
@@ -149,6 +174,7 @@ class Combat:
         self.hit_targets = set()
         self.enemies = [Enemy(930, 'melee'), Enemy(240, 'ranged')]
         self.projectiles = []
+        self.effects = []
         self.impact_box = None
         self.impact_timer = 0.0
         self.message = 'U: attack   SPACE: parry   SHIFT: dash   R: restart'
@@ -188,6 +214,9 @@ class Combat:
     def attack_box(self):
         return forward_box(self.player.x, self.player.y, self.attack_facing, self.weapon.reach)
 
+    def spawn_effect(self, x, y, frame=0, size=110, duration=.16):
+        self.effects.append([x, y, frame, size, duration])
+
     def blocked(self, x1, x2, bottom, top):
         if not self.player.world:
             return False
@@ -202,6 +231,7 @@ class Combat:
         for enemy in self.enemies:
             if enemy.hp and overlaps(self.impact_box, enemy.get_bb()) and not self.blocked(x, enemy.x, y+1, y+95):
                 enemy.hurt(s.CHAIN_SLAM_DAMAGE)
+                self.spawn_effect(enemy.x, enemy.y + 55, 1, 150, .22)
         self.state, self.elapsed = 'slam_recovery', 0.0
 
     def attack_active(self):
@@ -216,6 +246,7 @@ class Combat:
             self.message = 'PARRY! Counterattack now.'
             if enemy:
                 enemy.state, enemy.timer = 'stunned', .9
+                self.spawn_effect(self.player.x, self.player.y + 70, 4, 140, .20)
             return
         if self.player.dash_remaining > s.DASH_DURATION - DASH_INVULNERABILITY:
             return
@@ -223,11 +254,15 @@ class Combat:
         self.state, self.elapsed = ('dead' if self.hp == 0 else 'hurt'), 0.0
         self.invulnerable = HIT_INVULNERABILITY
         self.player.dash_remaining = 0.0
+        self.spawn_effect(self.player.x, self.player.y + 70, 0, 115, .16)
         self.message = 'Defeated. Press R to restart.' if self.hp == 0 else 'HIT!'
 
     def update(self, dt):
         self.elapsed += dt
         self.impact_timer = max(0.0, self.impact_timer - dt)
+        for effect in self.effects:
+            effect[4] -= dt
+        self.effects[:] = [effect for effect in self.effects if effect[4] > 0]
         self.invulnerable = max(0, self.invulnerable - dt)
         duration = {'attack': 1 / self.weapon.attacks_per_second,
                     'parry': PARRY_WINDOW + PARRY_RECOVERY, 'hurt': HIT_STUN,
@@ -258,6 +293,7 @@ class Combat:
                         and not self.blocked(self.player.x, enemy.x, self.player.y+20, self.player.y+115)):
                     enemy.hurt(self.weapon.damage)
                     self.hit_targets.add(enemy)
+                    self.spawn_effect(enemy.x, enemy.y + 60, 0, 120, .18)
         for enemy in self.enemies:
             enemy.update(dt, self)
         for shot in self.projectiles[:]:
@@ -281,7 +317,7 @@ class Combat:
             color = (240, 170, 60) if enemy.state == 'windup' else (155, 65, 70)
             if enemy.state in ('hurt', 'stunned'):
                 color = (160, 180, 240)
-            if enemy.kind == 'melee':
+            if enemy.kind in ('melee', 'ranged'):
                 enemy.draw_sprite(camera_x, camera_y)
             else:
                 rectangle(*enemy.get_bb(), *color, filled=True)
@@ -291,6 +327,14 @@ class Combat:
                 rectangle(*forward_box(enemy.x, enemy.y, enemy.facing, 85), 255, 80, 60)
         for x, y, _ in self.projectiles:
             rectangle(x-8, y-5, x+8, y+5, 240, 180, 60, filled=True)
+        if self.effects:
+            if Combat._effects_image is None:
+                Combat._effects_image = p.load_image(str(s.IMAGE_PATH.parent / 'combat_effects.png'))
+            for x, y, index, size, _ in self.effects:
+                frame = EFFECT_FRAMES[index]
+                width = frame[2] * size / EFFECT_REFERENCE_HEIGHT
+                height = frame[3] * size / EFFECT_REFERENCE_HEIGHT
+                Combat._effects_image.clip_draw(*frame, x-camera_x, y-camera_y, width, height)
         if self.attack_active():
             rectangle(*self.attack_box(), 240, 230, 140)
         if self.state == 'slam':

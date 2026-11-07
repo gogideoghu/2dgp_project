@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import pico2d as p
 from player import Player
-from combat import Combat, Enemy, ENEMY_DAMAGE, ENEMY_HP, MELEE_FRAMES
+from combat import Combat, Enemy, ENEMY_DAMAGE, ENEMY_HP, MELEE_FRAMES, RANGED_FRAMES
 import settings as s
 
 
@@ -95,6 +95,18 @@ class CombatTests(unittest.TestCase):
         enemy.hurt(ENEMY_HP)
         self.assertEqual(enemy.sprite_frame(), MELEE_FRAMES[12])
         self.assertEqual(enemy.state, 'dead')
+
+    def test_ranged_frames_and_hit_effect_lifetime(self):
+        enemy = Enemy(700, 'ranged')
+        enemy.state = 'attack'
+        self.assertEqual(enemy.sprite_frame(), RANGED_FRAMES[6])
+        enemy.hurt(ENEMY_HP)
+        self.assertEqual(enemy.sprite_frame(), RANGED_FRAMES[12])
+        self.combat.spawn_effect(500, 200, duration=.1)
+        self.combat.update(.05)
+        self.assertEqual(len(self.combat.effects), 1)
+        self.combat.update(.06)
+        self.assertEqual(self.combat.effects, [])
 
 
 if __name__ == '__main__':

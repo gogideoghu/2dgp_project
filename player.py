@@ -33,7 +33,7 @@ class Player:
     def equip_character(self, character):
         self.images = {kind: p.load_image(str(s.IMAGE_PATH.parent / (
             character.name + ('' if kind == 'walk' else '_' + kind) + '.png')))
-            for kind in ('walk', 'idle', 'actions')}
+            for kind in ('walk', 'idle', 'actions', 'combat')}
         self.image = self.images['walk']
         self.character = character
         # Reserve enough room for the widest pose at the outer world boundaries.
@@ -176,9 +176,21 @@ class Player:
         elif animation == 'jump':
             self.frame_index = 0 if self.animation_time < .05 else (1 if self.vy > 120 else 2)
 
-    def draw(self, camera_x=0, camera_y=0):
-        sheet, frame, reference = self.character.sprite(self.animation, self.frame_index)
+    def draw(self, camera_x=0, camera_y=0, combat_state='idle', combat_elapsed=0.0, combat_facing=None):
+        combat_frame = None
+        if combat_state == 'attack':
+            combat_frame = min(5, int(combat_elapsed * 12))
+        elif combat_state == 'hurt':
+            combat_frame = 8
+        elif combat_state == 'dead':
+            combat_frame = 11
+        if combat_frame is None:
+            sheet, frame, reference = self.character.sprite(self.animation, self.frame_index)
+        else:
+            sheet, frame, reference = self.character.combat_sprite(combat_frame)
         facing = self.dash_direction if self.animation == 'dash' else self.facing
+        if combat_frame is not None and combat_state == 'attack' and combat_facing is not None:
+            facing = combat_facing
         width, height = frame[2] * self.display_height / reference, frame[3] * self.display_height / reference
         x = self.x - camera_x
         if self.animation == 'wall':

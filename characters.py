@@ -12,6 +12,8 @@ class Character:
     dash_frames: tuple
     idle_frame: tuple
     action_frames: tuple
+    combat_frames: tuple
+    combat_reference_height: float
 
     def sprite(self, animation, index=0):
         """Return sheet, crop and scale reference; collision size stays independent."""
@@ -25,17 +27,39 @@ class Character:
         return 'actions', self.action_frames[indices[animation][index]], max(
             self.action_frames[i][3] for i in (2, 4))
 
+    def combat_sprite(self, index):
+        return 'combat', self.combat_frames[index], self.combat_reference_height
+
 
 # Crops use pico2d's bottom-left coordinates, measured from the transparent assets.
 with (s.IMAGE_PATH.parent / 'sprite_frames.json').open(encoding='utf-8-sig') as source:
     FRAME_DATA = json.load(source)
 
+# Each combat sheet is four columns by three rows: attack sequence, hit reaction,
+# then hurt/fall/death. Values are measured after transparent-background processing.
+COMBAT_FRAME_DATA = {
+    'dummy': ((19, 625, 251, 286), (479, 625, 246, 313), (853, 625, 404, 274),
+              (1257, 625, 312, 285), (45, 313, 374, 312), (419, 313, 305, 312),
+              (853, 313, 299, 312), (1331, 313, 218, 312), (53, 0, 211, 313),
+              (482, 5, 264, 308), (859, 2, 298, 311), (1259, 4, 366, 309)),
+    'chain': ((33, 623, 221, 310), (485, 623, 305, 273), (876, 623, 387, 283),
+              (1263, 623, 369, 279), (33, 311, 362, 312), (492, 311, 350, 312),
+              (842, 311, 396, 312), (1327, 311, 241, 312), (46, 0, 225, 311),
+              (495, 8, 231, 303), (923, 8, 246, 303), (1293, 10, 336, 301)),
+    'tail': ((18, 626, 400, 305), (418, 626, 359, 309), (847, 626, 409, 294),
+             (1256, 626, 368, 299), (0, 313, 418, 313), (418, 313, 360, 313),
+             (852, 313, 288, 313), (1293, 313, 281, 313), (67, 0, 207, 313),
+             (476, 6, 236, 307), (852, 9, 345, 304), (1267, 2, 404, 311)),
+}
+
 
 def character(name, hp, speed):
     data = FRAME_DATA[name]
     actions = tuple(tuple(f) for f in data['actions'])
+    combat = COMBAT_FRAME_DATA[name]
     return Character(name, hp, speed, tuple(tuple(f) for f in data['walk']),
-                     actions[8:12], tuple(data['idle'][0]), actions)
+                     actions[8:12], tuple(data['idle'][0]), actions, combat,
+                     max(frame[3] for frame in combat))
 
 
 CHARACTERS = tuple(character(*values) for values in
