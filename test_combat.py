@@ -156,13 +156,16 @@ class CombatTests(unittest.TestCase):
 
     def test_tail_grapple_attaches_to_enemy(self):
         self.equip(CHARACTERS[2])
+        self.player.y = 300
+        self.player.is_grounded = False
         enemy = Enemy(self.player.x + 85, 'melee')
+        enemy.y = 325
         self.combat.enemies = [enemy]
         self.press(p.SDLK_i)
-        origin_y = self.combat.grapple['origin_y']
+        self.player.vy = 0
         self.combat.update(1 / 120)
-        self.assertEqual(self.combat.grapple['y'], origin_y)
-        for _ in range(7):
+        self.assertAlmostEqual(self.combat.grapple['y'], self.player.y + s.TAIL_GRAPPLE_HAND_Y, delta=1)
+        for _ in range(1):
             self.combat.update(1 / 120)
         self.assertEqual(self.combat.state, 'grapple_pull')
         self.assertIs(self.combat.grapple['target'], enemy)

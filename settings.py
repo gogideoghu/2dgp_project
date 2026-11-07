@@ -39,6 +39,9 @@ TAIL_GRAPPLE_COOLDOWN = 0.70
 TAIL_GRAPPLE_HIT_RADIUS = 34.0
 TAIL_GRAPPLE_DAMAGE = 18
 TAIL_GRAPPLE_STUN = 0.55
+# Visual launch anchor: tail's casting hand, relative to the collision feet.
+TAIL_GRAPPLE_HAND_X = 43.0
+TAIL_GRAPPLE_HAND_Y = 80.0
 PLAYER_HEIGHT = 150
 COLLISION_WIDTH, COLLISION_HEIGHT = 48, 145
 IMAGE_PATH = Path(__file__).resolve().parent / 'dummy.png'

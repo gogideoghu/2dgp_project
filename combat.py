@@ -208,6 +208,12 @@ class Combat:
         if self.state in ('grapple_cast', 'grapple_pull'):
             self.state, self.elapsed = 'idle', 0.0
 
+    def grapple_source(self, direction=None):
+        """World position of tail's casting hand, updated every frame."""
+        direction = self.attack_facing if direction is None else direction
+        return (self.player.x + direction * s.TAIL_GRAPPLE_HAND_X,
+                self.player.y + s.TAIL_GRAPPLE_HAND_Y)
+
     def use_skill(self, slot):
         """Start the equipped character's skill in an I/J/K slot, if any."""
         skill = self.player.character.skills[slot]
@@ -215,11 +221,9 @@ class Combat:
             return False
         if skill == 'grapple':
             self.attack_facing = self.player.facing
+            source_x, source_y = self.grapple_source(self.attack_facing)
             self.grapple = {
-                'phase': 'flying', 'x': self.player.x,
-                'y': self.player.y + s.COLLISION_HEIGHT * .55,
-                'origin_x': self.player.x,
-                'origin_y': self.player.y + s.COLLISION_HEIGHT * .55,
+                'phase': 'flying', 'x': source_x, 'y': source_y,
                 'direction': self.attack_facing, 'distance': 0.0,
                 'timer': s.TAIL_GRAPPLE_DURATION, 'target': None,
             }
@@ -295,6 +299,9 @@ class Combat:
         if not grapple:
             return
         if grapple['phase'] == 'flying':
+            # Keep both the chain origin and projectile height aligned with the
+            # casting hand.  This prevents a detached-looking chain in air.
+            _, grapple['y'] = self.grapple_source(grapple['direction'])
             previous_x = grapple['x']
             distance = s.TAIL_GRAPPLE_SPEED * dt
             grapple['x'] += grapple['direction'] * distance
@@ -452,11 +459,7 @@ class Combat:
                 Combat._effects_image.clip_draw(*frame, x-camera_x, y-camera_y, width, height)
         if self.grapple:
             hook = self.grapple
-            # A flying hook keeps its cast point, making the chain's outgoing
-            # segment a true horizontal line even if the player moves.
-            source_x, source_y = ((hook['origin_x'], hook['origin_y'])
-                                  if hook['phase'] == 'flying'
-                                  else (self.player.x, self.player.y + s.COLLISION_HEIGHT * .55))
+            source_x, source_y = self.grapple_source(hook['direction'])
             p.draw_line(source_x-camera_x, source_y-camera_y, hook['x']-camera_x, hook['y']-camera_y,
                         72, 220, 220)
             frame = atlas_frame('tail', 'hook', GRAPPLE_HOOK_FRAMES[0 if hook['phase'] == 'flying' else 1])
