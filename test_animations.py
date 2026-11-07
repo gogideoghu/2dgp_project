@@ -89,6 +89,11 @@ class AnimationTests(unittest.TestCase):
         self.assertAlmostEqual(args[6], player.x - player.character.combat_x_offset(2) * player.display_height / reference)
         self.assertGreater(player.character.combat_sprite(2)[1][2], 409)
 
+    def test_death_frames_use_only_the_lower_fallen_pose_area(self):
+        for character in CHARACTERS:
+            _, frame, _ = character.combat_sprite(11)
+            self.assertEqual(frame[3], 180)
+
     def test_tail_and_chain_air_attack_sheets_follow_combat_state(self):
         player = self.player
         player.equip_character(CHARACTERS[2])

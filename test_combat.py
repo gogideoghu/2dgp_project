@@ -121,6 +121,10 @@ class CombatTests(unittest.TestCase):
         self.combat.update(.06)
         self.assertEqual(self.combat.effects, [])
 
+    def test_enemy_death_frames_exclude_empty_upper_sheet_area(self):
+        self.assertEqual(MELEE_FRAMES[12][3], 180)
+        self.assertEqual(RANGED_FRAMES[12][3], 180)
+
     def test_skill_slots_are_character_data_and_unassigned_slots_do_nothing(self):
         self.assertEqual(CHARACTERS[0].skills, (None, None, None))
         self.assertEqual(CHARACTERS[1].skills, (None, None, None))

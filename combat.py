@@ -31,7 +31,7 @@ MELEE_FRAMES = (
     (1008, 625, 334, 268), (1342, 625, 197, 268),
     (54, 312, 282, 313), (423, 312, 416, 313), (839, 312, 419, 313),
     (1258, 312, 283, 313), (133, 14, 229, 298), (473, 16, 297, 296),
-    (870, 22, 272, 290), (1261, 12, 313, 300),
+    (870, 22, 272, 290), (1261, 12, 313, 180),
 )
 MELEE_REFERENCE_HEIGHT = 313
 RANGED_DISPLAY_HEIGHT = 150
@@ -40,7 +40,7 @@ RANGED_FRAMES = (
     (1016, 619, 339, 274), (1355, 619, 257, 275),
     (112, 309, 284, 310), (460, 309, 387, 277), (847, 309, 379, 304),
     (1345, 309, 283, 310), (112, 0, 281, 309), (461, 1, 300, 308),
-    (891, 1, 379, 308), (1270, 0, 320, 309),
+    (891, 1, 379, 308), (1270, 0, 320, 180),
 )
 RANGED_REFERENCE_HEIGHT = 310
 EFFECT_FRAMES = (
@@ -461,7 +461,7 @@ class Combat:
             if Combat._grapple_hook_image is None:
                 Combat._grapple_hook_image = p.load_image(str(s.IMAGE_PATH.parent / 'tail_grapple_hook.png'))
             frame = GRAPPLE_HOOK_FRAMES[0 if hook['phase'] == 'flying' else 1]
-            height = s.TAIL_GRAPPLE_HOOK_HEIGHT
+            height = 38
             width = frame[2] * height / GRAPPLE_HOOK_REFERENCE_HEIGHT
             angle = (0 if hook['direction'] > 0 else math.pi) if hook['phase'] == 'flying' else math.atan2(hook['y'] - source_y, hook['x'] - source_x)
             Combat._grapple_hook_image.clip_composite_draw(*frame, angle, '', hook['x']-camera_x,
