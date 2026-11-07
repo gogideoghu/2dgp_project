@@ -63,3 +63,12 @@ class WorldTests(unittest.TestCase):
         player.x = player.world.width
         player.world.follow(player)
         self.assertEqual(player.world.camera_x, player.world.width-s.WIDTH)
+
+    def test_camera_follows_vertical_jump_and_clamps_to_world(self):
+        player = self.make_player(CHARACTERS[0])
+        player.x, player.y = SPAWN_X, s.CAMERA_FOLLOW_HEIGHT + 120
+        player.world.follow(player)
+        self.assertAlmostEqual(player.world.camera_y, 120)
+        player.y = player.world.height + 500
+        player.world.follow(player)
+        self.assertEqual(player.world.camera_y, player.world.height - s.HEIGHT)

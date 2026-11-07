@@ -1,4 +1,4 @@
-"""Gray block movement test map and horizontal camera."""
+"""Gray block movement test map and camera."""
 import pico2d as p
 import settings as s
 
@@ -14,13 +14,16 @@ WALLS = (
 
 class World:
     width = WORLD_WIDTH
+    height = s.WORLD_HEIGHT
 
     def __init__(self):
         self.walls = WALLS
         self.camera_x = 0
+        self.camera_y = 0
 
     def follow(self, player):
         self.camera_x = max(0, min(self.width - s.WIDTH, player.x - s.WIDTH / 2))
+        self.camera_y = max(0, min(self.height - s.HEIGHT, player.y - s.CAMERA_FOLLOW_HEIGHT))
 
     def resolve(self, player, old_x, old_y):
         half, height = s.COLLISION_WIDTH / 2, s.COLLISION_HEIGHT
@@ -65,8 +68,8 @@ class World:
 
     def draw(self):
         color = (155, 158, 163)
-        p.draw_rectangle(-self.camera_x, 0, self.width-self.camera_x, s.GROUND_Y,
+        p.draw_rectangle(-self.camera_x, -self.camera_y, self.width-self.camera_x, s.GROUND_Y-self.camera_y,
                          *color, filled=True)
         for left, bottom, right, top in self.walls:
-            p.draw_rectangle(left-self.camera_x, bottom, right-self.camera_x, top,
+            p.draw_rectangle(left-self.camera_x, bottom-self.camera_y, right-self.camera_x, top-self.camera_y,
                              *color, filled=True)

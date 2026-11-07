@@ -224,9 +224,9 @@ class Combat:
             elif shot[0] < 0 or shot[0] > (self.player.world.width if self.player.world else s.WIDTH):
                 self.projectiles.remove(shot)
 
-    def draw(self, font, camera_x=0):
+    def draw(self, font, camera_x=0, camera_y=0):
         def rectangle(left, bottom, right, top, *args, **kwargs):
-            p.draw_rectangle(left-camera_x, bottom, right-camera_x, top, *args, **kwargs)
+            p.draw_rectangle(left-camera_x, bottom-camera_y, right-camera_x, top-camera_y, *args, **kwargs)
         for enemy in self.enemies:
             if not enemy.hp:
                 continue
@@ -235,7 +235,7 @@ class Combat:
                 color = (160, 180, 240)
             rectangle(*enemy.get_bb(), *color, filled=True)
             rectangle(enemy.x-25, enemy.y+125, enemy.x-25+50*enemy.hp/ENEMY_HP, enemy.y+131, 220, 70, 70, filled=True)
-            font.draw(enemy.x-30-camera_x, enemy.y+148, enemy.kind, (230, 230, 230))
+            font.draw(enemy.x-30-camera_x, enemy.y+148-camera_y, enemy.kind, (230, 230, 230))
             if enemy.state == 'attack' and enemy.kind == 'melee':
                 rectangle(*forward_box(enemy.x, enemy.y, enemy.facing, 85), 255, 80, 60)
         for x, y, _ in self.projectiles:

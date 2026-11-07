@@ -39,15 +39,16 @@ def handle_events(player, combat, inventory):
 def draw(player, combat, font, inventory):
     p.clear_canvas()
     p.draw_rectangle(0, 0, s.WIDTH - 1, s.HEIGHT - 1, *s.BACKGROUND_COLOR, filled=True)
-    camera_x = 0
+    camera_x = camera_y = 0
     if player.world:
         player.world.follow(player)
         player.world.draw()
         camera_x = player.world.camera_x
+        camera_y = player.world.camera_y
     else:
         p.draw_rectangle(0, 0, s.WIDTH - 1, s.GROUND_Y, *s.GROUND_COLOR, filled=True)
-    player.draw(camera_x)
-    combat.draw(font, camera_x)
+    player.draw(camera_x, camera_y)
+    combat.draw(font, camera_x, camera_y)
     inventory.draw(player, combat, font)
     p.update_canvas()
 

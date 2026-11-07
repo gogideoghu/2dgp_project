@@ -88,6 +88,25 @@ class AdvancedMovementTests(unittest.TestCase):
         self.assertEqual(player.wall_side, 0)
         self.assertLess(player.vy, -s.WALL_SLIDE_SPEED)
 
+    def test_air_jump_is_available_once_for_every_character(self):
+        for character in CHARACTERS:
+            player = self.make()
+            player.character = character
+            self.press(player, p.SDLK_w)
+            player.update(1/120)
+            first_y = player.y
+            self.advance(player, .2)
+            self.press(player, p.SDLK_w)
+            player.update(1/120)
+            self.assertGreater(player.vy, s.JUMP_SPEED - s.GRAVITY / 60, character.name)
+            self.assertFalse(player.air_jump_available, character.name)
+            self.advance(player, .1)
+            second_y = player.y
+            self.press(player, p.SDLK_w)
+            player.update(1/120)
+            self.assertLess(player.vy, s.JUMP_SPEED - s.GRAVITY / 120, character.name)
+            self.assertGreater(second_y, first_y, character.name)
+
     def test_double_s_from_wall_and_landing(self):
         player = self.make()
         player.world = World()

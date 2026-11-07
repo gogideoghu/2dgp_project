@@ -31,10 +31,15 @@ class MovementTests(unittest.TestCase):
         self.player.update(.1)
         self.assertEqual(self.player.x, x)
 
-    def test_jump_no_repeat_or_air_jump(self):
+    def test_jump_allows_one_air_jump_but_not_a_third(self):
         self.key(p.SDLK_w)
         self.player.update(.1)
         self.assertGreater(self.player.y, s.GROUND_Y)
+        self.key(p.SDLK_w, False)
+        self.key(p.SDLK_w)
+        self.player.update(.1)
+        self.assertAlmostEqual(self.player.vy, s.JUMP_SPEED - s.GRAVITY * .1)
+        self.assertFalse(self.player.air_jump_available)
         self.key(p.SDLK_w, False)
         self.key(p.SDLK_w)
         vy = self.player.vy

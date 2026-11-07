@@ -26,7 +26,7 @@ class AnimationTests(unittest.TestCase):
             self.assertEqual(player.animation, 'fall')
             player.wall_side = -1
             player.update_animation(.25, 1)
-            self.assertEqual((player.animation, player.frame_index), ('wall', 1))
+            self.assertEqual((player.animation, player.frame_index), ('wall', 0))
             player.draw()
             args = player.images['actions'].clip_composite_draw.call_args.args
             self.assertEqual(args[5], 'h')

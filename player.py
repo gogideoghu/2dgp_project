@@ -27,6 +27,7 @@ class Player:
         self.down_tap_timer = 0.0
         self.fast_falling = False
         self.fast_fall_requested = False
+        self.air_jump_available = True
         self.equip_character(self.character)
 
     def equip_character(self, character):
@@ -47,7 +48,7 @@ class Player:
     def handle_event(self, event):
         if event.type == p.SDL_KEYDOWN and event.key not in self.keys:
             self.keys.add(event.key)
-            if event.key == p.SDLK_w and (self.is_grounded or self.wall_side):
+            if event.key == p.SDLK_w and (self.is_grounded or self.wall_side or self.air_jump_available):
                 self.jump_requested = True
             if event.key == p.SDLK_s and not self.is_grounded:
                 if self.down_tap_timer > 0:
@@ -74,12 +75,14 @@ class Player:
         direction = int(p.SDLK_d in self.keys) - int(p.SDLK_a in self.keys)
         if direction:
             self.facing = direction
-        if self.jump_requested and (self.is_grounded or self.wall_side):
+        if self.jump_requested and (self.is_grounded or self.wall_side or self.air_jump_available):
             self.vy = s.JUMP_SPEED
             if self.wall_side and not self.is_grounded:
                 self.air_boost = -self.wall_side * s.WALL_JUMP_PUSH
                 self.wall_release = s.WALL_JUMP_RELEASE
                 self.wall_side = 0
+            elif not self.is_grounded:
+                self.air_jump_available = False
             elif self.dash_jump_timer > 0:
                 self.air_boost = self.dash_direction * s.DASH_JUMP_BOOST
                 self.dash_remaining = 0.0
@@ -135,6 +138,7 @@ class Player:
             self.world.attach_wall(self)
         if self.is_grounded:
             self.air_boost = 0.0
+            self.air_jump_available = True
             self.fast_falling = False
             self.down_tap_timer = 0.0
             self.wall_side = 0
@@ -168,11 +172,11 @@ class Player:
         self.animation_time += dt
         self.frame_index = int(self.animation_time * s.WALK_FPS) % len(self.character.frames) if animation == 'walk' else 0
         if animation == 'wall':
-            self.frame_index = int(self.animation_time * s.WALL_POSE_FPS) % 2
+            self.frame_index = 0
         elif animation == 'jump':
             self.frame_index = 0 if self.animation_time < .05 else (1 if self.vy > 120 else 2)
 
-    def draw(self, camera_x=0):
+    def draw(self, camera_x=0, camera_y=0):
         sheet, frame, reference = self.character.sprite(self.animation, self.frame_index)
         facing = self.dash_direction if self.animation == 'dash' else self.facing
         width, height = frame[2] * self.display_height / reference, frame[3] * self.display_height / reference
@@ -181,4 +185,4 @@ class Player:
             facing = self.wall_side
             x += self.wall_side * (s.COLLISION_WIDTH - width) / 2
         self.images[sheet].clip_composite_draw(*frame, 0, 'h' if facing < 0 else '',
-                                               x, self.y + height / 2, width, height)
+                                               x, self.y - camera_y + height / 2, width, height)
