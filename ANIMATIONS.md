@@ -35,3 +35,10 @@ chain 착지 광역 공격과 테스트 맵의 적은 유지된다.
 `tail_air_combat.png`은 공중 U 공격 중의 채찍 연속 공격 포즈를, `chain_air_combat.png`은
 공중 U 공격의 급강하·착지 폭발·회복 포즈를 제공한다. tail은 일반 공중 공격의 진행 시간에,
 chain은 `slam`과 `slam_recovery` 상태에 맞춰 사용한다.
+
+## tail 갈고리 스킬 시트
+
+`tail_grapple_cast.png`은 tail의 I 스킬 시전과 견인 포즈 6장(윗줄 시전, 아랫줄 견인)이며,
+`tail_grapple_hook.png`은 비행 중과 부착 후의 갈고리 2장이다. 두 파일 모두 투명 PNG로
+처리되어 있다. 갈고리는 적 또는 벽에 붙으면 플레이어와 연결선을 표시하고, 판정·충돌 상자는
+기존 플레이어 상자와 독립적으로 유지한다.

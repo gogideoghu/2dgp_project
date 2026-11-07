@@ -36,6 +36,8 @@ class Player:
             for kind in ('walk', 'idle', 'actions', 'combat')}
         if character.air_combat_frames:
             self.images['air_combat'] = p.load_image(str(s.IMAGE_PATH.parent / (character.name + '_air_combat.png')))
+        if character.skill_frames:
+            self.images['skill'] = p.load_image(str(s.IMAGE_PATH.parent / (character.name + '_grapple_cast.png')))
         self.image = self.images['walk']
         self.character = character
         # Reserve enough room for the widest pose at the outer world boundaries.
@@ -186,8 +188,15 @@ class Player:
             air_combat_frame = min(2, int(combat_elapsed * 12))
         elif self.character.name == 'chain' and combat_state == 'slam_recovery':
             air_combat_frame = 3 + min(2, int(combat_elapsed / s.CHAIN_SLAM_RECOVERY * 3))
+        skill_frame = None
+        if self.character.name == 'tail' and combat_state == 'grapple_cast':
+            skill_frame = min(2, int(combat_elapsed * 15))
+        elif self.character.name == 'tail' and combat_state == 'grapple_pull':
+            skill_frame = 3 + min(2, int(combat_elapsed * 8))
         combat_frame = None
-        if air_combat_frame is not None:
+        if skill_frame is not None:
+            sheet, frame, reference = self.character.skill_sprite('grapple', skill_frame)
+        elif air_combat_frame is not None:
             sheet, frame, reference = self.character.air_combat_sprite(air_combat_frame)
         elif combat_state == 'attack':
             combat_frame = min(5, int(combat_elapsed * 12))
@@ -195,12 +204,12 @@ class Player:
             combat_frame = 8
         elif combat_state == 'dead':
             combat_frame = 11
-        if air_combat_frame is None and combat_frame is None:
+        if skill_frame is None and air_combat_frame is None and combat_frame is None:
             sheet, frame, reference = self.character.sprite(self.animation, self.frame_index)
-        elif air_combat_frame is None:
+        elif skill_frame is None and air_combat_frame is None:
             sheet, frame, reference = self.character.combat_sprite(combat_frame)
         facing = self.dash_direction if self.animation == 'dash' else self.facing
-        if (combat_frame is not None or air_combat_frame is not None) and combat_state == 'attack' and combat_facing is not None:
+        if (combat_frame is not None or air_combat_frame is not None or skill_frame is not None) and combat_state in ('attack', 'grapple_cast', 'grapple_pull') and combat_facing is not None:
             facing = combat_facing
         width, height = frame[2] * self.display_height / reference, frame[3] * self.display_height / reference
         x = self.x - camera_x

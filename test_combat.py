@@ -5,6 +5,8 @@ import pico2d as p
 from player import Player
 from combat import Combat, Enemy, ENEMY_DAMAGE, ENEMY_HP, MELEE_FRAMES, RANGED_FRAMES
 import settings as s
+from characters import CHARACTERS
+from world import World
 
 
 class CombatTests(unittest.TestCase):
@@ -22,6 +24,10 @@ class CombatTests(unittest.TestCase):
         event = SimpleNamespace(type=p.SDL_KEYDOWN, key=key)
         self.combat.handle_event(event)
         self.player.handle_event(event)
+
+    def equip(self, character):
+        with patch('player.p.load_image'):
+            self.combat.equip_character(character)
 
     def test_attack_hits_once_and_only_forward(self):
         front = Enemy(self.player.x+60, 'melee')
@@ -107,6 +113,46 @@ class CombatTests(unittest.TestCase):
         self.assertEqual(len(self.combat.effects), 1)
         self.combat.update(.06)
         self.assertEqual(self.combat.effects, [])
+
+    def test_skill_slots_are_character_data_and_unassigned_slots_do_nothing(self):
+        self.assertEqual(CHARACTERS[0].skills, (None, None, None))
+        self.assertEqual(CHARACTERS[1].skills, (None, None, None))
+        self.assertEqual(CHARACTERS[2].skills, ('grapple', None, None))
+        self.press(p.SDLK_i)
+        self.assertEqual(self.combat.state, 'idle')
+        self.equip(CHARACTERS[2])
+        self.player.keys.clear()
+        self.press(p.SDLK_j)
+        self.assertEqual(self.combat.state, 'idle')
+
+    def test_tail_grapple_attaches_to_wall_and_pulls_then_cancels(self):
+        self.equip(CHARACTERS[2])
+        self.player.world = World()
+        self.player.x = 640
+        start_x = self.player.x
+        self.press(p.SDLK_i)
+        self.assertEqual(self.combat.state, 'grapple_cast')
+        self.assertEqual(self.combat.grapple['phase'], 'flying')
+        for _ in range(11):
+            self.combat.update(1 / 120)
+        self.assertEqual(self.combat.state, 'grapple_pull')
+        self.assertIsNone(self.combat.grapple['target'])
+        self.assertGreater(self.player.x, start_x)
+        self.player.keys.clear()
+        self.press(p.SDLK_i)
+        self.assertIsNone(self.combat.grapple)
+        self.assertEqual(self.combat.state, 'idle')
+
+    def test_tail_grapple_attaches_to_enemy(self):
+        self.equip(CHARACTERS[2])
+        enemy = Enemy(self.player.x + 85, 'melee')
+        self.combat.enemies = [enemy]
+        self.press(p.SDLK_i)
+        for _ in range(7):
+            self.combat.update(1 / 120)
+        self.assertEqual(self.combat.state, 'grapple_pull')
+        self.assertIs(self.combat.grapple['target'], enemy)
+        self.assertGreater(self.player.x, s.PLAYER_START_X)
 
 
 if __name__ == '__main__':

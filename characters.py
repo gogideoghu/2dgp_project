@@ -16,6 +16,8 @@ class Character:
     combat_reference_height: float
     air_combat_frames: tuple
     air_combat_reference_height: float
+    skills: tuple
+    skill_frames: dict
 
     def sprite(self, animation, index=0):
         """Return sheet, crop and scale reference; collision size stays independent."""
@@ -34,6 +36,10 @@ class Character:
 
     def air_combat_sprite(self, index):
         return 'air_combat', self.air_combat_frames[index], self.air_combat_reference_height
+
+    def skill_sprite(self, skill, index):
+        frames = self.skill_frames[skill]
+        return 'skill', frames[index], max(frame[3] for frame in frames)
 
 
 # Crops use pico2d's bottom-left coordinates, measured from the transparent assets.
@@ -64,17 +70,27 @@ AIR_COMBAT_FRAME_DATA = {
               (87, 8, 475, 458), (562, 1, 563, 465), (1125, 11, 533, 455)),
 }
 
+SKILL_FRAME_DATA = {
+    'tail': {
+        'grapple': ((55, 473, 422, 438), (575, 472, 540, 436), (1115, 479, 510, 417),
+                    (27, 45, 530, 385), (557, 51, 558, 402), (1115, 25, 465, 360)),
+    },
+}
 
-def character(name, hp, speed):
+
+def character(name, hp, speed, skills):
     data = FRAME_DATA[name]
     actions = tuple(tuple(f) for f in data['actions'])
     combat = COMBAT_FRAME_DATA[name]
     air_combat = AIR_COMBAT_FRAME_DATA.get(name, ())
+    skill_frames = SKILL_FRAME_DATA.get(name, {})
     return Character(name, hp, speed, tuple(tuple(f) for f in data['walk']),
                      actions[8:12], tuple(data['idle'][0]), actions, combat,
                      max(frame[3] for frame in combat), air_combat,
-                     max((frame[3] for frame in air_combat), default=0))
+                     max((frame[3] for frame in air_combat), default=0), skills, skill_frames)
 
 
 CHARACTERS = tuple(character(*values) for values in
-                   (('dummy', 100, 300), ('chain', 75, 360), ('tail', 50, 430)))
+                   (('dummy', 100, 300, (None, None, None)),
+                    ('chain', 75, 360, (None, None, None)),
+                    ('tail', 50, 430, ('grapple', None, None))))

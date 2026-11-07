@@ -1,5 +1,6 @@
-"""Flat combat sandbox. All values are provisional; no equipment UI yet."""
+"""Flat combat sandbox with character-owned I/J/K skill slots."""
 from dataclasses import dataclass
+import math
 import pico2d as p
 import settings as s
 
@@ -47,6 +48,9 @@ EFFECT_FRAMES = (
     (9, 64, 382, 246), (480, 20, 303, 250), (846, 79, 406, 231), (1346, 35, 280, 222),
 )
 EFFECT_REFERENCE_HEIGHT = 304
+GRAPPLE_HOOK_FRAMES = ((144, 462, 1381, 363), (144, 24, 1382, 438))
+GRAPPLE_HOOK_REFERENCE_HEIGHT = 438
+SKILL_KEYS = {p.SDLK_i: 0, p.SDLK_j: 1, p.SDLK_k: 2}
 
 
 def overlaps(a, b):
@@ -163,6 +167,7 @@ class Enemy:
 
 class Combat:
     _effects_image = None
+    _grapple_hook_image = None
 
     def __init__(self, player):
         self.player = player
@@ -177,18 +182,56 @@ class Combat:
         self.effects = []
         self.impact_box = None
         self.impact_timer = 0.0
-        self.message = 'U: attack   SPACE: parry   SHIFT: dash   R: restart'
+        # Every character owns three slots.  Entries are ability IDs or None;
+        # this keeps future I/J/K skills out of the input and combat plumbing.
+        self.skill_cooldowns = [0.0, 0.0, 0.0]
+        self.grapple = None
+        self.message = 'U: attack   I/J/K: skills   SPACE: parry   SHIFT: dash   R: restart'
 
     @property
     def max_hp(self):
         return self.player.character.max_hp
 
     def equip_character(self, character):
+        self.cancel_grapple()
         self.player.equip_character(character)
         self.hp = min(self.hp, self.max_hp)
 
+    def cancel_grapple(self):
+        self.grapple = None
+        if self.state in ('grapple_cast', 'grapple_pull'):
+            self.state, self.elapsed = 'idle', 0.0
+
+    def use_skill(self, slot):
+        """Start the equipped character's skill in an I/J/K slot, if any."""
+        skill = self.player.character.skills[slot]
+        if skill is None or self.skill_cooldowns[slot] > 0:
+            return False
+        if skill == 'grapple':
+            self.attack_facing = self.player.facing
+            self.grapple = {
+                'phase': 'flying', 'x': self.player.x,
+                'y': self.player.y + s.COLLISION_HEIGHT * .55,
+                'direction': self.attack_facing, 'distance': 0.0,
+                'timer': s.TAIL_GRAPPLE_DURATION, 'target': None,
+            }
+            self.skill_cooldowns[slot] = s.TAIL_GRAPPLE_COOLDOWN
+            self.state, self.elapsed = 'grapple_cast', 0.0
+            self.message = 'GRAPPLE: attach to an enemy or wall. I: cancel'
+            return True
+        return False
+
     def handle_event(self, event):
         if event.type != p.SDL_KEYDOWN or event.key in self.player.keys:
+            return
+        slot = SKILL_KEYS.get(event.key)
+        if slot is not None:
+            if self.grapple:
+                self.cancel_grapple()
+                self.message = 'Grapple released.'
+                return
+            if self.hp and self.state == 'idle' and self.player.dash_remaining <= 0:
+                self.use_skill(slot)
             return
         if self.hp == 0 or self.state != 'idle' or self.player.dash_remaining > 0:
             return
@@ -234,6 +277,65 @@ class Combat:
                 self.spawn_effect(enemy.x, enemy.y + 55, 1, 150, .22)
         self.state, self.elapsed = 'slam_recovery', 0.0
 
+    def attach_grapple(self, x, y, target=None):
+        self.grapple.update(phase='attached', x=x, y=y, target=target,
+                            timer=s.TAIL_GRAPPLE_DURATION)
+        self.state, self.elapsed = 'grapple_pull', 0.0
+
+    def update_grapple(self, dt):
+        grapple = self.grapple
+        if not grapple:
+            return
+        if grapple['phase'] == 'flying':
+            previous_x = grapple['x']
+            distance = s.TAIL_GRAPPLE_SPEED * dt
+            grapple['x'] += grapple['direction'] * distance
+            grapple['distance'] += distance
+            # Enemies are checked before walls so a target in front of a wall
+            # can be used as the anchor point.
+            for enemy in self.enemies:
+                if enemy.hp and abs(enemy.x - grapple['x']) <= s.TAIL_GRAPPLE_HIT_RADIUS and abs(enemy.y + 55 - grapple['y']) <= 90:
+                    self.attach_grapple(enemy.x, enemy.y + 55, enemy)
+                    return
+            if self.player.world:
+                for left, bottom, right, top in self.player.world.walls:
+                    hit_x = left if grapple['direction'] > 0 else right
+                    crossed = ((previous_x <= hit_x <= grapple['x']) if grapple['direction'] > 0
+                               else (previous_x >= hit_x >= grapple['x']))
+                    if crossed and bottom <= grapple['y'] <= top:
+                        self.attach_grapple(hit_x, grapple['y'])
+                        return
+            if grapple['distance'] >= s.TAIL_GRAPPLE_RANGE:
+                self.cancel_grapple()
+                self.message = 'Grapple missed.'
+            return
+        target = grapple['target']
+        if target is not None:
+            if target.hp == 0:
+                self.cancel_grapple()
+                return
+            grapple['x'], grapple['y'] = target.x, target.y + 55
+        grapple['timer'] -= dt
+        dx, dy = grapple['x'] - self.player.x, grapple['y'] - (self.player.y + s.COLLISION_HEIGHT * .55)
+        length = math.hypot(dx, dy)
+        if grapple['timer'] <= 0 or length <= 35:
+            self.cancel_grapple()
+            self.message = 'Grapple released.'
+            return
+        step = min(s.TAIL_GRAPPLE_PULL_SPEED * dt, length)
+        old_x, old_y = self.player.x, self.player.y
+        self.player.x += dx / length * step
+        self.player.y += dy / length * step
+        self.player.is_grounded = False
+        self.player.wall_side = 0
+        self.player.vx = dx / length * s.TAIL_GRAPPLE_PULL_SPEED
+        self.player.vy = dy / length * s.TAIL_GRAPPLE_PULL_SPEED
+        margin = max(self.player.display_width, s.COLLISION_WIDTH) / 2
+        world_width = self.player.world.width if self.player.world else s.WIDTH
+        self.player.x = max(margin, min(world_width - margin, self.player.x))
+        if self.player.world:
+            self.player.world.resolve(self.player, old_x, old_y)
+
     def attack_active(self):
         return self.state == 'attack' and self.weapon.windup <= self.elapsed < self.weapon.windup + self.weapon.active
 
@@ -259,6 +361,7 @@ class Combat:
 
     def update(self, dt):
         self.elapsed += dt
+        self.skill_cooldowns = [max(0.0, cooldown - dt) for cooldown in self.skill_cooldowns]
         self.impact_timer = max(0.0, self.impact_timer - dt)
         for effect in self.effects:
             effect[4] -= dt
@@ -273,7 +376,7 @@ class Combat:
             self.player.dash_requested = False
         original_x, original_y = self.player.x, self.player.y
         keys = self.player.keys.copy()
-        if self.state in ('parry', 'hurt', 'dead', 'slam', 'slam_recovery'):
+        if self.state in ('parry', 'hurt', 'dead', 'slam', 'slam_recovery', 'grapple_cast', 'grapple_pull'):
             self.player.keys.difference_update((p.SDLK_a, p.SDLK_d))
             self.player.jump_requested = False
             self.player.fast_fall_requested = False
@@ -296,6 +399,7 @@ class Combat:
                     self.spawn_effect(enemy.x, enemy.y + 60, 0, 120, .18)
         for enemy in self.enemies:
             enemy.update(dt, self)
+        self.update_grapple(dt)
         for shot in self.projectiles[:]:
             old_x = shot[0]
             shot[0] += shot[2] * dt
@@ -335,6 +439,20 @@ class Combat:
                 width = frame[2] * size / EFFECT_REFERENCE_HEIGHT
                 height = frame[3] * size / EFFECT_REFERENCE_HEIGHT
                 Combat._effects_image.clip_draw(*frame, x-camera_x, y-camera_y, width, height)
+        if self.grapple:
+            hook = self.grapple
+            source_x = self.player.x
+            source_y = self.player.y + s.COLLISION_HEIGHT * .55
+            p.draw_line(source_x-camera_x, source_y-camera_y, hook['x']-camera_x, hook['y']-camera_y,
+                        72, 220, 220)
+            if Combat._grapple_hook_image is None:
+                Combat._grapple_hook_image = p.load_image(str(s.IMAGE_PATH.parent / 'tail_grapple_hook.png'))
+            frame = GRAPPLE_HOOK_FRAMES[0 if hook['phase'] == 'flying' else 1]
+            height = 38
+            width = frame[2] * height / GRAPPLE_HOOK_REFERENCE_HEIGHT
+            angle = math.atan2(hook['y'] - source_y, hook['x'] - source_x)
+            Combat._grapple_hook_image.clip_composite_draw(*frame, angle, '', hook['x']-camera_x,
+                                                            hook['y']-camera_y, width, height)
         if self.attack_active():
             rectangle(*self.attack_box(), 240, 230, 140)
         if self.state == 'slam':
