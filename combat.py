@@ -77,10 +77,14 @@ class Enemy:
     def get_bb(self):
         return self.x - 23, self.y, self.x + 23, self.y + 110
 
-    def hurt(self, damage):
+    def hurt(self, damage, stun=0.0):
         self.hp = max(0, self.hp - damage)
-        self.state = 'dead' if self.hp == 0 else 'hurt'
-        self.timer = .3
+        if self.hp == 0:
+            self.state, self.timer = 'dead', 0.0
+        elif stun > 0:
+            self.state, self.timer = 'stunned', stun
+        else:
+            self.state, self.timer = 'hurt', .3
         self.animation_time = 0.0
 
     def set_state(self, state, timer=0.0):
@@ -213,6 +217,8 @@ class Combat:
             self.grapple = {
                 'phase': 'flying', 'x': self.player.x,
                 'y': self.player.y + s.COLLISION_HEIGHT * .55,
+                'origin_x': self.player.x,
+                'origin_y': self.player.y + s.COLLISION_HEIGHT * .55,
                 'direction': self.attack_facing, 'distance': 0.0,
                 'timer': s.TAIL_GRAPPLE_DURATION, 'target': None,
             }
@@ -296,6 +302,9 @@ class Combat:
             # can be used as the anchor point.
             for enemy in self.enemies:
                 if enemy.hp and abs(enemy.x - grapple['x']) <= s.TAIL_GRAPPLE_HIT_RADIUS and abs(enemy.y + 55 - grapple['y']) <= 90:
+                    enemy.hurt(s.TAIL_GRAPPLE_DAMAGE, s.TAIL_GRAPPLE_STUN)
+                    self.spawn_effect(enemy.x, enemy.y + 55, 4, 105, .16)
+                    self.message = 'GRAPPLE HIT! Enemy staggered.'
                     self.attach_grapple(enemy.x, enemy.y + 55, enemy)
                     return
             if self.player.world:
@@ -430,8 +439,6 @@ class Combat:
                 rectangle(*enemy.get_bb(), *color, filled=True)
             rectangle(enemy.x-25, enemy.y+125, enemy.x-25+50*enemy.hp/ENEMY_HP, enemy.y+131, 220, 70, 70, filled=True)
             font.draw(enemy.x-30-camera_x, enemy.y+148-camera_y, enemy.kind, (230, 230, 230))
-            if enemy.state == 'attack' and enemy.kind == 'melee':
-                rectangle(*forward_box(enemy.x, enemy.y, enemy.facing, 85), 255, 80, 60)
         for x, y, _ in self.projectiles:
             rectangle(x-8, y-5, x+8, y+5, 240, 180, 60, filled=True)
         if self.effects:
@@ -444,25 +451,20 @@ class Combat:
                 Combat._effects_image.clip_draw(*frame, x-camera_x, y-camera_y, width, height)
         if self.grapple:
             hook = self.grapple
-            source_x = self.player.x
-            source_y = self.player.y + s.COLLISION_HEIGHT * .55
+            # A flying hook keeps its cast point, making the chain's outgoing
+            # segment a true horizontal line even if the player moves.
+            source_x, source_y = ((hook['origin_x'], hook['origin_y'])
+                                  if hook['phase'] == 'flying'
+                                  else (self.player.x, self.player.y + s.COLLISION_HEIGHT * .55))
             p.draw_line(source_x-camera_x, source_y-camera_y, hook['x']-camera_x, hook['y']-camera_y,
                         72, 220, 220)
             if Combat._grapple_hook_image is None:
                 Combat._grapple_hook_image = p.load_image(str(s.IMAGE_PATH.parent / 'tail_grapple_hook.png'))
             frame = GRAPPLE_HOOK_FRAMES[0 if hook['phase'] == 'flying' else 1]
-            height = 38
+            height = s.TAIL_GRAPPLE_HOOK_HEIGHT
             width = frame[2] * height / GRAPPLE_HOOK_REFERENCE_HEIGHT
-            angle = math.atan2(hook['y'] - source_y, hook['x'] - source_x)
+            angle = (0 if hook['direction'] > 0 else math.pi) if hook['phase'] == 'flying' else math.atan2(hook['y'] - source_y, hook['x'] - source_x)
             Combat._grapple_hook_image.clip_composite_draw(*frame, angle, '', hook['x']-camera_x,
                                                             hook['y']-camera_y, width, height)
-        if self.attack_active():
-            rectangle(*self.attack_box(), 240, 230, 140)
-        if self.state == 'slam':
-            rectangle(*self.player.get_bb(), 255, 180, 70)
-        if self.impact_timer > 0:
-            rectangle(*self.impact_box, 255, 180, 70)
-        if self.state == 'parry' and self.elapsed < PARRY_WINDOW:
-            rectangle(*self.player.get_bb(), 80, 200, 255)
         font.draw(20, 58, f'HP {self.hp}/{self.max_hp}   {self.state.upper()}   {self.weapon.name}', (240, 240, 240))
         font.draw(20, 27, self.message, (230, 230, 230))

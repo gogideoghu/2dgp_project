@@ -155,10 +155,16 @@ class CombatTests(unittest.TestCase):
         enemy = Enemy(self.player.x + 85, 'melee')
         self.combat.enemies = [enemy]
         self.press(p.SDLK_i)
+        origin_y = self.combat.grapple['origin_y']
+        self.combat.update(1 / 120)
+        self.assertEqual(self.combat.grapple['y'], origin_y)
         for _ in range(7):
             self.combat.update(1 / 120)
         self.assertEqual(self.combat.state, 'grapple_pull')
         self.assertIs(self.combat.grapple['target'], enemy)
+        self.assertEqual(enemy.hp, ENEMY_HP-s.TAIL_GRAPPLE_DAMAGE)
+        self.assertEqual(enemy.state, 'stunned')
+        self.assertGreater(enemy.timer, .5)
         self.assertGreater(self.player.x, s.PLAYER_START_X)
 
 
