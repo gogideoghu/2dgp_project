@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 import pico2d as p
 from player import Player
-from combat import Combat, Enemy, ENEMY_DAMAGE
+from combat import Combat, Enemy, ENEMY_DAMAGE, ENEMY_HP, MELEE_FRAMES
 import settings as s
 
 
@@ -82,6 +82,19 @@ class CombatTests(unittest.TestCase):
         self.advance(2)
         self.assertEqual(enemy.state, 'dead')
         self.assertEqual(self.combat.hp, 100)
+
+    def test_melee_sprite_frames_follow_enemy_state(self):
+        enemy = Enemy(700, 'melee')
+        idle = enemy.sprite_frame()
+        enemy.state, enemy.animation_time = 'chase', .2
+        self.assertNotEqual(enemy.sprite_frame(), idle)
+        enemy.state = 'windup'
+        windup = enemy.sprite_frame()
+        enemy.state = 'attack'
+        self.assertNotEqual(enemy.sprite_frame(), windup)
+        enemy.hurt(ENEMY_HP)
+        self.assertEqual(enemy.sprite_frame(), MELEE_FRAMES[12])
+        self.assertEqual(enemy.state, 'dead')
 
 
 if __name__ == '__main__':

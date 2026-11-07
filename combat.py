@@ -22,6 +22,16 @@ PARRY_WINDOW, PARRY_RECOVERY = .18, .35
 HIT_STUN, HIT_INVULNERABILITY = .18, .55
 DASH_INVULNERABILITY = .10
 ENEMY_DAMAGE, ENEMY_HP = 15, 75
+MELEE_DISPLAY_HEIGHT = 150
+# Crops were measured from melee_enemy.png after transparent-background processing.
+MELEE_FRAMES = (
+    (134, 625, 188, 275), (428, 625, 203, 271), (714, 625, 204, 276),
+    (1008, 625, 334, 268), (1342, 625, 197, 268),
+    (54, 312, 282, 313), (423, 312, 416, 313), (839, 312, 419, 313),
+    (1258, 312, 283, 313), (133, 14, 229, 298), (473, 16, 297, 296),
+    (870, 22, 272, 290), (1261, 12, 313, 300),
+)
+MELEE_REFERENCE_HEIGHT = 313
 
 
 def overlaps(a, b):
@@ -33,12 +43,15 @@ def forward_box(x, y, facing, reach):
 
 
 class Enemy:
+    _melee_image = None
+
     def __init__(self, x, kind):
         self.x, self.y, self.kind = x, s.GROUND_Y, kind
         self.hp = ENEMY_HP
         self.state, self.timer = 'idle', 0.0
         self.facing = -1
         self.hit = False
+        self.animation_time = 0.0
 
     def get_bb(self):
         return self.x - 23, self.y, self.x + 23, self.y + 110
@@ -47,18 +60,53 @@ class Enemy:
         self.hp = max(0, self.hp - damage)
         self.state = 'dead' if self.hp == 0 else 'hurt'
         self.timer = .3
+        self.animation_time = 0.0
+
+    def set_state(self, state, timer=0.0):
+        if self.state != state:
+            self.animation_time = 0.0
+        self.state, self.timer = state, timer
+
+    def sprite_frame(self):
+        if self.state == 'dead':
+            return MELEE_FRAMES[12]
+        if self.state == 'hurt':
+            return MELEE_FRAMES[10]
+        if self.state == 'stunned':
+            return MELEE_FRAMES[9]
+        if self.state == 'windup':
+            return MELEE_FRAMES[5]
+        if self.state == 'attack':
+            return MELEE_FRAMES[6]
+        if self.state == 'recover':
+            return MELEE_FRAMES[7 if self.animation_time < .32 else 8]
+        if self.state == 'chase':
+            return MELEE_FRAMES[1 + int(self.animation_time * 10) % 4]
+        return MELEE_FRAMES[0]
+
+    def draw_sprite(self, camera_x, camera_y):
+        if Enemy._melee_image is None:
+            Enemy._melee_image = p.load_image(str(s.IMAGE_PATH.parent / 'melee_enemy.png'))
+        frame = self.sprite_frame()
+        width = frame[2] * MELEE_DISPLAY_HEIGHT / MELEE_REFERENCE_HEIGHT
+        height = frame[3] * MELEE_DISPLAY_HEIGHT / MELEE_REFERENCE_HEIGHT
+        Enemy._melee_image.clip_composite_draw(*frame, 0, 'h' if self.facing < 0 else '',
+                                               self.x - camera_x, self.y - camera_y + height / 2,
+                                               width, height)
 
     def update(self, dt, arena):
         if self.hp == 0 or arena.hp == 0:
             return
         self.timer -= dt
+        self.animation_time += dt
         if self.state in ('hurt', 'stunned', 'recover'):
             if self.timer <= 0:
-                self.state = 'idle'
+                self.set_state('idle')
             return
         if self.state == 'windup':
             if self.timer <= 0:
-                self.state, self.timer, self.hit = 'attack', .12, False
+                self.set_state('attack', .12)
+                self.hit = False
                 if self.kind == 'ranged':
                     arena.projectiles.append([self.x, self.y + 65, self.facing * 330])
             return
@@ -68,15 +116,15 @@ class Enemy:
                 self.hit = True
                 arena.receive_hit(self)
             if self.state == 'attack' and self.timer <= 0:
-                self.state, self.timer = 'recover', .65
+                self.set_state('recover', .65)
             return
         distance = arena.player.x - self.x
         self.facing = 1 if distance >= 0 else -1
         reach = 380 if self.kind == 'ranged' else 75
         if abs(distance) > 550:
-            self.state = 'idle'
+            self.set_state('idle')
         elif abs(distance) > reach:
-            self.state = 'chase'
+            self.set_state('chase')
             old_x = self.x
             self.x += self.facing * 100 * dt
             if arena.player.world:
@@ -87,7 +135,7 @@ class Enemy:
                         elif old_x - 23 >= right > self.x - 23:
                             self.x = right + 23
         else:
-            self.state, self.timer = 'windup', .65
+            self.set_state('windup', .65)
 
 
 class Combat:
@@ -233,7 +281,10 @@ class Combat:
             color = (240, 170, 60) if enemy.state == 'windup' else (155, 65, 70)
             if enemy.state in ('hurt', 'stunned'):
                 color = (160, 180, 240)
-            rectangle(*enemy.get_bb(), *color, filled=True)
+            if enemy.kind == 'melee':
+                enemy.draw_sprite(camera_x, camera_y)
+            else:
+                rectangle(*enemy.get_bb(), *color, filled=True)
             rectangle(enemy.x-25, enemy.y+125, enemy.x-25+50*enemy.hp/ENEMY_HP, enemy.y+131, 220, 70, 70, filled=True)
             font.draw(enemy.x-30-camera_x, enemy.y+148-camera_y, enemy.kind, (230, 230, 230))
             if enemy.state == 'attack' and enemy.kind == 'melee':
