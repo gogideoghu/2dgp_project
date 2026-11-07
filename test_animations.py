@@ -107,10 +107,9 @@ class AnimationTests(unittest.TestCase):
         player.draw(combat_state='slam', combat_elapsed=.12)
         args = player.images['air_combat'].clip_composite_draw.call_args.args
         self.assertEqual(args[:4], player.character.air_combat_sprite(1)[1])
-        player.animation = 'idle'
         player.draw(combat_state='slam_recovery', combat_elapsed=.2)
-        args = player.images['idle'].clip_composite_draw.call_args.args
-        self.assertEqual(args[:4], player.character.sprite('idle')[1])
+        args = player.images['air_combat'].clip_composite_draw.call_args.args
+        self.assertEqual(args[:4], player.character.air_combat_sprite(4)[1])
 
     def test_tail_grapple_sheet_follows_skill_state(self):
         player = self.player

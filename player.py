@@ -186,6 +186,10 @@ class Player:
             air_combat_frame = min(4, int(combat_elapsed * 10))
         elif self.character.name == 'chain' and combat_state == 'slam':
             air_combat_frame = min(2, int(combat_elapsed * 12))
+        elif self.character.name == 'chain' and combat_state == 'slam_recovery':
+            # Ground-slam recovery is intentional: the skill has a longer
+            # post-landing delay than a normal basic attack.
+            air_combat_frame = 3 + min(2, int(combat_elapsed / s.CHAIN_SLAM_RECOVERY * 3))
         skill_frame = None
         if self.character.name == 'tail' and combat_state == 'grapple_cast':
             skill_frame = min(2, int(combat_elapsed * 15))
