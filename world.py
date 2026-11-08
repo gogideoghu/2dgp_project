@@ -1,4 +1,5 @@
-"""Gray block movement test map and camera."""
+"""Textured movement test map and camera."""
+import math
 import pico2d as p
 import settings as s
 
@@ -20,6 +21,42 @@ class World:
         self.walls = WALLS
         self.camera_x = 0
         self.camera_y = 0
+        self.textures = None
+
+    def load_textures(self):
+        # Lazy loading keeps physics-only worlds independent of an SDL canvas.
+        folder = s.IMAGE_PATH.parent / 'assets' / 'environment'
+        self.textures = {name: p.load_image(str(folder / (name + '.png')))
+                         for name in ('floor', 'wall', 'background')}
+
+    def draw_tiles(self, image, crop, bounds, tile_width, tile_height):
+        left, bottom, right, top = bounds
+        visible_left = max(left, self.camera_x)
+        visible_right = min(right, self.camera_x + s.WIDTH)
+        visible_bottom = max(bottom, self.camera_y)
+        visible_top = min(top, self.camera_y + s.HEIGHT)
+        if visible_left >= visible_right or visible_bottom >= visible_top:
+            return
+        sx, sy, sw, sh = crop
+        # Anchor rows to the upper collision surface so the floor's lip is visible.
+        column = max(0, math.floor((visible_left - left) / tile_width))
+        row = max(0, math.floor((top - visible_top) / tile_height))
+        tile_top = top - row * tile_height
+        while tile_top > visible_bottom:
+            x = left + column * tile_width
+            while x < visible_right:
+                l, r = max(x, visible_left), min(x + tile_width, visible_right)
+                b, t = max(tile_top - tile_height, visible_bottom), min(tile_top, visible_top)
+                source_left = round(sx + (l-x) * sw/tile_width)
+                source_bottom = round(sy + (b-tile_top+tile_height) * sh/tile_height)
+                source_right = round(sx + (r-x) * sw/tile_width)
+                source_top = round(sy + (t-tile_top+tile_height) * sh/tile_height)
+                if source_right > source_left and source_top > source_bottom:
+                    image.clip_draw(source_left, source_bottom, source_right-source_left,
+                                    source_top-source_bottom, (l+r)/2-self.camera_x,
+                                    (b+t)/2-self.camera_y, r-l, t-b)
+                x += tile_width
+            tile_top -= tile_height
 
     def follow(self, player):
         self.camera_x = max(0, min(self.width - s.WIDTH, player.x - s.WIDTH / 2))
@@ -67,9 +104,12 @@ class World:
                 return
 
     def draw(self):
-        color = (155, 158, 163)
-        p.draw_rectangle(-self.camera_x, -self.camera_y, self.width-self.camera_x, s.GROUND_Y-self.camera_y,
-                         *color, filled=True)
-        for left, bottom, right, top in self.walls:
-            p.draw_rectangle(left-self.camera_x, bottom-self.camera_y, right-self.camera_x, top-self.camera_y,
-                             *color, filled=True)
+        if self.textures is None:
+            self.load_textures()
+        # Crop only the supplied images' outer screenshot margins at draw time.
+        self.draw_tiles(self.textures['background'], (8, 15, 1024, 572),
+                        (0, 0, self.width, self.height), 1024, 572)
+        self.draw_tiles(self.textures['floor'], (7, 11, 653, 653),
+                        (0, 0, self.width, s.GROUND_Y), 320, 320)
+        for bounds in self.walls:
+            self.draw_tiles(self.textures['wall'], (9, 10, 653, 652), bounds, 256, 256)
