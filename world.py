@@ -112,4 +112,4 @@ class World:
         self.draw_tiles(self.textures['floor'], (13, 10, 653, 653),
                         (0, 0, self.width, s.GROUND_Y), 320, 320)
         for bounds in self.walls:
-            self.draw_tiles(self.textures['wall'], (9, 10, 653, 652), bounds, 256, 256)
+            self.draw_tiles(self.textures['wall'], (56, 30, 655, 655), bounds, 256, 256)
