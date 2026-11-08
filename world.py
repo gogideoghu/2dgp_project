@@ -109,7 +109,7 @@ class World:
         # Crop only the supplied images' outer screenshot margins at draw time.
         self.draw_tiles(self.textures['background'], (8, 15, 1024, 572),
                         (0, 0, self.width, self.height), 1024, 572)
-        self.draw_tiles(self.textures['floor'], (7, 11, 653, 653),
+        self.draw_tiles(self.textures['floor'], (13, 10, 653, 653),
                         (0, 0, self.width, s.GROUND_Y), 320, 320)
         for bounds in self.walls:
             self.draw_tiles(self.textures['wall'], (9, 10, 653, 652), bounds, 256, 256)
