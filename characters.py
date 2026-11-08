@@ -48,11 +48,15 @@ class Character:
         indices = {'dash': (8, 9, 10, 11), 'jump': (0, 1, 2),
                    'fall': (2,), 'fast_fall': (6,), 'wall': (4, 5),
                    'wall_jump': (7,), 'land': (3,)}
-        return 'actions', self.action_frames[indices[animation][index]], max(
-            self.action_frames[index][3] for index in (2, 4))
+        reference = (self.action_frames[2][3] if self.name == 'shock' else
+                     max(self.action_frames[i][3] for i in (2, 4)))
+        return 'actions', self.action_frames[indices[animation][index]], reference
 
     def combat_sprite(self, index):
-        return 'combat', self.combat_frames[index], self.combat_reference_height
+        reference = self.combat_reference_height
+        if self.name == 'shock':
+            reference = 420 if index < 3 else max(f[3] for f in self.combat_frames[3:])
+        return 'combat', self.combat_frames[index], reference
 
     def combat_x_offset(self, index):
         return self.combat_x_offsets[index]

@@ -210,7 +210,7 @@ class Player:
             facing = combat_facing
         width, height = frame[2] * self.display_height / reference, frame[3] * self.display_height / reference
         x = self.x - camera_x + facing * draw_x_offset * self.display_height / reference
-        if self.animation == 'wall':
+        if self.animation == 'wall' and combat_frame is None and air_combat_frame is None and skill_frame is None:
             facing = self.wall_side
             x += self.wall_side * (s.COLLISION_WIDTH - width) / 2
         self.images[sheet].clip_composite_draw(*frame, 0, 'h' if facing < 0 else '',
