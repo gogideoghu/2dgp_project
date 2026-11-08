@@ -7,6 +7,21 @@ import settings as s
 
 
 class AnimationTests(unittest.TestCase):
+    def test_chain_slam_body_anchor_matches_collision_feet(self):
+        player = self.player
+        player.equip_character(CHARACTERS[1])
+        for facing in (-1, 1):
+            player.facing = facing
+            for index, elapsed in enumerate((.01, .14, .26), start=3):
+                player.draw(10, 20, combat_state='slam_recovery', combat_elapsed=elapsed)
+                args = player.images['air_combat'].clip_composite_draw.call_args.args
+                _, frame, reference = player.character.air_combat_sprite(index)
+                ax, ay = player.character.air_combat_anchor(index)
+                scale = player.display_height / reference
+                self.assertLess(reference, frame[3])
+                self.assertAlmostEqual(args[7] - args[9]/2 + ay*scale, player.y-20)
+                self.assertAlmostEqual(args[6] + facing*(ax-frame[2]/2)*scale, player.x-10)
+
     def setUp(self):
         loader = patch('player.p.load_image', side_effect=lambda path: Mock(name=path))
         loader.start()

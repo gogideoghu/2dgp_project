@@ -62,7 +62,18 @@ class Character:
         return self.combat_x_offsets[index]
 
     def air_combat_sprite(self, index):
-        return 'air_combat', self.air_combat_frames[index], self.air_combat_reference_height
+        reference = 160 if self.name == 'chain' else self.air_combat_reference_height
+        return 'air_combat', self.air_combat_frames[index], reference
+
+    def air_combat_anchor(self, index):
+        """Body/ground anchor in local bottom-left sprite pixels."""
+        if self.name == 'chain':
+            # Corrected source is packed at half resolution. Do not use the
+            # transparent cell edge as the feet or include the wave in body height.
+            return ((140, 31), (124, 48), (123, 31),
+                    (95, 77), (112, 72), (136, 67))[index]
+        frame = self.air_combat_frames[index]
+        return frame[2] / 2, 0
 
     def skill_sprite(self, skill, index):
         frames = self.skill_frames[skill]
