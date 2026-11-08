@@ -48,4 +48,6 @@ WALK_FPS = 12.0
 WALL_POSE_FPS = 5.0
 LANDING_POSE_TIME = 0.10
 BACKGROUND_COLOR = (40, 47, 61)
+# pico2d equivalent of a SpriteRenderer color tint for distant scenery.
+BACKGROUND_TINT = (96, 96, 96)
 GROUND_COLOR = (95, 114, 104)

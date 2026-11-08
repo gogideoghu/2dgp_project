@@ -28,6 +28,8 @@ class World:
         folder = s.IMAGE_PATH.parent / 'assets' / 'environment'
         self.textures = {name: p.load_image(str(folder / (name + '.png')))
                          for name in ('floor', 'wall', 'background')}
+        # Keep the tiled scenery behind the collision tiles and characters.
+        p.SDL_SetTextureColorMod(self.textures['background'].texture, *s.BACKGROUND_TINT)
 
     def draw_tiles(self, image, crop, bounds, tile_width, tile_height):
         left, bottom, right, top = bounds
