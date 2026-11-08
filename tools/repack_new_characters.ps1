@@ -6,8 +6,7 @@ $manifest = Get-Content (Join-Path $root 'atlas_manifest.json') -Raw | ConvertFr
 $padding = 64
 
 function Old-Atlas($name) {
-    $path = Join-Path $temp "${name}_pre_spacing.png"
-    cmd /c "git show c8512b9:$($name)_atlas.png > `"$path`""
+    $path = Join-Path $root "${name}_source.png"
     return [System.Drawing.Bitmap]::FromFile($path)
 }
 
@@ -15,7 +14,10 @@ function Build-Frames($name, $source, $data) {
     $items = New-Object System.Collections.Generic.List[object]
     foreach ($group in 'idle', 'walk', 'actions', 'combat') {
         $index = 0
-        foreach ($rect in $data[$group]) {
+        $rectangles = $data[$group]
+        if ($group -eq 'idle') { $rectangles = ,$data[$group] }
+        if ($group -eq 'walk') { $rectangles = $rectangles[0..5] }
+        foreach ($rect in $rectangles) {
             $items.Add([pscustomobject]@{ Key="$group.$index"; X=[int]$rect[0]; Y=[int]$rect[1]; W=[int]$rect[2]; H=[int]$rect[3] })
             $index++
         }
@@ -34,7 +36,9 @@ function Build-Frames($name, $source, $data) {
     $graphics.Clear([System.Drawing.Color]::Transparent)
     $frames = [ordered]@{}
     foreach ($item in $items) {
-        $sourceRect = New-Object System.Drawing.Rectangle($item.X, $item.Y, $item.W, $item.H)
+        $baseWidth = if ($name -eq 'gauntlet') {2151} else {2167}
+        $baseHeight = if ($name -eq 'gauntlet') {1364} else {1371}
+        $sourceRect = New-Object System.Drawing.Rectangle([int]($item.X*$source.Width/$baseWidth), [int]($item.Y*$source.Height/$baseHeight), [int]($item.W*$source.Width/$baseWidth), [int]($item.H*$source.Height/$baseHeight))
         $destination = New-Object System.Drawing.Rectangle($item.PackedX, $item.PackedTop, $item.W, $item.H)
         $graphics.DrawImage($source, $destination, $sourceRect, [System.Drawing.GraphicsUnit]::Pixel)
         $frames[$item.Key] = @([int]$item.PackedX, [int]($height - $item.PackedTop - $item.H), [int]$item.W, [int]$item.H)
@@ -60,6 +64,12 @@ $combat = @(@(30,800,220,205),@(265,800,235,205),@(495,800,285,205),@(775,800,23
 
 $gauntlet = @{ idle=@(@(0,0,447,636)); walk=$walk; actions=$actions; combat=$combat }
 $shock = @{ idle=@(@(0,0,481,655)); walk=$walk; actions=$actions; combat=$combat }
+foreach ($rect in $walk) { $rect[0] += 600 }
+foreach ($rect in $actions) { $rect[1] += 800 }
+foreach ($rect in $combat) { $rect[0] += 1150 }
+# SHOCK was supplied with the combat sheet twice; use its walking poses as
+# neutral movement fallbacks until a dedicated movement sheet is available.
+$shock.actions = @($walk[0],$walk[3],$walk[0],$walk[0],$walk[0],$walk[0],$walk[3],$walk[3],$walk[3],$walk[4],$walk[5],$walk[0])
 foreach ($entry in @(@('gauntlet',$gauntlet), @('shock',$shock))) {
     $source = Old-Atlas $entry[0]
     Build-Frames $entry[0] $source $entry[1]
