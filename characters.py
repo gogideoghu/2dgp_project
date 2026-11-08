@@ -39,6 +39,8 @@ class Character:
     skill_frames: dict
 
     def sprite(self, animation, index=0):
+        if self.name == 'shock' and animation == 'wall':
+            return 'actions', self.action_frames[4], self.action_frames[4][3]
         if animation == 'idle':
             return 'idle', self.idle_frame, self.idle_frame[3]
         if animation == 'walk':
@@ -63,7 +65,8 @@ class Character:
         return 'skill', frames[index], max(frame[3] for frame in frames)
 
 
-COMBAT_X_OFFSETS = {'tail': (88, -43, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0)}
+COMBAT_X_OFFSETS = {'tail': (88, -43, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+                    'shock': (10, 20, 35, 0, 0, 0, 0, 0, 0, 0, 0, 0)}
 
 
 def character(name, hp, speed, skills):
