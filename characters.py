@@ -39,8 +39,6 @@ class Character:
     skill_frames: dict
 
     def sprite(self, animation, index=0):
-        if self.name == 'shock' and animation == 'wall':
-            return 'actions', self.action_frames[4], self.action_frames[4][3]
         if animation == 'idle':
             return 'idle', self.idle_frame, self.idle_frame[3]
         if animation == 'walk':
@@ -48,8 +46,7 @@ class Character:
         indices = {'dash': (8, 9, 10, 11), 'jump': (0, 1, 2),
                    'fall': (2,), 'fast_fall': (6,), 'wall': (4, 5),
                    'wall_jump': (7,), 'land': (3,)}
-        reference = (self.action_frames[2][3] if self.name == 'shock' else
-                     max(self.action_frames[i][3] for i in (2, 4)))
+        reference = max(self.action_frames[i][3] for i in (2, 4))
         return 'actions', self.action_frames[indices[animation][index]], reference
 
     def combat_sprite(self, index):

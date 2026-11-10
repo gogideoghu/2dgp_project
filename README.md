@@ -8,8 +8,9 @@ Python과 pico2d로 제작 중인 2D 횡스크롤 액션 메트로배니아 프�
 원거리 적 탄환은 발사 자세의 총구에서 출발한다. 발사 시트에 포함된 섬광을 사용하여
 별도의 잘못된 방향/위치 이펙트가 중복 출력되지 않는다.
 `tools/preview_animation_frames.ps1`로 모든 캐릭터의 프레임 확인표를
-`build/animation-audit/`에 생성할 수 있다. SHOCK의 전용 점프·대시 원본은 없으므로
-해당 동작은 기존 이동 자세를 재사용하며, 전용 벽 자세는 별도로 사용한다.
+`build/animation-audit/`에 생성할 수 있다. SHOCK은 `shock_actions.png`의 전용 12개 자세를
+사용한다. 점프·낙하·벽타기·벽점프·착지·대시를 SHOCK 아틀라스 하나에서 출력하며,
+벽타기는 한 자세를 유지한다. `tools/import_shock_actions.ps1`로 다시 패킹할 수 있다.
 
 ## 실행
 
