@@ -29,17 +29,17 @@ MELEE_DISPLAY_HEIGHT = 150
 # Crops were measured from melee_enemy.png after transparent-background processing.
 MELEE_FRAMES = (
     (134, 625, 188, 275), (428, 625, 203, 271), (714, 625, 204, 276),
-    (1008, 625, 334, 268), (1342, 625, 197, 268),
-    (54, 312, 282, 313), (423, 312, 416, 313), (839, 312, 419, 313),
-    (1258, 312, 283, 313), (133, 14, 229, 298), (473, 16, 297, 296),
+    (1008, 625, 240, 268), (1342, 625, 197, 268),
+    (54, 312, 282, 313), (423, 312, 427, 313), (860, 312, 402, 313),
+    (1268, 312, 283, 313), (133, 14, 229, 298), (473, 16, 297, 296),
     (870, 22, 272, 290), (1261, 12, 313, 180),
 )
 MELEE_REFERENCE_HEIGHT = 313
 RANGED_DISPLAY_HEIGHT = 150
 RANGED_FRAMES = (
-    (122, 619, 217, 298), (339, 619, 339, 282), (678, 619, 309, 271),
-    (1016, 619, 339, 274), (1355, 619, 257, 275),
-    (112, 309, 284, 310), (460, 309, 387, 277), (847, 309, 379, 304),
+    (122, 619, 237, 298), (423, 619, 275, 282), (759, 619, 234, 271),
+    (1016, 619, 278, 274), (1340, 619, 280, 275),
+    (112, 300, 290, 310), (460, 300, 443, 290), (944, 300, 290, 319),
     (1345, 309, 283, 310), (112, 0, 281, 309), (461, 1, 300, 308),
     (891, 1, 379, 308), (1270, 0, 320, 180),
 )
@@ -122,8 +122,20 @@ class Enemy:
         frame = self.sprite_frame()
         width = frame[2] * display_height / reference
         height = frame[3] * display_height / reference
+        # Weapon/flash width must not shift the body away from its hit box.
+        offset = 0.0
+        if self.kind == 'ranged' and self.state in ('windup', 'attack', 'recover'):
+            anchor = {5: 125, 6: 155, 7: 120, 8: 120}
+            index = RANGED_FRAMES.index(frame)
+            offset = (frame[2] / 2 - anchor[index]) * display_height / reference
         image.clip_composite_draw(*frame, 0, 'h' if self.facing < 0 else '',
-                                  self.x - camera_x, self.y - camera_y + height / 2, width, height)
+                                  self.x - camera_x + self.facing * offset,
+                                  self.y - camera_y + height / 2, width, height)
+
+    def muzzle_position(self):
+        # Attack-frame gun tip (local 315, 215), relative to body anchor 155.
+        scale = RANGED_DISPLAY_HEIGHT / RANGED_REFERENCE_HEIGHT
+        return self.x + self.facing * 160 * scale, self.y + 215 * scale
 
     def update(self, dt, arena):
         if self.hp == 0 or arena.hp == 0:
@@ -139,8 +151,9 @@ class Enemy:
                 self.set_state('attack', .12)
                 self.hit = False
                 if self.kind == 'ranged':
-                    arena.projectiles.append([self.x, self.y + 65, self.facing * 330])
-                    arena.spawn_effect(self.x + self.facing * 55, self.y + 70, 10, 110, .12)
+                    muzzle_x, muzzle_y = self.muzzle_position()
+                    arena.projectiles.append([muzzle_x, muzzle_y, self.facing * 330])
+                    # The attack sheet already includes a correctly oriented flash.
             return
         if self.state == 'attack':
             if (self.kind == 'melee' and not self.hit and overlaps(forward_box(self.x, self.y, self.facing, 85), arena.player.get_bb())

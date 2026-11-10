@@ -10,6 +10,20 @@ from world import World
 
 
 class CombatTests(unittest.TestCase):
+    def test_ranged_shot_starts_at_muzzle_in_both_directions(self):
+        for facing in (-1, 1):
+            enemy = Enemy(600, 'ranged')
+            enemy.facing = facing
+            enemy.set_state('windup', .01)
+            self.combat.projectiles.clear()
+            self.combat.effects.clear()
+            enemy.update(.02, self.combat)
+            x, y, velocity = self.combat.projectiles[0]
+            self.assertEqual((x, y), enemy.muzzle_position())
+            self.assertGreater((x-enemy.x)*facing, 70)
+            self.assertEqual(velocity, facing*330)
+            self.assertEqual(self.combat.effects, [])
+
     def setUp(self):
         with patch('player.p.load_image'):
             self.player = Player()

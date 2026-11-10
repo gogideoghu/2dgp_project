@@ -7,6 +7,27 @@ import settings as s
 
 
 class AnimationTests(unittest.TestCase):
+    def test_all_character_animation_frames_draw_in_both_directions(self):
+        for character in CHARACTERS:
+            self.player.equip_character(character)
+            for facing in (-1, 1):
+                self.player.facing = facing
+                self.player.dash_direction = facing
+                self.player.wall_side = facing
+                for state, count in (('idle', 1), ('walk', 6), ('dash', 4),
+                                     ('jump', 3), ('fall', 1), ('fast_fall', 1),
+                                     ('wall', 1), ('wall_jump', 1), ('land', 1)):
+                    for index in range(count):
+                        with self.subTest(character=character.name, state=state, frame=index, facing=facing):
+                            self.player.animation, self.player.frame_index = state, index
+                            self.player.draw()
+                            sheet, crop, _ = character.sprite(state, index)
+                            args = self.player.images[sheet].clip_composite_draw.call_args.args
+                            self.assertEqual(args[:4], crop)
+                            self.assertGreater(args[8], 0)
+                            self.assertGreater(args[9], 0)
+                            self.assertEqual(args[5], 'h' if facing < 0 else '')
+
     def test_chain_slam_body_anchor_matches_collision_feet(self):
         player = self.player
         player.equip_character(CHARACTERS[1])
@@ -135,4 +156,6 @@ class AnimationTests(unittest.TestCase):
         self.assertEqual(args[5], 'h')
         player.draw(combat_state='grapple_pull', combat_elapsed=.2, combat_facing=1)
         args = player.images['skill'].clip_composite_draw.call_args.args
-        self.assertEqual(args[:4], player.character.skill_sprite('grapple', 4)[1])
+        self.assertEqual(args[:4], player.character.skill_sprite('grapple', 3)[1])
+        player.draw(combat_state='grapple_pull', combat_elapsed=2, combat_facing=1)
+        self.assertEqual(player.images['skill'].clip_composite_draw.call_args.args[:4], args[:4])

@@ -184,7 +184,8 @@ class Player:
         if self.character.name == 'tail' and combat_state == 'grapple_cast':
             skill_frame = min(2, int(combat_elapsed * 15))
         elif self.character.name == 'tail' and combat_state == 'grapple_pull':
-            skill_frame = 3 + min(2, int(combat_elapsed * 8))
+            # The final two source poses release/land, not travel along the rope.
+            skill_frame = 3
         combat_frame = None
         draw_x_offset = 0.0
         if skill_frame is not None:
