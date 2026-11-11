@@ -6,7 +6,8 @@ $recipe=Get-Content "$PSScriptRoot/atlas_sources/recipe.json" -Raw|ConvertFrom-J
 $manifest=[ordered]@{}
 foreach($character in $recipe.psobject.Properties) {
  $name=$character.Name
- $src=[Drawing.Bitmap]::FromFile("$PSScriptRoot/atlas_sources/$name.png")
+ $sourceImages=@{}
+ $sourceImages['default']=[Drawing.Bitmap]::FromFile("$PSScriptRoot/atlas_sources/$name.png")
  $dst=New-Object Drawing.Bitmap(4096,3072,[Drawing.Imaging.PixelFormat]::Format32bppArgb)
  $g=[Drawing.Graphics]::FromImage($dst)
  $g.CompositingMode=[Drawing.Drawing2D.CompositingMode]::SourceCopy
@@ -15,6 +16,11 @@ foreach($character in $recipe.psobject.Properties) {
  foreach($entry in $character.Value.psobject.Properties) {
   if($i -ge 48){throw "$name exceeds 48 slots"}
   $f=$entry.Value.source;$b=$entry.Value.bounds
+  $sourceFile=if($entry.Value.source_file){$entry.Value.source_file}else{'default'}
+  if(-not $sourceImages.ContainsKey($sourceFile)) {
+   $sourceImages[$sourceFile]=[Drawing.Bitmap]::FromFile("$PSScriptRoot/atlas_sources/$sourceFile")
+  }
+  $src=$sourceImages[$sourceFile]
   if($b[0] -lt 32 -or $b[1] -lt 32 -or $b[0]+$b[2] -gt 480 -or $b[1]+$b[3] -gt 480){throw "Unsafe bounds: $name/$($entry.Name)"}
   $x=($i%8)*512;$top=[int][Math]::Floor($i/8)*512
   # Isolate the source crop before filtering so neighbouring art cannot bleed in.
@@ -26,7 +32,7 @@ foreach($character in $recipe.psobject.Properties) {
   $bounds[$entry.Name]=@($b)
   $i++
  }
- $g.Dispose();$src.Dispose();$dst.Save("$root/${name}_atlas.png");$dst.Dispose()
+ $g.Dispose();foreach($image in $sourceImages.Values){$image.Dispose()};$dst.Save("$root/${name}_atlas.png");$dst.Dispose()
  $manifest[$name]=[ordered]@{version=2;width=4096;height=3072;cell_size=512;reference_height=128;anchor=@(256,128);padding=32;frames=$frames;content_bounds=$bounds}
 }
 $manifest|ConvertTo-Json -Depth 8|Set-Content -Encoding utf8 "$root/atlas_manifest.json"

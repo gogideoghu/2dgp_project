@@ -43,6 +43,14 @@ class AnimationTests(unittest.TestCase):
                 self.assertAlmostEqual(args[7] - args[9]/2 + ay*scale, player.y-20)
                 self.assertAlmostEqual(args[6] + facing*(ax-frame[2]/2)*scale, player.x-10)
 
+    def test_chain_slam_recovery_uses_the_isolated_single_head_mace_frame(self):
+        import json
+        from pathlib import Path
+        recipe = json.loads((Path(__file__).parent / 'tools' / 'atlas_sources' / 'recipe.json').read_text(encoding='utf-8-sig'))
+        frame = recipe['chain']['air_combat.5']
+        self.assertEqual(frame['source_file'], 'chain_recovery_fixed.png')
+        self.assertEqual(frame['source'], [381, 321, 700, 715])
+
     def setUp(self):
         loader = patch('player.p.load_image', side_effect=lambda path: Mock(name=path))
         loader.start()
