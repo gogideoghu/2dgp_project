@@ -94,4 +94,5 @@ CHARACTERS = tuple(character(*values) for values in (
     ('tail', 50, 430, ('grapple', None, None)),
     ('gauntlet', 125, 330, (None, None, None)),
     ('shock', 80, 400, (None, None, None)),
+    ('shadow', 65, 410, (None, None, None)),
 ))

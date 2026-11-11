@@ -31,7 +31,7 @@ class Inventory:
             if event.type == p.SDL_MOUSEBUTTONDOWN and event.button == p.SDL_BUTTON_LEFT:
                 y = s.HEIGHT - 1 - event.y
                 for index in range(len(CHARACTERS)):
-                    if 810 <= event.x <= 1170 and 430-index*60 <= y <= 482-index*60:
+                    if 810 <= event.x <= 1170 and 430-index*54 <= y <= 482-index*54:
                         selection = index
             if selection is not None and combat is not None:
                 combat.equip_character(CHARACTERS[selection])
@@ -53,7 +53,7 @@ class Inventory:
         p.draw_rectangle(65, 75, 1215, 650, 126, 146, 165)
         text(90, 618, 'VESSEL / INVENTORY', (235, 203, 133))
         text(875, 618, 'TAB / ESC : Close')
-        text(90, 584, 'Game paused - click a character or press 1 / 2 / 3 / 4 / 5', (149, 163, 182))
+        text(90, 584, 'Game paused - click a character or press 1 / 2 / 3 / 4 / 5 / 6', (149, 163, 182))
         for left, right in ((90, 360), (380, 770), (790, 1190)):
             box(left, 145, right, 555, (30, 39, 52))
         text(110, 526, 'CHARACTER')
@@ -79,7 +79,7 @@ class Inventory:
         text(810, 526, 'STORAGE')
         text(810, 491, 'SELECT CHARACTER', (149, 163, 182))
         for index, character in enumerate(CHARACTERS):
-            y = 430 - index * 60
+            y = 430 - index * 54
             selected = character == player.character
             box(810, y, 1170, y + 52, (57, 67, 78) if selected else (21, 29, 40))
             text(825, y + 32, f'{index+1}  {character.name}' + ('  [ON]' if selected else ''))

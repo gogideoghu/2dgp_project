@@ -3,7 +3,7 @@ Add-Type -AssemblyName System.Drawing
 $root = Split-Path -Parent $PSScriptRoot
 $manifest = Get-Content "$root/atlas_manifest.json" -Raw | ConvertFrom-Json
 New-Item -ItemType Directory -Force "$root/build/animation-audit" | Out-Null
-foreach ($name in 'dummy','chain','tail','gauntlet','shock') {
+foreach ($name in $manifest.psobject.Properties.Name) {
     $src = [Drawing.Bitmap]::FromFile("$root/${name}_atlas.png")
     $entries = @($manifest.$name.frames.psobject.Properties)
     $dst = New-Object Drawing.Bitmap(1200, ([int][Math]::Ceiling($entries.Count / 6.0) * 190))

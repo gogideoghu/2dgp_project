@@ -172,6 +172,8 @@ class Player:
 
     def draw(self, camera_x=0, camera_y=0, combat_state='idle', combat_elapsed=0.0, combat_facing=None):
         air_combat_frame = None
+        if self.character.name == 'shadow' and not self.is_grounded and combat_state == 'attack':
+            air_combat_frame = min(2, int(combat_elapsed / s.ATTACK_ANIMATION_DURATION * 3))
         if self.character.name == 'tail' and not self.is_grounded and combat_state == 'attack':
             air_combat_frame = min(4, int(combat_elapsed * 10))
         elif self.character.name == 'chain' and combat_state == 'slam':
@@ -198,8 +200,11 @@ class Player:
             combat_frame = min(2, int(combat_elapsed / s.ATTACK_ANIMATION_DURATION * 3))
         elif combat_state == 'hurt':
             combat_frame = 8
+        elif self.character.name == 'shadow' and combat_state == 'parry':
+            combat_frame = 4
         elif combat_state == 'dead':
-            combat_frame = 11
+            combat_frame = (9 + min(2, int(combat_elapsed / .15))
+                            if self.character.name == 'shadow' else 11)
         if skill_frame is None and air_combat_frame is None and combat_frame is None:
             sheet, frame, reference = self.character.sprite(self.animation, self.frame_index)
         elif skill_frame is None and air_combat_frame is None:

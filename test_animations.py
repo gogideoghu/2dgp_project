@@ -108,7 +108,7 @@ class AnimationTests(unittest.TestCase):
             self.assertEqual(args[:4], frame)
             self.assertEqual(args[5], 'h')
             self.assertEqual(player.get_bb(), original_box)
-            player.draw(combat_state='dead')
+            player.draw(combat_state='dead', combat_elapsed=1)
             dead_args = player.images['combat'].clip_composite_draw.call_args.args
             self.assertEqual(dead_args[:4], character.combat_sprite(11)[1])
 
@@ -165,3 +165,19 @@ class AnimationTests(unittest.TestCase):
         self.assertEqual(args[:4], player.character.skill_sprite('grapple', 3)[1])
         player.draw(combat_state='grapple_pull', combat_elapsed=2, combat_facing=1)
         self.assertEqual(player.images['skill'].clip_composite_draw.call_args.args[:4], args[:4])
+
+    def test_shadow_air_attack_parry_and_death_sequences(self):
+        player = self.player
+        player.equip_character(CHARACTERS[-1])
+        self.assertEqual(player.character.name, 'shadow')
+        player.is_grounded = False
+        for index, elapsed in enumerate((0, .10, .20)):
+            player.draw(combat_state='attack', combat_elapsed=elapsed, combat_facing=-1)
+            args = player.images['air_combat'].clip_composite_draw.call_args.args
+            self.assertEqual(args[:4], player.character.air_combat_frames[index])
+            self.assertEqual(args[5], 'h')
+        player.draw(combat_state='parry')
+        self.assertEqual(player.images['combat'].clip_composite_draw.call_args.args[:4], player.character.combat_frames[4])
+        for index, elapsed in ((9, 0), (10, .16), (11, .31), (11, 2)):
+            player.draw(combat_state='dead', combat_elapsed=elapsed)
+            self.assertEqual(player.images['combat'].clip_composite_draw.call_args.args[:4], player.character.combat_frames[index])

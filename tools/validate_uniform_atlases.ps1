@@ -22,7 +22,8 @@ public static class AtlasValidation {
  }
 }
 '@
-foreach($name in 'dummy','chain','tail','gauntlet','shock') {
+$manifest=Get-Content "$PSScriptRoot/../atlas_manifest.json" -Raw|ConvertFrom-Json
+foreach($name in $manifest.psobject.Properties.Name) {
  [AtlasValidation]::Check("$PSScriptRoot/../${name}_atlas.png")
  Write-Output "$name : size and transparent cell gutters verified"
 }

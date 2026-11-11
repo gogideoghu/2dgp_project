@@ -10,6 +10,17 @@ from inventory import Inventory
 
 
 class CharacterTests(unittest.TestCase):
+    def test_shadow_inventory_selection_never_heals(self):
+        ui = Inventory()
+        ui.is_open = True
+        self.combat.hp = 20
+        ui.handle_event(SimpleNamespace(type=p.SDL_KEYDOWN, key=p.SDLK_6), self.player, self.combat)
+        self.assertEqual((self.player.character.name, self.combat.hp), ('shadow', 20))
+        self.combat.equip_character(CHARACTERS[0])
+        ui.handle_event(SimpleNamespace(type=p.SDL_MOUSEBUTTONDOWN, button=p.SDL_BUTTON_LEFT,
+                                       x=900, y=719-180), self.player, self.combat)
+        self.assertEqual(self.player.character.name, 'shadow')
+
     def setUp(self):
         self.loader = patch('player.p.load_image')
         self.load_image = self.loader.start()
@@ -40,7 +51,7 @@ class CharacterTests(unittest.TestCase):
             distances.append(self.player.x - 640)
             self.player.draw()
             self.assertLess(self.player.frame_index, len(character.frames))
-        self.assertEqual(distances, [30, 36, 43, 33, 40])
+        self.assertEqual(distances, [30, 36, 43, 33, 40, 41])
 
     def test_each_character_loads_one_atlas_with_safe_frame_gaps(self):
         for character in CHARACTERS:
