@@ -1,7 +1,7 @@
 """Character selection and equipment display."""
 import pico2d as p
 import settings as s
-from characters import CHARACTERS
+from characters import CHARACTERS, FRAME_SIZE, REFERENCE_HEIGHT, BODY_ANCHOR
 
 
 class Inventory:
@@ -59,8 +59,11 @@ class Inventory:
         text(110, 526, 'CHARACTER')
         height = 240
         frame = player.character.idle_frame
-        width = height * frame[2] / frame[3]
-        player.images['idle'].clip_composite_draw(*frame, 0, '', 225, 365, width, height)
+        # The idle body is 128 pixels tall inside a padded 512-pixel cell.
+        scale = height / REFERENCE_HEIGHT
+        size = FRAME_SIZE * scale
+        center_y = 245 + (FRAME_SIZE / 2 - BODY_ANCHOR[1]) * scale
+        player.images['idle'].clip_composite_draw(*frame, 0, '', 225, center_y, size, size)
         text(110, 205, 'Current appearance')
         text(400, 526, 'EQUIPPED')
         text(400, 482, 'ARMOR', (235, 203, 133))

@@ -1,4 +1,7 @@
 # Correct only the known contaminated edges; keep intentional detached effects.
+if ((Get-Content "$PSScriptRoot/../atlas_manifest.json" -Raw | ConvertFrom-Json).dummy.version -eq 2) {
+ throw 'Uniform atlas: edit tools/atlas_sources/recipe.json and run build_uniform_atlases.ps1 instead.'
+}
 $ErrorActionPreference='Stop'
 $root=Split-Path -Parent $PSScriptRoot
 $source=Get-Content "$PSScriptRoot/audit_frame_bounds.ps1" -Raw

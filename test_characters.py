@@ -50,21 +50,20 @@ class CharacterTests(unittest.TestCase):
             self.assertTrue(self.load_image.call_args.args[0].endswith(character.name + '_atlas.png'))
             atlas = ATLAS_MANIFEST[character.name]
             frames = list(atlas['frames'].values())
-            for index, first in enumerate(frames):
-                for second in frames[index + 1:]:
-                    first_right, second_right = first[0] + first[2], second[0] + second[2]
-                    first_top, second_top = first[1] + first[3], second[1] + second[3]
-                    horizontal_overlap = first[0] < second_right and second[0] < first_right
-                    vertical_overlap = first[1] < second_top and second[1] < first_top
-                    if horizontal_overlap:
-                        self.assertGreaterEqual(max(second[1] - first_top, first[1] - second_top), 128)
-                    if vertical_overlap:
-                        self.assertGreaterEqual(max(second[0] - first_right, first[0] - second_right), 128)
+            self.assertEqual((atlas['width'], atlas['height']), (4096, 3072))
+            self.assertEqual(atlas['anchor'], [256, 128])
+            self.assertEqual(atlas['reference_height'], 128)
+            self.assertEqual(len({tuple(frame[:2]) for frame in frames}), len(frames))
             for x, y, width, height in frames:
-                self.assertGreaterEqual(x, 64)
-                self.assertGreaterEqual(y, 64)
-                self.assertLessEqual(x + width + 64, atlas['width'])
-                self.assertLessEqual(y + height + 64, atlas['height'])
+                self.assertEqual((width, height), (512, 512))
+                self.assertEqual((x % 512, y % 512), (0, 0))
+                self.assertGreaterEqual(min(x, y), 0)
+                self.assertLessEqual(x + width, atlas['width'])
+                self.assertLessEqual(y + height, atlas['height'])
+            for left, bottom, width, height in atlas['content_bounds'].values():
+                self.assertGreaterEqual(min(left, bottom), 32)
+                self.assertLessEqual(left + width, 480)
+                self.assertLessEqual(bottom + height, 480)
 
     def test_inventory_keyboard_and_mouse(self):
         ui = Inventory()

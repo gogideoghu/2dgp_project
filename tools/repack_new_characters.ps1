@@ -1,4 +1,7 @@
 Add-Type -AssemblyName System.Drawing
+if ((Get-Content "$PSScriptRoot/../atlas_manifest.json" -Raw | ConvertFrom-Json).dummy.version -eq 2) {
+ throw 'Uniform atlas: edit tools/atlas_sources/recipe.json and run build_uniform_atlases.ps1 instead.'
+}
 
 $root = Split-Path -Parent $PSScriptRoot
 $temp = [IO.Path]::GetTempPath()

@@ -66,7 +66,9 @@ class AnimationTests(unittest.TestCase):
             player.draw()
             args = player.images['actions'].clip_composite_draw.call_args.args
             self.assertEqual(args[5], 'h')
-            self.assertAlmostEqual(args[6] - args[8] / 2, player.x - s.COLLISION_WIDTH / 2)
+            left, _, width, _ = character.content_bounds(character.action_frames[4])
+            self.assertAlmostEqual(args[6] - (left + width - 256) * player.display_height / 128,
+                                   player.x - s.COLLISION_WIDTH / 2)
             player.wall_side = 0
             player.fast_falling = True
             player.update_animation(.01, 0)
@@ -91,7 +93,7 @@ class AnimationTests(unittest.TestCase):
                 args = player.images[sheet].clip_composite_draw.call_args.args
                 self.assertEqual(args[:4], frame)
                 self.assertAlmostEqual(args[6], player.x - 10)
-                self.assertAlmostEqual(args[7] - args[9] / 2, player.y)
+                self.assertAlmostEqual(args[7] - args[9] / 2 + 128 * player.display_height / reference, player.y)
                 self.assertAlmostEqual(args[8] / args[9], frame[2] / frame[3])
                 self.assertEqual(player.get_bb(), original_box)
 
@@ -118,17 +120,21 @@ class AnimationTests(unittest.TestCase):
             args = player.images['combat'].clip_composite_draw.call_args.args
             _, frame, reference = player.character.combat_sprite(index)
             self.assertEqual(args[:4], frame)
-            self.assertAlmostEqual(args[6], player.x + player.character.combat_x_offset(index) * player.display_height / reference)
+            self.assertAlmostEqual(args[6], player.x)
         player.draw(combat_state='attack', combat_elapsed=.20, combat_facing=-1)
         args = player.images['combat'].clip_composite_draw.call_args.args
         _, _, reference = player.character.combat_sprite(2)
-        self.assertAlmostEqual(args[6], player.x - player.character.combat_x_offset(2) * player.display_height / reference)
-        self.assertGreater(player.character.combat_sprite(2)[1][2], 409)
+        self.assertAlmostEqual(args[6], player.x)
+        left, _, width, _ = player.character.content_bounds(player.character.combat_frames[2])
+        self.assertLess(left + width, 480)
+        self.assertGreater(left + width, 256)
 
     def test_death_frames_use_only_the_lower_fallen_pose_area(self):
         for character in CHARACTERS[:3]:
             _, frame, _ = character.combat_sprite(11)
-            self.assertEqual(frame[3], 180)
+            _, bottom, _, height = character.content_bounds(frame)
+            self.assertEqual(bottom, 128)
+            self.assertLess(height, 128)
 
     def test_tail_and_chain_air_attack_sheets_follow_combat_state(self):
         player = self.player

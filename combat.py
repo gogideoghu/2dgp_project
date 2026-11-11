@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import math
 import pico2d as p
 import settings as s
-from characters import atlas_frame
+from characters import atlas_frame, REFERENCE_HEIGHT
 
 
 @dataclass(frozen=True)
@@ -50,7 +50,6 @@ EFFECT_FRAMES = (
     (9, 64, 382, 246), (480, 20, 303, 250), (846, 79, 406, 231), (1346, 35, 280, 222),
 )
 EFFECT_REFERENCE_HEIGHT = 304
-GRAPPLE_HOOK_REFERENCE_HEIGHT = 438
 SKILL_KEYS = {p.SDLK_i: 0, p.SDLK_j: 1, p.SDLK_k: 2}
 
 
@@ -475,8 +474,7 @@ class Combat:
             p.draw_line(source_x-camera_x, source_y-camera_y, hook['x']-camera_x, hook['y']-camera_y,
                         72, 220, 220)
             frame = atlas_frame('tail', 'hook', 0 if hook['phase'] == 'flying' else 1)
-            height = 38
-            width = frame[2] * height / GRAPPLE_HOOK_REFERENCE_HEIGHT
+            height = width = frame[2] * 38 / REFERENCE_HEIGHT
             angle = (0 if hook['direction'] > 0 else math.pi) if hook['phase'] == 'flying' else math.atan2(hook['y'] - source_y, hook['x'] - source_x)
             self.player.images['atlas'].clip_composite_draw(*frame, angle, '', hook['x']-camera_x,
                                                              hook['y']-camera_y, width, height)

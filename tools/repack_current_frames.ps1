@@ -1,4 +1,7 @@
 $ErrorActionPreference='Stop'
+if ((Get-Content "$PSScriptRoot/../atlas_manifest.json" -Raw | ConvertFrom-Json).dummy.version -eq 2) {
+ throw 'Uniform atlas: edit tools/atlas_sources/recipe.json and run build_uniform_atlases.ps1 instead.'
+}
 Add-Type -AssemblyName System.Drawing
 $root=Split-Path -Parent $PSScriptRoot
 $m=Get-Content "$root/atlas_manifest.json" -Raw|ConvertFrom-Json

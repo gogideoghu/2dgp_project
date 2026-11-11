@@ -3,13 +3,23 @@ from dataclasses import dataclass
 import json
 import settings as s
 
+FRAME_SIZE = 512
+REFERENCE_HEIGHT = 128
+BODY_ANCHOR = (256, 128)
+
 
 with (s.IMAGE_PATH.parent / 'atlas_manifest.json').open(encoding='utf-8-sig') as source:
     ATLAS_MANIFEST = json.load(source)
 
+for name, atlas in ATLAS_MANIFEST.items():
+    if (atlas.get('version') != 2 or atlas.get('cell_size') != FRAME_SIZE
+            or atlas.get('reference_height') != REFERENCE_HEIGHT
+            or tuple(atlas.get('anchor', ())) != BODY_ANCHOR):
+        raise ValueError(f'{name}: rebuild with tools/build_uniform_atlases.ps1')
+
 
 def atlas_frame(name, group, index):
-    """Return one individually packed crop from a character atlas."""
+    """Return one fixed-size cell from a character atlas."""
     return tuple(ATLAS_MANIFEST[name]['frames'][f'{group}.{index}'])
 
 
@@ -31,54 +41,38 @@ class Character:
     idle_frame: tuple
     action_frames: tuple
     combat_frames: tuple
-    combat_reference_height: float
-    combat_x_offsets: tuple
     air_combat_frames: tuple
-    air_combat_reference_height: float
     skills: tuple
     skill_frames: dict
 
     def sprite(self, animation, index=0):
         if animation == 'idle':
-            return 'idle', self.idle_frame, self.idle_frame[3]
+            return 'idle', self.idle_frame, REFERENCE_HEIGHT
         if animation == 'walk':
-            return 'walk', self.frames[index], max(frame[3] for frame in self.frames)
+            return 'walk', self.frames[index], REFERENCE_HEIGHT
         indices = {'dash': (8, 9, 10, 11), 'jump': (0, 1, 2),
                    'fall': (2,), 'fast_fall': (6,), 'wall': (4, 5),
                    'wall_jump': (7,), 'land': (3,)}
-        reference = max(self.action_frames[i][3] for i in (2, 4))
-        return 'actions', self.action_frames[indices[animation][index]], reference
+        return 'actions', self.action_frames[indices[animation][index]], REFERENCE_HEIGHT
 
     def combat_sprite(self, index):
-        reference = self.combat_reference_height
-        if self.name == 'shock':
-            reference = 420 if index < 3 else max(f[3] for f in self.combat_frames[3:])
-        return 'combat', self.combat_frames[index], reference
-
-    def combat_x_offset(self, index):
-        return self.combat_x_offsets[index]
+        return 'combat', self.combat_frames[index], REFERENCE_HEIGHT
 
     def air_combat_sprite(self, index):
-        reference = 160 if self.name == 'chain' else self.air_combat_reference_height
-        return 'air_combat', self.air_combat_frames[index], reference
+        return 'air_combat', self.air_combat_frames[index], REFERENCE_HEIGHT
 
     def air_combat_anchor(self, index):
         """Body/ground anchor in local bottom-left sprite pixels."""
-        if self.name == 'chain':
-            # Corrected source is packed at half resolution. Do not use the
-            # transparent cell edge as the feet or include the wave in body height.
-            return ((140, 31), (124, 48), (123, 31),
-                    (95, 77), (112, 72), (136, 67))[index]
-        frame = self.air_combat_frames[index]
-        return frame[2] / 2, 0
+        return BODY_ANCHOR
+
+    def content_bounds(self, frame):
+        atlas = ATLAS_MANIFEST[self.name]
+        key = next(key for key, value in atlas['frames'].items() if tuple(value) == frame)
+        return atlas['content_bounds'][key]
 
     def skill_sprite(self, skill, index):
         frames = self.skill_frames[skill]
-        return 'skill', frames[index], max(frame[3] for frame in frames)
-
-
-COMBAT_X_OFFSETS = {'tail': (88, -43, 106, 0, 0, 0, 0, 0, 0, 0, 0, 0),
-                    'shock': (10, 20, 35, 0, 0, 0, 0, 0, 0, 0, 0, 0)}
+        return 'skill', frames[index], REFERENCE_HEIGHT
 
 
 def character(name, hp, speed, skills):
@@ -91,8 +85,7 @@ def character(name, hp, speed, skills):
     skills_frames = {skill: atlas_frames(name, f'skill.{skill}')
                      for skill in skills if skill and f'skill.{skill}.0' in frames}
     return Character(name, hp, speed, walk, actions[8:12], idle, actions, combat,
-                     max(frame[3] for frame in combat), COMBAT_X_OFFSETS.get(name, (0,) * len(combat)),
-                     air, max((frame[3] for frame in air), default=0), skills, skills_frames)
+                     air, skills, skills_frames)
 
 
 CHARACTERS = tuple(character(*values) for values in (

@@ -1,0 +1,28 @@
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Drawing
+Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @'
+using System;
+using System.Drawing;
+using System.Drawing.Imaging;
+using System.Runtime.InteropServices;
+public static class AtlasValidation {
+ public static void Check(string path) {
+  using(var image=new Bitmap(path)) {
+   if(image.Width!=4096 || image.Height!=3072) throw new Exception("Invalid atlas size: "+path);
+   var data=image.LockBits(new Rectangle(0,0,image.Width,image.Height),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb);
+   try {
+    byte[] pixels=new byte[data.Stride*image.Height];Marshal.Copy(data.Scan0,pixels,0,pixels.Length);
+    for(int y=0;y<image.Height;y++) for(int x=0;x<image.Width;x++) {
+     int cx=x%512,cy=y%512;
+     if((cx<32||cy<32||cx>=480||cy>=480) && pixels[y*data.Stride+x*4+3]!=0)
+      throw new Exception("Nontransparent cell gutter at "+x+","+y+" in "+path);
+    }
+   } finally {image.UnlockBits(data);}
+  }
+ }
+}
+'@
+foreach($name in 'dummy','chain','tail','gauntlet','shock') {
+ [AtlasValidation]::Check("$PSScriptRoot/../${name}_atlas.png")
+ Write-Output "$name : size and transparent cell gutters verified"
+}

@@ -1,7 +1,7 @@
 import pico2d as p
 import math
 import settings as s
-from characters import CHARACTERS
+from characters import CHARACTERS, BODY_ANCHOR
 
 
 class Player:
@@ -38,7 +38,7 @@ class Player:
         self.image = atlas
         self.character = character
         # Reserve enough room for the widest pose at the outer world boundaries.
-        self.display_width = max(self.display_height * frame[2] / reference
+        self.display_width = max(self.display_height * character.content_bounds(frame)[2] / reference
                                  for state, count in (('idle', 1), ('walk', 6), ('dash', 4))
                                  for index in range(count)
                                  for _, frame, reference in [character.sprite(state, index)])
@@ -187,7 +187,6 @@ class Player:
             # The final two source poses release/land, not travel along the rope.
             skill_frame = 3
         combat_frame = None
-        draw_x_offset = 0.0
         if skill_frame is not None:
             sheet, frame, reference = self.character.skill_sprite('grapple', skill_frame)
         elif air_combat_frame is not None:
@@ -205,20 +204,17 @@ class Player:
             sheet, frame, reference = self.character.sprite(self.animation, self.frame_index)
         elif skill_frame is None and air_combat_frame is None:
             sheet, frame, reference = self.character.combat_sprite(combat_frame)
-            draw_x_offset = self.character.combat_x_offset(combat_frame)
         facing = self.dash_direction if self.animation == 'dash' else self.facing
         if (combat_frame is not None or air_combat_frame is not None or skill_frame is not None) and combat_state in ('attack', 'grapple_cast', 'grapple_pull') and combat_facing is not None:
             facing = combat_facing
         width, height = frame[2] * self.display_height / reference, frame[3] * self.display_height / reference
-        x = self.x - camera_x + facing * draw_x_offset * self.display_height / reference
-        y = self.y - camera_y + height / 2
-        if air_combat_frame is not None:
-            anchor_x, anchor_y = self.character.air_combat_anchor(air_combat_frame)
-            scale = self.display_height / reference
-            x += facing * (frame[2] / 2 - anchor_x) * scale
-            y -= anchor_y * scale
+        scale = self.display_height / reference
+        x = self.x - camera_x
+        y = self.y - camera_y + (frame[3] / 2 - BODY_ANCHOR[1]) * scale
         if self.animation == 'wall' and combat_frame is None and air_combat_frame is None and skill_frame is None:
             facing = self.wall_side
-            x += self.wall_side * (s.COLLISION_WIDTH - width) / 2
+            left, _, content_width, _ = self.character.content_bounds(frame)
+            hand_edge = (left + content_width - BODY_ANCHOR[0]) * scale
+            x += self.wall_side * (s.COLLISION_WIDTH / 2 - hand_edge)
         self.images[sheet].clip_composite_draw(*frame, 0, 'h' if facing < 0 else '',
                                                x, y, width, height)

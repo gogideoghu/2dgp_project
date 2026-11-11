@@ -10,7 +10,28 @@ Python과 pico2d로 제작 중인 2D 횡스크롤 액션 메트로배니아 프�
 `tools/preview_animation_frames.ps1`로 모든 캐릭터의 프레임 확인표를
 `build/animation-audit/`에 생성할 수 있다. SHOCK은 `shock_actions.png`의 전용 12개 자세를
 사용한다. 점프·낙하·벽타기·벽점프·착지·대시를 SHOCK 아틀라스 하나에서 출력하며,
-벽타기는 한 자세를 유지한다. `tools/import_shock_actions.ps1`로 다시 패킹할 수 있다.
+벽타기는 한 자세를 유지한다.
+
+## 캐릭터 아틀라스 공통 규격
+
+다섯 캐릭터의 아틀라스는 모두 4096×3072 RGBA PNG다. 8열×6행의 512×512 셀에
+프레임을 배치하며, 각 셀 안쪽에 최소 32픽셀의 투명 여백을 둔다.
+캐릭터 기준 높이는 128픽셀, 발 기준점은 셀 좌하단 기준 (256, 128)이다.
+공격·대시·사망·공중공격도 동일한 기준으로 출력한다. 자세가 낮아지거나 무기가
+길어지는 것은 그대로 유지하며, 몸이나 이펙트를 셀 크기에 억지로 늘리지 않는다.
+갈고리는 셀 중앙 (256, 256)을 회전 기준점으로 사용한다.
+
+재생성: `powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_uniform_atlases.ps1`
+
+원본 아틀라스와 배치 정보는 `tools/atlas_sources/`에 보관한다. 신규 프레임은
+`recipe.json`의 원본 범위와 공통 셀 내 배치를 지정한 뒤 위 명령으로 생성한다.
+범위를 벗어나면 빌드가 실패한다. 런타임은 원본을 읽지 않고 캐릭터당 완성된 PNG 하나만
+로드한다. `content_bounds`는 벽 접촉·화면 경계 계산용이며, 실제 출력 범위는 항상
+512×512 셀이다. 이전의 개별 크기 패킹 도구는 새 규격에 사용하지 않는다.
+
+검증 명령: `python -m unittest discover -q`, `python tools/verify_animation_render.py`,
+`powershell -NoProfile -ExecutionPolicy Bypass -File tools/validate_uniform_atlases.ps1`.
+각 아틀라스의 RGBA 텍스처 용량은 약 48MiB이며, PNG 파일 크기와는 다르다.
 
 ## 실행
 

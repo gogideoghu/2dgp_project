@@ -12,6 +12,10 @@ foreach ($name in 'dummy','chain','tail','gauntlet','shock') {
     $font = New-Object Drawing.Font('Arial',10)
     for ($i=0; $i -lt $entries.Count; $i++) {
         $f=$entries[$i].Value
+        if($manifest.$name.version -eq 2) {
+            $b=$manifest.$name.content_bounds.($entries[$i].Name)
+            $f=@(($f[0]+[int][Math]::Floor($b[0])),($f[1]+[int][Math]::Floor($b[1])),([int][Math]::Ceiling($b[2])+1),([int][Math]::Ceiling($b[3])+1))
+        }
         $x=($i % 6)*200; $y=[Math]::Floor($i/6)*190
         $scale=[Math]::Min(190.0/$f[2],155.0/$f[3])
         $rect=New-Object Drawing.Rectangle(($x+5),($y+25),([int]($f[2]*$scale)),([int]($f[3]*$scale)))
