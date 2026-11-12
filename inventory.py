@@ -2,6 +2,7 @@
 import pico2d as p
 import settings as s
 from characters import CHARACTERS, FRAME_SIZE, REFERENCE_HEIGHT, BODY_ANCHOR
+from controls import clear_input
 
 
 class Inventory:
@@ -19,9 +20,7 @@ class Inventory:
             if not self.tab_down:
                 self.tab_down = True
                 self.is_open = not self.is_open
-                player.keys.clear()
-                player.jump_requested = player.dash_requested = False
-                player.fast_fall_requested = False
+                clear_input(player)
                 player.down_tap_timer = 0.0
             return True
         if self.is_open:

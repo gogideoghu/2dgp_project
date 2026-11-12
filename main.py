@@ -4,6 +4,7 @@ from player import Player
 from combat import Combat, Enemy
 from inventory import Inventory
 from world import World, SPAWN_X
+from controls import handle_character_event
 
 
 def setup_map(player, combat, world):
@@ -31,8 +32,7 @@ def handle_events(player, combat, inventory):
             combat.__init__(player)
             if world:
                 setup_map(player, combat, world)
-        combat.handle_event(event)
-        player.handle_event(event)
+        handle_character_event(event, player, combat)
     return running
 
 

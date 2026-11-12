@@ -2,6 +2,7 @@ import pico2d as p
 import math
 import settings as s
 from characters import CHARACTERS, BODY_ANCHOR
+from controls import handle_movement
 
 
 class Player:
@@ -47,20 +48,7 @@ class Player:
         self.x = max(margin, min((self.world.width if self.world else s.WIDTH) - margin, self.x))
 
     def handle_event(self, event):
-        if event.type == p.SDL_KEYDOWN and event.key not in self.keys:
-            self.keys.add(event.key)
-            if event.key == p.SDLK_w and (self.is_grounded or self.wall_side or self.air_jump_available):
-                self.jump_requested = True
-            if event.key == p.SDLK_s and not self.is_grounded:
-                self.fast_fall_requested = True
-            if event.key in (p.SDLK_LSHIFT, p.SDLK_RSHIFT):
-                self.dash_requested = True
-        elif event.type == p.SDL_KEYUP:
-            self.keys.discard(event.key)
-        elif event.type == p.SDL_WINDOWEVENT and event.event == p.SDL_WINDOWEVENT_FOCUS_LOST:
-            self.keys.clear()
-            self.jump_requested = self.dash_requested = False
-            self.fast_fall_requested = False
+        handle_movement(event, self)
 
     def get_bb(self):
         return (self.x - s.COLLISION_WIDTH / 2, self.y,

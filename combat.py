@@ -4,6 +4,7 @@ import math
 import pico2d as p
 import settings as s
 from characters import atlas_frame, REFERENCE_HEIGHT
+from controls import handle_combat, SKILL_KEYS
 
 
 @dataclass(frozen=True)
@@ -50,7 +51,6 @@ EFFECT_FRAMES = (
     (9, 64, 382, 246), (480, 20, 303, 250), (846, 79, 406, 231), (1346, 35, 280, 222),
 )
 EFFECT_REFERENCE_HEIGHT = 304
-SKILL_KEYS = {p.SDLK_i: 0, p.SDLK_j: 1, p.SDLK_k: 2}
 
 
 def overlaps(a, b):
@@ -245,37 +245,7 @@ class Combat:
         return False
 
     def handle_event(self, event):
-        if event.type != p.SDL_KEYDOWN or event.key in self.player.keys:
-            return
-        slot = SKILL_KEYS.get(event.key)
-        if slot is not None:
-            if self.grapple:
-                self.cancel_grapple()
-                self.message = 'Grapple released.'
-                return
-            if self.hp and self.state == 'idle' and self.player.dash_remaining <= 0:
-                self.use_skill(slot)
-            return
-        if self.hp == 0 or self.state != 'idle' or self.player.dash_remaining > 0:
-            return
-        if event.key == p.SDLK_u:
-            self.state, self.elapsed = 'attack', 0.0
-            self.attack_facing = self.player.facing
-            self.hit_targets.clear()
-            if not self.player.is_grounded:
-                if self.player.character.name == 'tail':
-                    self.player.wall_side = 0
-                    self.player.wall_release = s.WALL_JUMP_RELEASE
-                    self.player.fast_falling = False
-                    self.player.vy = (2 * s.GRAVITY * s.TAIL_ATTACK_RISE) ** .5
-                elif self.player.character.name == 'chain':
-                    self.state = 'slam'
-                    self.player.wall_side = 0
-                    self.player.fast_falling = True
-                    self.player.air_boost = 0.0
-                    self.player.vy = -s.CHAIN_SLAM_SPEED
-        elif event.key == p.SDLK_SPACE:
-            self.state, self.elapsed = 'parry', 0.0
+        handle_combat(event, self)
 
     def attack_box(self):
         return forward_box(self.player.x, self.player.y, self.attack_facing, self.weapon.reach)

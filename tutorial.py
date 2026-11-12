@@ -7,6 +7,7 @@ import settings as s
 from player import Player
 from combat import Combat, Enemy, overlaps
 from world import World
+from controls import handle_character_event, clear_input
 
 
 # Coordinates trace the PDF diagram; 25 diagram pixels = one 150px character.
@@ -79,6 +80,7 @@ class TutorialWorld(World):
                     combat.state = 'dead'
         if self.opened and player.x > 550 * 6 and player.y > point(550, 320)[1]:
             self.complete = True
+            clear_input(player)
 
     def draw(self):
         super().draw()
@@ -128,8 +130,7 @@ def main(smoke_test=False):
                     world, player, combat = create_session()
                     accumulator = 0.0
                 elif not world.complete:
-                    player.handle_event(event)
-                    combat.handle_event(event)
+                    handle_character_event(event, player, combat)
             now = p.get_time()
             accumulator += min(now - previous, .25)
             previous = now
