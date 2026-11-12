@@ -47,7 +47,7 @@ def draw(player, combat, font, inventory):
         camera_y = player.world.camera_y
     else:
         p.draw_rectangle(0, 0, s.WIDTH - 1, s.GROUND_Y, *s.GROUND_COLOR, filled=True)
-    player.draw(camera_x, camera_y, combat.state, combat.elapsed, combat.attack_facing)
+    player.draw(camera_x, camera_y, combat.animation_state, combat.animation_elapsed, combat.attack_facing)
     combat.draw(font, camera_x, camera_y)
     inventory.draw(player, combat, font)
     p.update_canvas()

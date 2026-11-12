@@ -142,7 +142,7 @@ def main(smoke_test=False):
             world.follow(player)
             p.clear_canvas()
             world.draw()
-            player.draw(world.camera_x, world.camera_y, combat.state, combat.elapsed, combat.attack_facing)
+            player.draw(world.camera_x, world.camera_y, combat.animation_state, combat.animation_elapsed, combat.attack_facing)
             combat.draw(font, world.camera_x, world.camera_y)
             font.draw(20, s.HEIGHT-30, 'DUMMY 튜토리얼 | A/D 이동 · W 점프/벽점프 · Shift 대시 · S 급강하', (255,255,255))
             font.draw(20, s.HEIGHT-60, 'U 공격 · Space 패링 | 보라색: 함정 · 노란색: 체크포인트 · R 재시작', (255,240,180))

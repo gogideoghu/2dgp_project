@@ -37,6 +37,7 @@ def handle_combat(event, combat):
                 player.vy = -s.CHAIN_SLAM_SPEED
     elif event.key == p.SDLK_SPACE:
         combat.state, combat.elapsed = 'parry', 0.0
+        combat.attack_facing = player.facing
 
 
 def clear_input(player):

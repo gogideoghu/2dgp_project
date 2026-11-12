@@ -58,6 +58,13 @@ class Character:
     def combat_sprite(self, index):
         return 'combat', self.combat_frames[index], REFERENCE_HEIGHT
 
+    def parry_frame(self, elapsed, success=False):
+        # Existing combat sheets: 0 weapon-ready, 3 recover, 4 block impact,
+        # 5 weapon return. Never show the impact flash on an unsuccessful guard.
+        if success:
+            return 4 if elapsed < .12 else 5
+        return 0 if elapsed < .18 else 3
+
     def air_combat_sprite(self, index):
         return 'air_combat', self.air_combat_frames[index], REFERENCE_HEIGHT
 

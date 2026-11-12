@@ -188,8 +188,8 @@ class Player:
             combat_frame = min(2, int(combat_elapsed / s.ATTACK_ANIMATION_DURATION * 3))
         elif combat_state == 'hurt':
             combat_frame = 8
-        elif self.character.name == 'shadow' and combat_state == 'parry':
-            combat_frame = 4
+        elif combat_state in ('parry', 'parry_success'):
+            combat_frame = self.character.parry_frame(combat_elapsed, combat_state == 'parry_success')
         elif combat_state == 'dead':
             combat_frame = (9 + min(2, int(combat_elapsed / .15))
                             if self.character.name == 'shadow' else 11)
@@ -198,7 +198,7 @@ class Player:
         elif skill_frame is None and air_combat_frame is None:
             sheet, frame, reference = self.character.combat_sprite(combat_frame)
         facing = self.dash_direction if self.animation == 'dash' else self.facing
-        if (combat_frame is not None or air_combat_frame is not None or skill_frame is not None) and combat_state in ('attack', 'grapple_cast', 'grapple_pull') and combat_facing is not None:
+        if (combat_frame is not None or air_combat_frame is not None or skill_frame is not None) and combat_state in ('attack', 'parry', 'parry_success', 'grapple_cast', 'grapple_pull') and combat_facing is not None:
             facing = combat_facing
         width, height = frame[2] * self.display_height / reference, frame[3] * self.display_height / reference
         scale = self.display_height / reference

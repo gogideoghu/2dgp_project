@@ -23,6 +23,7 @@ WEAPON = Weapon()
 ATTACK_DURATION = s.ATTACK_ANIMATION_DURATION
 MAX_HP = 100
 PARRY_WINDOW, PARRY_RECOVERY = .18, .35
+PARRY_SUCCESS_DURATION = .24
 HIT_STUN, HIT_INVULNERABILITY = .18, .55
 DASH_INVULNERABILITY = .10
 ENEMY_DAMAGE, ENEMY_HP = 15, 75
@@ -192,6 +193,7 @@ class Combat:
         self.hp = player.character.max_hp
         self.state, self.elapsed = 'idle', 0.0
         self.invulnerable = 0.0
+        self.parry_success_timer = 0.0
         self.attack_facing = 1
         self.hit_targets = set()
         self.enemies = [Enemy(930, 'melee'), Enemy(240, 'ranged')]
@@ -204,6 +206,14 @@ class Combat:
         self.skill_cooldowns = [0.0, 0.0, 0.0]
         self.grapple = None
         self.message = 'U: attack   I/J/K: skills   SPACE: parry   SHIFT: dash   R: restart'
+
+    @property
+    def animation_state(self):
+        return 'parry_success' if self.state == 'idle' and self.parry_success_timer > 0 else self.state
+
+    @property
+    def animation_elapsed(self):
+        return PARRY_SUCCESS_DURATION - self.parry_success_timer if self.animation_state == 'parry_success' else self.elapsed
 
     @property
     def max_hp(self):
@@ -343,6 +353,7 @@ class Combat:
             return
         if self.state == 'parry' and self.elapsed < PARRY_WINDOW:
             self.state, self.elapsed = 'idle', 0.0
+            self.parry_success_timer = PARRY_SUCCESS_DURATION
             self.invulnerable = .15
             self.message = 'PARRY! Counterattack now.'
             if enemy:
@@ -360,6 +371,7 @@ class Combat:
 
     def update(self, dt):
         self.elapsed += dt
+        self.parry_success_timer = max(0.0, self.parry_success_timer - dt) if self.state == 'idle' else 0.0
         self.skill_cooldowns = [max(0.0, cooldown - dt) for cooldown in self.skill_cooldowns]
         self.impact_timer = max(0.0, self.impact_timer - dt)
         for effect in self.effects:

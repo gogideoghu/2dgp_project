@@ -72,6 +72,22 @@ class CombatTests(unittest.TestCase):
         self.combat.receive_hit()
         self.assertEqual(self.combat.hp, 100 - ENEMY_DAMAGE)
 
+    def test_parry_success_visual_expires_and_allows_immediate_counter(self):
+        self.press(p.SDLK_SPACE)
+        self.combat.receive_hit()  # Projectile hits use the same success motion.
+        self.assertEqual(self.combat.animation_state, 'parry_success')
+        self.advance(.13)
+        self.assertEqual(self.combat.animation_state, 'parry_success')
+        self.assertGreater(self.combat.animation_elapsed, .12)
+        self.advance(.12)
+        self.assertEqual(self.combat.animation_state, 'idle')
+        self.player.keys.clear()
+        self.combat.invulnerable = 0
+        self.press(p.SDLK_SPACE)
+        self.combat.receive_hit()
+        self.press(p.SDLK_u)
+        self.assertEqual(self.combat.animation_state, 'attack')
+
     def test_dash_invulnerability_and_death(self):
         self.press(p.SDLK_LSHIFT)
         self.advance(.02)

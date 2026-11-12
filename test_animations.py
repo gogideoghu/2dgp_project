@@ -185,7 +185,18 @@ class AnimationTests(unittest.TestCase):
             self.assertEqual(args[:4], player.character.air_combat_frames[index])
             self.assertEqual(args[5], 'h')
         player.draw(combat_state='parry')
-        self.assertEqual(player.images['combat'].clip_composite_draw.call_args.args[:4], player.character.combat_frames[4])
+        self.assertEqual(player.images['combat'].clip_composite_draw.call_args.args[:4], player.character.combat_frames[0])
         for index, elapsed in ((9, 0), (10, .16), (11, .31), (11, 2)):
             player.draw(combat_state='dead', combat_elapsed=elapsed)
             self.assertEqual(player.images['combat'].clip_composite_draw.call_args.args[:4], player.character.combat_frames[index])
+
+    def test_all_characters_guard_and_success_frames(self):
+        for character in CHARACTERS:
+            self.player.equip_character(character)
+            for state, elapsed, index in (('parry', 0, 0), ('parry', .2, 3),
+                                           ('parry_success', 0, 4), ('parry_success', .15, 5)):
+                for facing in (-1, 1):
+                    self.player.draw(combat_state=state, combat_elapsed=elapsed, combat_facing=facing)
+                    args = self.player.images['combat'].clip_composite_draw.call_args.args
+                    self.assertEqual(args[:4], character.combat_frames[index])
+                    self.assertEqual(args[5], 'h' if facing < 0 else '')
