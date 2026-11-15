@@ -8,6 +8,7 @@ from player import Player
 from combat import Combat, Enemy, overlaps
 from world import World
 from controls import handle_character_event, clear_input
+from boss import ChainBoss
 
 
 # Coordinates trace the PDF diagram; 25 diagram pixels = one 150px character.
@@ -55,7 +56,7 @@ class TutorialWorld(World):
             (309, 450, 334, 460), (429, 270, 447, 280),
             (500, 270, 518, 280)))
         self.walls = self.base_walls + (self.gate,)
-        self.opened = self.complete = self.checkpoint_active = False
+        self.opened = self.complete = False
         self.checkpoint = point(25, 250)
 
     def update(self, combat):
@@ -63,10 +64,6 @@ class TutorialWorld(World):
         if not self.opened and all(enemy.hp == 0 for enemy in combat.enemies):
             self.opened = True
             self.walls = self.base_walls
-        cx, cy = point(397, 347)
-        if abs(player.x - cx) < 70 and abs(player.y - cy) < 70:
-            self.checkpoint_active = True
-            self.checkpoint = (cx, cy)
         if any(overlaps(player.get_bb(), hazard) for hazard in self.hazards):
             if combat.invulnerable <= 0 and combat.hp > 0:
                 combat.hp = max(0, combat.hp - 15)
@@ -86,8 +83,6 @@ class TutorialWorld(World):
         super().draw()
         for box in self.hazards:
             self.draw_marker(box, (210, 35, 240))
-        self.draw_marker(rect(389, 327, 403, 347),
-                         (65, 210, 130) if self.checkpoint_active else (240, 210, 40))
         self.draw_marker(self.gate, (60, 190, 230) if self.opened else (60, 40, 220))
 
     def draw_marker(self, box, color):
@@ -110,6 +105,7 @@ def create_session():
         (397, 280, 'melee', (360, 412)),
         (468, 280, 'melee', (447, 500)), (490, 280, 'melee', (447, 500)),
         (525, 255, 'ranged', (518, 534))) ]
+    combat.enemies.append(ChainBoss(world, *point(397, 347)))
     world.follow(player)
     return world, player, combat
 
@@ -145,7 +141,7 @@ def main(smoke_test=False):
             player.draw(world.camera_x, world.camera_y, combat.animation_state, combat.animation_elapsed, combat.attack_facing)
             combat.draw(font, world.camera_x, world.camera_y)
             font.draw(20, s.HEIGHT-30, 'DUMMY 튜토리얼 | A/D 이동 · W 점프/벽점프 · Shift 대시 · S 급강하', (255,255,255))
-            font.draw(20, s.HEIGHT-60, 'U 공격 · Space 패링 | 보라색: 함정 · 노란색: 체크포인트 · R 재시작', (255,240,180))
+            font.draw(20, s.HEIGHT-60, 'U 공격 · Space 패링 | 보라색: 함정 · CHAIN: 보스 · R 재시작', (255,240,180))
             remaining = sum(enemy.hp > 0 for enemy in combat.enemies)
             text = '튜토리얼 완료! R: 다시 시작' if world.complete else f'남은 적: {remaining} | 모든 적을 처치하면 오른쪽 파란 문이 열립니다.'
             font.draw(20, s.HEIGHT-90, text, (130,230,255))

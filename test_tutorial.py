@@ -12,7 +12,7 @@ class TutorialTests(unittest.TestCase):
         self.assertEqual(self.player.character.name, 'dummy')
         self.assertTrue(any(l < self.player.x < r and t == self.player.y
                             for l, b, r, t in self.world.walls))
-        self.assertEqual(len(self.combat.enemies), 8)
+        self.assertEqual(len(self.combat.enemies), 9)
 
     def test_gate_requires_every_enemy(self):
         for enemy in self.combat.enemies[:-1]:

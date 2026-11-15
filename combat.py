@@ -434,11 +434,11 @@ class Combat:
             color = (240, 170, 60) if enemy.state == 'windup' else (155, 65, 70)
             if enemy.state in ('hurt', 'stunned'):
                 color = (160, 180, 240)
-            if enemy.kind in ('melee', 'ranged'):
+            if enemy.kind in ('melee', 'ranged', 'chain_boss'):
                 enemy.draw_sprite(camera_x, camera_y)
             else:
                 rectangle(*enemy.get_bb(), *color, filled=True)
-            rectangle(enemy.x-25, enemy.y+125, enemy.x-25+50*enemy.hp/ENEMY_HP, enemy.y+131, 220, 70, 70, filled=True)
+            rectangle(enemy.x-25, enemy.y+125, enemy.x-25+50*enemy.hp/getattr(enemy, 'max_hp', ENEMY_HP), enemy.y+131, 220, 70, 70, filled=True)
             font.draw(enemy.x-30-camera_x, enemy.y+148-camera_y, enemy.kind, (230, 230, 230))
         for x, y, _ in self.projectiles:
             rectangle(x-8, y-5, x+8, y+5, 240, 180, 60, filled=True)
