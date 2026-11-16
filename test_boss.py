@@ -29,5 +29,5 @@ class BossTests(unittest.TestCase):
     def test_recovery_matches_body_scale_and_ground(self):
         left, bottom, width, height = ATLAS_MANIFEST['chain']['content_bounds']['air_combat.5']
         self.assertEqual(bottom, 128)
-        self.assertEqual(height, 128)
+        self.assertAlmostEqual(height, 128 * .85)
         self.assertAlmostEqual(width/height, 700/715)

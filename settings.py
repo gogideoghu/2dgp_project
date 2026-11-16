@@ -27,6 +27,8 @@ CHAIN_SLAM_SPEED = 1400.0
 CHAIN_SLAM_RADIUS = 180.0
 CHAIN_SLAM_DAMAGE = 40
 CHAIN_SLAM_RECOVERY = 0.35
+PARRY_WINDOW = 0.30
+PARRY_RECOVERY = 0.45
 # Basic attacks use only windup and impact frames; source-sheet recovery poses
 # are not played.
 ATTACK_ANIMATION_DURATION = 0.22

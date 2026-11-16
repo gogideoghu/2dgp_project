@@ -59,9 +59,14 @@ class TutorialWorld(World):
         self.opened = self.complete = False
         self.checkpoint = point(25, 250)
 
+    @staticmethod
+    def remaining_gate_enemies(combat):
+        return sum(enemy.hp > 0 for enemy in combat.enemies
+                   if enemy.kind != 'chain_boss')
+
     def update(self, combat):
         player = combat.player
-        if not self.opened and all(enemy.hp == 0 for enemy in combat.enemies):
+        if not self.opened and self.remaining_gate_enemies(combat) == 0:
             self.opened = True
             self.walls = self.base_walls
         if any(overlaps(player.get_bb(), hazard) for hazard in self.hazards):
@@ -75,7 +80,8 @@ class TutorialWorld(World):
                 player.fast_falling = False
                 if combat.hp == 0:
                     combat.state = 'dead'
-        if self.opened and player.x > 550 * 6 and player.y > point(550, 320)[1]:
+        if (self.opened and all(enemy.hp <= 0 for enemy in combat.enemies)
+                and player.x > 550 * 6 and player.y > point(550, 320)[1]):
             self.complete = True
             clear_input(player)
 
@@ -142,8 +148,8 @@ def main(smoke_test=False):
             combat.draw(font, world.camera_x, world.camera_y)
             font.draw(20, s.HEIGHT-30, 'DUMMY 튜토리얼 | A/D 이동 · W 점프/벽점프 · Shift 대시 · S 급강하', (255,255,255))
             font.draw(20, s.HEIGHT-60, 'U 공격 · Space 패링 | 보라색: 함정 · CHAIN: 보스 · R 재시작', (255,240,180))
-            remaining = sum(enemy.hp > 0 for enemy in combat.enemies)
-            text = '튜토리얼 완료! R: 다시 시작' if world.complete else f'남은 적: {remaining} | 모든 적을 처치하면 오른쪽 파란 문이 열립니다.'
+            remaining = world.remaining_gate_enemies(combat)
+            text = '튜토리얼 완료! R: 다시 시작' if world.complete else f'남은 일반 적: {remaining} | 일반 적을 모두 처치하면 보스방 문이 열립니다.'
             font.draw(20, s.HEIGHT-90, text, (130,230,255))
             p.update_canvas()
             p.delay(.001)

@@ -68,9 +68,24 @@ class CombatTests(unittest.TestCase):
         self.assertEqual(self.combat.hp, 100)
         self.assertEqual(enemy.state, 'stunned')
         self.combat.invulnerable = 0
-        self.combat.state, self.combat.elapsed = 'parry', .2
+        self.combat.state, self.combat.elapsed = 'parry', s.PARRY_WINDOW
         self.combat.receive_hit()
         self.assertEqual(self.combat.hp, 100 - ENEMY_DAMAGE)
+
+    def test_extended_parry_window_and_failed_guard_lock(self):
+        self.press(p.SDLK_SPACE)
+        self.advance(.25)
+        self.combat.receive_hit()
+        self.assertEqual(self.combat.hp, 100)
+        self.assertEqual(self.combat.animation_state, 'parry_success')
+
+        self.player.keys.clear()
+        self.press(p.SDLK_SPACE)
+        self.advance(.70)
+        self.press(p.SDLK_u)
+        self.assertEqual(self.combat.state, 'parry')
+        self.advance(.06)
+        self.assertEqual(self.combat.state, 'idle')
 
     def test_parry_success_visual_expires_and_allows_immediate_counter(self):
         self.press(p.SDLK_SPACE)

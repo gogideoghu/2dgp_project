@@ -193,7 +193,7 @@ class AnimationTests(unittest.TestCase):
     def test_all_characters_guard_and_success_frames(self):
         for character in CHARACTERS:
             self.player.equip_character(character)
-            for state, elapsed, index in (('parry', 0, 0), ('parry', .2, 3),
+            for state, elapsed, index in (('parry', 0, 0), ('parry', s.PARRY_WINDOW, 3),
                                            ('parry_success', 0, 4), ('parry_success', .15, 5)):
                 for facing in (-1, 1):
                     self.player.draw(combat_state=state, combat_elapsed=elapsed, combat_facing=facing)

@@ -63,7 +63,7 @@ class Character:
         # 5 weapon return. Never show the impact flash on an unsuccessful guard.
         if success:
             return 4 if elapsed < .12 else 5
-        return 0 if elapsed < .18 else 3
+        return 0 if elapsed < s.PARRY_WINDOW else 3
 
     def air_combat_sprite(self, index):
         return 'air_combat', self.air_combat_frames[index], REFERENCE_HEIGHT

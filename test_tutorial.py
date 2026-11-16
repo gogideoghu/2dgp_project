@@ -14,15 +14,27 @@ class TutorialTests(unittest.TestCase):
                             for l, b, r, t in self.world.walls))
         self.assertEqual(len(self.combat.enemies), 9)
 
-    def test_gate_requires_every_enemy(self):
-        for enemy in self.combat.enemies[:-1]:
+    def test_gate_requires_all_regular_enemies_but_not_boss(self):
+        regular = [e for e in self.combat.enemies if e.kind != 'chain_boss']
+        boss = next(e for e in self.combat.enemies if e.kind == 'chain_boss')
+        for enemy in regular[:-1]:
             enemy.hp = 0
         self.world.update(self.combat)
+        self.assertEqual(self.world.remaining_gate_enemies(self.combat), 1)
         self.assertIn(self.world.gate, self.world.walls)
-        self.combat.enemies[-1].hp = 0
+        regular[-1].hp = 0
         self.world.update(self.combat)
+        self.assertGreater(boss.hp, 0)
+        self.assertEqual(self.world.remaining_gate_enemies(self.combat), 0)
         self.assertTrue(self.world.opened)
         self.assertNotIn(self.world.gate, self.world.walls)
+        # Entering the gate must not freeze combat while the boss is alive.
+        self.player.x, self.player.y = 551 * 6, 1100
+        self.world.update(self.combat)
+        self.assertFalse(self.world.complete)
+        boss.hp = 0
+        self.world.update(self.combat)
+        self.assertTrue(self.world.complete)
 
     def test_trap_damage_and_respawn(self):
         left, bottom, right, top = self.world.hazards[0]
