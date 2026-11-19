@@ -9,6 +9,8 @@ from combat import Combat, Enemy, overlaps
 from world import World
 from controls import handle_character_event, clear_input
 from boss import ChainBoss
+from inventory import Inventory
+from characters import CHARACTERS
 
 
 # Coordinates trace the PDF diagram; 25 diagram pixels = one 150px character.
@@ -57,30 +59,25 @@ class TutorialWorld(World):
             (500, 270, 518, 280)))
         self.walls = self.base_walls + (self.gate,)
         self.opened = self.complete = False
+        self.inventory = None
         self.checkpoint = point(25, 250)
 
     @staticmethod
     def remaining_gate_enemies(combat):
-        return sum(enemy.hp > 0 for enemy in combat.enemies
-                   if enemy.kind != 'chain_boss')
+        return sum(enemy.hp > 0 for enemy in combat.enemies if enemy.kind != 'chain_boss')
 
     def update(self, combat):
         player = combat.player
+        if self.inventory is None and any(e.kind == 'chain_boss' and e.hp == 0 for e in combat.enemies):
+            self.inventory = Inventory(tuple(c for c in CHARACTERS if c.name in ('dummy', 'chain')))
         if not self.opened and self.remaining_gate_enemies(combat) == 0:
             self.opened = True
-            self.walls = self.base_walls
+            self.walls = self.base_walls + tuple(self.chain_walls)
         if any(overlaps(player.get_bb(), hazard) for hazard in self.hazards):
-            if combat.invulnerable <= 0 and combat.hp > 0:
-                combat.hp = max(0, combat.hp - 15)
-                combat.invulnerable = 1.0
-                player.x, player.y = self.checkpoint
-                player.vx = player.vy = player.air_boost = 0.0
-                player.wall_side = 0
-                player.dash_remaining = 0.0
-                player.fast_falling = False
-                if combat.hp == 0:
-                    combat.state = 'dead'
-        if (self.opened and all(enemy.hp <= 0 for enemy in combat.enemies)
+            if combat.hazard_cooldown <= 0 and combat.hp > 0:
+                combat.take_damage(15)
+                combat.hazard_cooldown = 1.0
+        if (self.opened and combat.hp > 0 and all(enemy.hp <= 0 for enemy in combat.enemies)
                 and player.x > 550 * 6 and player.y > point(550, 320)[1]):
             self.complete = True
             clear_input(player)
@@ -99,7 +96,7 @@ class TutorialWorld(World):
 
 def create_session():
     world = TutorialWorld()
-    player = Player()  # DUMMY is the default; no inventory or character switching.
+    player = Player()
     player.world = world
     player.x, player.y = world.checkpoint
     player.is_grounded = True
@@ -126,7 +123,11 @@ def main(smoke_test=False):
         running = True
         while running:
             for event in p.get_events():
-                if event.type == p.SDL_QUIT or (event.type == p.SDL_KEYDOWN and event.key == p.SDLK_ESCAPE):
+                if event.type == p.SDL_QUIT:
+                    running = False
+                elif world.inventory and world.inventory.handle_event(event, player, combat):
+                    continue
+                elif event.type == p.SDL_KEYDOWN and event.key == p.SDLK_ESCAPE:
                     running = False
                 elif event.type == p.SDL_KEYDOWN and event.key == p.SDLK_r:
                     world, player, combat = create_session()
@@ -137,7 +138,7 @@ def main(smoke_test=False):
             accumulator += min(now - previous, .25)
             previous = now
             while accumulator >= 1/120:
-                if not world.complete:
+                if not world.complete and not (world.inventory and world.inventory.is_open):
                     combat.update(1/120)
                     world.update(combat)
                 accumulator -= 1/120
@@ -146,11 +147,14 @@ def main(smoke_test=False):
             world.draw()
             player.draw(world.camera_x, world.camera_y, combat.animation_state, combat.animation_elapsed, combat.attack_facing)
             combat.draw(font, world.camera_x, world.camera_y)
-            font.draw(20, s.HEIGHT-30, 'DUMMY 튜토리얼 | A/D 이동 · W 점프/벽점프 · Shift 대시 · S 급강하', (255,255,255))
+            font.draw(20, s.HEIGHT-30, f'{player.character.name.upper()} 튜토리얼 | A/D 이동 · W 점프/벽점프 · Shift 대시 · S 급강하', (255,255,255))
             font.draw(20, s.HEIGHT-60, 'U 공격 · Space 패링 | 보라색: 함정 · CHAIN: 보스 · R 재시작', (255,240,180))
             remaining = world.remaining_gate_enemies(combat)
-            text = '튜토리얼 완료! R: 다시 시작' if world.complete else f'남은 일반 적: {remaining} | 일반 적을 모두 처치하면 보스방 문이 열립니다.'
+            text = '튜토리얼 완료! R: 다시 시작' if world.complete else f'남은 일반 적: {remaining} | 일반 적을 모두 처치하면 파란 문이 열립니다.'
             font.draw(20, s.HEIGHT-90, text, (130,230,255))
+            if world.inventory:
+                font.draw(20, s.HEIGHT-120, 'CHAIN 해금! Tab: 캐릭터 교체', (130,230,255))
+                world.inventory.draw(player, combat, font)
             p.update_canvas()
             p.delay(.001)
             frames += 1

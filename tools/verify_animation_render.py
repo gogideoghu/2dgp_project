@@ -25,7 +25,10 @@ def main():
                         player.draw()
                         p.update_canvas()
                         count += 1
-                for state in ('attack', 'hurt', 'dead', 'slam', 'slam_recovery', 'grapple_cast', 'grapple_pull'):
+                states = ('attack', 'hurt', 'dead', 'slam', 'slam_recovery', 'grapple_cast', 'grapple_pull')
+                if character.name == 'chain':
+                    states += character.skills
+                for state in states:
                     for elapsed in (0, .10, .20, .30, 1):
                         player.is_grounded = state not in ('attack', 'slam', 'grapple_pull')
                         p.clear_canvas()

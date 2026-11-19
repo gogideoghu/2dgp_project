@@ -27,13 +27,16 @@ class CharacterTests(unittest.TestCase):
         self.addCleanup(self.loader.stop)
         self.player = Player()
         self.combat = Combat(self.player)
+        self.combat.quiet_time = 4.0
 
     def test_health_cap_never_heals(self):
+        self.combat.take_damage(50)
         self.combat.equip_character(CHARACTERS[2])
         self.assertEqual(self.combat.hp, 50)
         self.combat.hp = 20
         self.combat.equip_character(CHARACTERS[0])
-        self.assertEqual((self.combat.hp, self.combat.max_hp), (20, 100))
+        self.assertEqual(self.combat.shield, 50)
+        self.assertEqual((self.combat.hp, self.combat.max_hp), (20, 50))
         self.combat.equip_character(CHARACTERS[1])
         self.assertEqual(self.combat.hp, 20)
         self.combat.hp = 0

@@ -34,7 +34,8 @@ def atlas_frames(name, group):
 @dataclass(frozen=True)
 class Character:
     name: str
-    max_hp: int
+    max_shield: int
+    max_stamina: int
     speed: float
     frames: tuple
     dash_frames: tuple
@@ -82,7 +83,7 @@ class Character:
         return 'skill', frames[index], REFERENCE_HEIGHT
 
 
-def character(name, hp, speed, skills):
+def character(name, max_shield, max_stamina, speed, skills):
     walk = atlas_frames(name, 'walk')
     actions = atlas_frames(name, 'actions')
     combat = atlas_frames(name, 'combat')
@@ -91,15 +92,15 @@ def character(name, hp, speed, skills):
     air = atlas_frames(name, 'air_combat') if 'air_combat.0' in frames else ()
     skills_frames = {skill: atlas_frames(name, f'skill.{skill}')
                      for skill in skills if skill and f'skill.{skill}.0' in frames}
-    return Character(name, hp, speed, walk, actions[8:12], idle, actions, combat,
+    return Character(name, max_shield, max_stamina, speed, walk, actions[8:12], idle, actions, combat,
                      air, skills, skills_frames)
 
 
 CHARACTERS = tuple(character(*values) for values in (
-    ('dummy', 100, 300, (None, None, None)),
-    ('chain', 75, 360, (None, None, None)),
-    ('tail', 50, 430, ('grapple', None, None)),
-    ('gauntlet', 125, 330, (None, None, None)),
-    ('shock', 80, 400, (None, None, None)),
-    ('shadow', 65, 410, (None, None, None)),
+    ('dummy', 100, 3, 300, (None, None, None)),
+    ('chain', 75, 3, 360, ('chain_rise', 'chain_wall', 'chain_dash')),
+    ('tail', 50, 4, 430, ('grapple', None, None)),
+    ('gauntlet', 125, 2, 330, (None, None, None)),
+    ('shock', 80, 4, 400, (None, None, None)),
+    ('shadow', 65, 4, 410, (None, None, None)),
 ))

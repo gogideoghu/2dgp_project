@@ -1,4 +1,6 @@
 import unittest
+from types import SimpleNamespace
+import pico2d as p
 from unittest.mock import patch, Mock
 from tutorial import create_session
 
@@ -7,6 +9,7 @@ class TutorialTests(unittest.TestCase):
     def setUp(self):
         with patch('player.p.load_image', return_value=Mock()):
             self.world, self.player, self.combat = create_session()
+        self.combat.quiet_time = 4.0
 
     def test_dummy_and_spawn_surface(self):
         self.assertEqual(self.player.character.name, 'dummy')
@@ -14,7 +17,21 @@ class TutorialTests(unittest.TestCase):
                             for l, b, r, t in self.world.walls))
         self.assertEqual(len(self.combat.enemies), 9)
 
-    def test_gate_requires_all_regular_enemies_but_not_boss(self):
+    def test_boss_unlocks_two_selectable_characters(self):
+        self.world.update(self.combat)
+        self.assertIsNone(self.world.inventory)
+        boss = next(enemy for enemy in self.combat.enemies if enemy.kind == 'chain_boss')
+        boss.hurt(boss.hp)
+        self.world.update(self.combat)
+        inventory = self.world.inventory
+        with patch('player.p.load_image', return_value=Mock()):
+            for key, expected in ((p.SDLK_TAB, 'dummy'), (p.SDLK_2, 'chain'),
+                                  (p.SDLK_3, 'chain'), (p.SDLK_1, 'dummy')):
+                inventory.handle_event(SimpleNamespace(type=p.SDL_KEYDOWN, key=key),
+                                       self.player, self.combat)
+                self.assertEqual(self.player.character.name, expected)
+
+    def test_gate_requires_regular_enemies_and_completion_requires_boss(self):
         regular = [e for e in self.combat.enemies if e.kind != 'chain_boss']
         boss = next(e for e in self.combat.enemies if e.kind == 'chain_boss')
         for enemy in regular[:-1]:
@@ -36,13 +53,20 @@ class TutorialTests(unittest.TestCase):
         self.world.update(self.combat)
         self.assertTrue(self.world.complete)
 
-    def test_trap_damage_and_respawn(self):
+    def test_trap_damage_stays_in_place_and_has_own_cooldown(self):
         left, bottom, right, top = self.world.hazards[0]
         self.player.x, self.player.y = (left+right)/2, bottom
-        hp = self.combat.hp
+        position = self.player.x, self.player.y
         self.world.update(self.combat)
-        self.assertEqual(self.combat.hp, hp-15)
-        self.assertEqual((self.player.x, self.player.y), self.world.checkpoint)
+        self.world.update(self.combat)
+        self.assertEqual((self.combat.hp, self.combat.shield), (50, 85))
+        self.assertEqual((self.player.x, self.player.y), position)
+        self.assertEqual(self.combat.invulnerable, 0)
+        self.combat.enemies.clear()
+        self.combat.update(1)
+        self.player.x, self.player.y = position
+        self.world.update(self.combat)
+        self.assertEqual(self.combat.shield, 70)
 
 
 if __name__ == '__main__':

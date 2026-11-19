@@ -6,7 +6,8 @@ from controls import clear_input
 
 
 class Inventory:
-    def __init__(self):
+    def __init__(self, characters=CHARACTERS):
+        self.characters = characters
         self.is_open = False
         self.tab_down = False
 
@@ -26,14 +27,14 @@ class Inventory:
         if self.is_open:
             selection = None
             if event.type == p.SDL_KEYDOWN and not getattr(event, 'repeat', False):
-                selection = {p.SDLK_1 + index: index for index in range(len(CHARACTERS))}.get(event.key)
+                selection = {p.SDLK_1 + index: index for index in range(len(self.characters))}.get(event.key)
             if event.type == p.SDL_MOUSEBUTTONDOWN and event.button == p.SDL_BUTTON_LEFT:
                 y = s.HEIGHT - 1 - event.y
-                for index in range(len(CHARACTERS)):
+                for index in range(len(self.characters)):
                     if 810 <= event.x <= 1170 and 430-index*54 <= y <= 482-index*54:
                         selection = index
             if selection is not None and combat is not None:
-                combat.equip_character(CHARACTERS[selection])
+                combat.try_equip_character(self.characters[selection])
             if event.type == p.SDL_KEYDOWN and event.key == p.SDLK_ESCAPE:
                 self.is_open = False
             return True
@@ -52,7 +53,7 @@ class Inventory:
         p.draw_rectangle(65, 75, 1215, 650, 126, 146, 165)
         text(90, 618, 'VESSEL / INVENTORY', (235, 203, 133))
         text(875, 618, 'TAB / ESC : Close')
-        text(90, 584, 'Game paused - click a character or press 1 / 2 / 3 / 4 / 5 / 6', (149, 163, 182))
+        text(90, 584, f'Game paused - click a character or press 1-{len(self.characters)}', (149, 163, 182))
         for left, right in ((90, 360), (380, 770), (790, 1190)):
             box(left, 145, right, 555, (30, 39, 52))
         text(110, 526, 'CHARACTER')
@@ -66,7 +67,7 @@ class Inventory:
         text(110, 205, 'Current appearance')
         text(400, 526, 'EQUIPPED')
         text(400, 482, 'ARMOR', (235, 203, 133))
-        text(400, 450, f'{player.character.name}   HP {combat.hp}/{combat.max_hp}')
+        text(400, 450, f'{player.character.name}   HP {combat.hp:.0f}/{combat.max_hp}   Shield {combat.shield:.0f}/{combat.max_shield}   Stamina {player.stamina}/{player.max_stamina}')
         text(400, 418, f'Move speed {player.character.speed:g} px/s', (149, 163, 182))
         text(400, 368, 'WEAPON', (235, 203, 133))
         weapon = combat.weapon
@@ -74,13 +75,14 @@ class Inventory:
         text(400, 304, f'Attack {weapon.damage}   Defense {weapon.defense}')
         text(400, 272, f'Speed  {weapon.attacks_per_second:g} attacks/s')
         text(400, 240, f'Range  {weapon.reach:g} px')
-        text(400, 186, 'I / J / K : Not available', (149, 163, 182))
+        for key, skill, y in zip('IJK', player.character.skills, (210, 186, 162)):
+            text(400, y, f'{key}: {skill or "Empty"}', (149, 163, 182))
         text(810, 526, 'STORAGE')
         text(810, 491, 'SELECT CHARACTER', (149, 163, 182))
-        for index, character in enumerate(CHARACTERS):
+        for index, character in enumerate(self.characters):
             y = 430 - index * 54
             selected = character == player.character
             box(810, y, 1170, y + 52, (57, 67, 78) if selected else (21, 29, 40))
             text(825, y + 32, f'{index+1}  {character.name}' + ('  [ON]' if selected else ''))
-            text(825, y + 11, f'HP {character.max_hp} / Speed {character.speed:g}')
-        text(90, 109, 'Switching never heals. Current HP is capped at the new maximum.', (149, 163, 182))
+            text(825, y + 11, f'Shield {character.max_shield} / Stamina {character.max_stamina} / Speed {character.speed:g}')
+        text(90, 109, 'Switching needs ground + no combat; it keeps HP/shield ratio and refills stamina.', (149, 163, 182))

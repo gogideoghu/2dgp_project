@@ -5,6 +5,18 @@ from characters import ATLAS_MANIFEST
 
 
 class BossTests(unittest.TestCase):
+    def test_hits_deal_damage_without_interrupting_boss_pattern(self):
+        with patch('player.p.load_image'):
+            _, _, combat = create_session()
+        boss = combat.enemies[-1]
+        boss.phase('windup')
+        boss.elapsed = .5
+        boss.hurt(10)
+        boss.hurt(15, stun=1.0)
+        self.assertEqual((boss.hp, boss.state, boss.elapsed), (425, 'windup', .5))
+        boss.hurt(425)
+        self.assertEqual((boss.hp, boss.state), (0, 'dead'))
+
     def test_repeated_terrain_pattern(self):
         with patch('player.p.load_image'):
             world, player, combat = create_session()

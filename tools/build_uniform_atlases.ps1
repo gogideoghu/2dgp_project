@@ -1,11 +1,14 @@
 # Deterministic asset compilation. Source pixels and placement recipe are immutable inputs.
+param([string]$Only)
 $ErrorActionPreference='Stop'
 Add-Type -AssemblyName System.Drawing
 $root=Split-Path -Parent $PSScriptRoot
 $recipe=Get-Content "$PSScriptRoot/atlas_sources/recipe.json" -Raw|ConvertFrom-Json
 $manifest=[ordered]@{}
+if($Only){(Get-Content "$root/atlas_manifest.json" -Raw|ConvertFrom-Json).psobject.Properties | ForEach-Object {$manifest[$_.Name]=$_.Value}}
 foreach($character in $recipe.psobject.Properties) {
  $name=$character.Name
+ if($Only -and $name -ne $Only){continue}
  $sourceImages=@{}
  $sourceImages['default']=[Drawing.Bitmap]::FromFile("$PSScriptRoot/atlas_sources/$name.png")
  $dst=New-Object Drawing.Bitmap(4096,3072,[Drawing.Imaging.PixelFormat]::Format32bppArgb)

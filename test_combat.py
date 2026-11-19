@@ -10,6 +10,32 @@ from world import World
 
 
 class CombatTests(unittest.TestCase):
+    def test_targeting_blocks_recovery_without_restarting_wait(self):
+        enemy = Enemy(600, 'melee')
+        self.combat.enemies = [enemy]
+        self.combat.take_damage(100)
+        enemy.set_state('chase')
+        self.combat.update_recovery(6)
+        self.assertEqual(self.combat.shield, 0)
+        enemy.set_state('idle')
+        self.combat.update_recovery(.5)
+        self.assertAlmostEqual(self.combat.shield, 5)
+        self.assertFalse(self.combat.use_skill(1))
+        self.combat.update_recovery(.5)
+        self.assertAlmostEqual(self.combat.shield, 10)
+        self.combat.handle_event(SimpleNamespace(type=p.SDL_KEYDOWN, key=p.SDLK_SPACE))
+        self.combat.update_recovery(4)
+        self.assertAlmostEqual(self.combat.shield, 10)
+
+    def test_shield_overflow_and_recovery(self):
+        self.combat.enemies.clear()
+        self.combat.take_damage(115)
+        self.assertEqual((self.combat.hp, self.combat.shield), (35, 0))
+        self.combat.update_recovery(5.5)
+        self.assertAlmostEqual(self.combat.shield, 20)
+        self.combat.update_recovery(2.5)
+        self.assertEqual((self.combat.hp, self.combat.shield), (35, 100))
+
     def test_ranged_shot_starts_at_muzzle_in_both_directions(self):
         for facing in (-1, 1):
             enemy = Enemy(600, 'ranged')
@@ -65,18 +91,18 @@ class CombatTests(unittest.TestCase):
         enemy = Enemy(700, 'melee')
         self.press(p.SDLK_SPACE)
         self.combat.receive_hit(enemy)
-        self.assertEqual(self.combat.hp, 100)
+        self.assertEqual(self.combat.shield, 100)
         self.assertEqual(enemy.state, 'stunned')
         self.combat.invulnerable = 0
         self.combat.state, self.combat.elapsed = 'parry', s.PARRY_WINDOW
         self.combat.receive_hit()
-        self.assertEqual(self.combat.hp, 100 - ENEMY_DAMAGE)
+        self.assertEqual(self.combat.shield, 100 - ENEMY_DAMAGE)
 
     def test_extended_parry_window_and_failed_guard_lock(self):
         self.press(p.SDLK_SPACE)
         self.advance(.25)
         self.combat.receive_hit()
-        self.assertEqual(self.combat.hp, 100)
+        self.assertEqual(self.combat.shield, 100)
         self.assertEqual(self.combat.animation_state, 'parry_success')
 
         self.player.keys.clear()
@@ -107,10 +133,11 @@ class CombatTests(unittest.TestCase):
         self.press(p.SDLK_LSHIFT)
         self.advance(.02)
         self.combat.receive_hit()
-        self.assertEqual(self.combat.hp, 100)
+        self.assertEqual(self.combat.shield, 100)
         self.advance(.1)
         self.combat.receive_hit()
-        self.assertEqual(self.combat.hp, 85)
+        self.assertEqual(self.combat.shield, 85)
+        self.combat.shield = 0
         self.combat.hp = 1
         self.combat.invulnerable = 0
         self.combat.receive_hit()
@@ -125,9 +152,9 @@ class CombatTests(unittest.TestCase):
         self.combat.enemies = [enemy]
         self.advance(.4)
         self.assertEqual(enemy.state, 'windup')
-        self.assertEqual(self.combat.hp, 100)
+        self.assertEqual(self.combat.shield, 100)
         self.advance(1)
-        self.assertLess(self.combat.hp, 100)
+        self.assertLess(self.combat.shield, 100)
 
     def test_action_lock_and_enemy_death(self):
         self.press(p.SDLK_u)
@@ -139,7 +166,7 @@ class CombatTests(unittest.TestCase):
         self.combat.enemies = [enemy]
         self.advance(2)
         self.assertEqual(enemy.state, 'dead')
-        self.assertEqual(self.combat.hp, 100)
+        self.assertEqual(self.combat.shield, 100)
 
     def test_melee_sprite_frames_follow_enemy_state(self):
         enemy = Enemy(700, 'melee')
@@ -172,7 +199,7 @@ class CombatTests(unittest.TestCase):
 
     def test_skill_slots_are_character_data_and_unassigned_slots_do_nothing(self):
         self.assertEqual(CHARACTERS[0].skills, (None, None, None))
-        self.assertEqual(CHARACTERS[1].skills, (None, None, None))
+        self.assertEqual(CHARACTERS[1].skills, ('chain_rise', 'chain_wall', 'chain_dash'))
         self.assertEqual(CHARACTERS[2].skills, ('grapple', None, None))
         self.press(p.SDLK_i)
         self.assertEqual(self.combat.state, 'idle')

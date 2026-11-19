@@ -27,6 +27,7 @@ def handle_events(player, combat, inventory):
         if event.type == p.SDL_QUIT or (event.type == p.SDL_KEYDOWN and event.key == p.SDLK_ESCAPE):
             running = False
         if event.type == p.SDL_KEYDOWN and event.key == p.SDLK_r:
+            combat.cancel_chain_skills(clear_walls=True)
             world = player.world
             player.__init__()
             combat.__init__(player)

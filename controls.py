@@ -11,7 +11,7 @@ def handle_combat(event, combat):
         return
     slot = SKILL_KEYS.get(event.key)
     if slot is not None:
-        if combat.grapple:
+        if combat.grapple and slot == 0:
             combat.cancel_grapple()
             combat.message = 'Grapple released.'
         elif combat.hp and combat.state == 'idle' and player.dash_remaining <= 0:
@@ -20,6 +20,7 @@ def handle_combat(event, combat):
     if combat.hp == 0 or combat.state != 'idle' or player.dash_remaining > 0:
         return
     if event.key == p.SDLK_u:
+        combat.record_combat_action()
         combat.state, combat.elapsed = 'attack', 0.0
         combat.attack_facing = player.facing
         combat.hit_targets.clear()
@@ -30,20 +31,16 @@ def handle_combat(event, combat):
                 player.fast_falling = False
                 player.vy = (2 * s.GRAVITY * s.TAIL_ATTACK_RISE) ** .5
             elif player.character.name == 'chain':
-                combat.state = 'slam'
-                player.wall_side = 0
-                player.fast_falling = True
-                player.air_boost = 0.0
-                player.vy = -s.CHAIN_SLAM_SPEED
+                combat.start_slam()
     elif event.key == p.SDLK_SPACE:
-        combat.state, combat.elapsed = 'parry', 0.0
-        combat.attack_facing = player.facing
+        combat.try_parry()
 
 
 def clear_input(player):
     player.keys.clear()
     player.jump_requested = player.dash_requested = False
     player.fast_fall_requested = False
+    player.jump_waiting = player.dash_waiting = False
 
 
 def handle_movement(event, player):

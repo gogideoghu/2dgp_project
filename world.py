@@ -19,6 +19,7 @@ class World:
 
     def __init__(self):
         self.walls = WALLS
+        self.chain_walls = set()
         self.camera_x = 0
         self.camera_y = 0
         self.textures = None
@@ -114,4 +115,6 @@ class World:
         self.draw_tiles(self.textures['floor'], (13, 10, 653, 653),
                         (0, 0, self.width, s.GROUND_Y), 320, 320)
         for bounds in self.walls:
+            if bounds in self.chain_walls:
+                continue
             self.draw_tiles(self.textures['wall'], (56, 30, 655, 655), bounds, 256, 256)

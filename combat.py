@@ -21,7 +21,7 @@ class Weapon:
 
 WEAPON = Weapon()
 ATTACK_DURATION = s.ATTACK_ANIMATION_DURATION
-MAX_HP = 100
+MAX_HP = 50
 PARRY_WINDOW, PARRY_RECOVERY = s.PARRY_WINDOW, s.PARRY_RECOVERY
 PARRY_SUCCESS_DURATION = .24
 HIT_STUN, HIT_INVULNERABILITY = .18, .55
@@ -63,6 +63,7 @@ def forward_box(x, y, facing, reach):
 
 
 class Enemy:
+    ignores_hit_stun = False
     _melee_image = None
     _ranged_image = None
 
@@ -72,6 +73,7 @@ class Enemy:
         self.state, self.timer = 'idle', 0.0
         self.facing = -1
         self.hit = False
+        self.fall_speed = None
         self.animation_time = 0.0
 
     def get_bb(self):
@@ -81,6 +83,8 @@ class Enemy:
         self.hp = max(0, self.hp - damage)
         if self.hp == 0:
             self.state, self.timer = 'dead', 0.0
+        elif self.ignores_hit_stun:
+            return
         elif stun > 0:
             self.state, self.timer = 'stunned', stun
         else:
@@ -132,6 +136,10 @@ class Enemy:
                                   self.x - camera_x + self.facing * offset,
                                   self.y - camera_y + height / 2, width, height)
 
+    @property
+    def targets_player(self):
+        return self.hp > 0 and self.state in ('chase', 'windup', 'attack', 'recover')
+
     def muzzle_position(self):
         # Attack-frame gun tip (local 315, 215), relative to body anchor 155.
         scale = RANGED_DISPLAY_HEIGHT / RANGED_REFERENCE_HEIGHT
@@ -140,6 +148,16 @@ class Enemy:
     def update(self, dt, arena):
         if self.hp == 0 or arena.hp == 0:
             return
+        if self.fall_speed is not None:
+            floor = s.GROUND_Y
+            walls = arena.player.world.walls if arena.player.world else ()
+            for left, _, right, top in walls:
+                if left < self.x+23 and right > self.x-23 and top <= self.y:
+                    floor = max(floor, top)
+            self.fall_speed += s.GRAVITY * dt
+            self.y = max(floor, self.y-self.fall_speed*dt)
+            if self.y == floor:
+                self.fall_speed = None
         self.timer -= dt
         self.animation_time += dt
         if self.state in ('hurt', 'stunned', 'recover'):
@@ -183,17 +201,313 @@ class Enemy:
             self.set_state('windup', .65)
 
 
-class Combat:
+class CharacterSkills:
+    """Skill execution shared by input and AI. Each owner supplies its targets."""
+    def init_skills(self):
+        self.chain_rise_target = self.chain_slam_target = None
+        self.chain_dash_targets = set()
+        self.chain_pushes = []
+        self.chain_walls = []
+        self.skill_world = self.player.world
+
+    def start_chain_skill(self, slot):
+        skill = self.player.character.skills[slot]
+        self.update_chain_walls(0)
+        if self.skill_cooldowns[slot] > 0:
+            return False
+        if skill == 'chain_rise':
+            self.attack_facing = self.player.facing
+            self.state, self.elapsed = 'chain_rise', 0.0
+            self.hit_targets.clear()
+            self.player.vy, self.player.is_grounded = s.CHAIN_RISE_SPEED, False
+            self.chain_rise_target = None
+            self.skill_cooldowns[slot] = s.CHAIN_RISE_COOLDOWN
+        elif skill == 'chain_dash':
+            self.attack_facing = self.player.facing
+            self.state, self.elapsed = 'chain_dash', 0.0
+            self.chain_dash_targets.clear()
+            self.chain_pushes.clear()
+            self.skill_cooldowns[slot] = s.CHAIN_DASH_COOLDOWN
+        elif skill == 'chain_wall':
+            if not self.player.is_grounded:
+                return False
+            self.attack_facing = self.player.facing
+            self.state, self.elapsed = 'chain_wall', 0.0
+            self.spawn_chain_wall()
+            self.skill_cooldowns[slot] = s.CHAIN_WALL_COOLDOWN
+        else:
+            return False
+        self.record_combat_action()
+        self.message = {'chain_rise': 'CHAIN RISE!', 'chain_dash': 'CHAIN DASH!',
+                        'chain_wall': 'CHAIN WALL!'}[skill]
+        return True
+
+
+    def start_slam(self):
+        self.record_combat_action()
+        self.hit_targets.clear()
+        self.state, self.elapsed = 'slam', 0.0
+        self.player.wall_side = self.player.air_boost = 0
+        self.player.fast_falling = True
+        self.player.vy = -s.CHAIN_SLAM_SPEED
+
+    def step_chain_skill(self, dt):
+        if self.state == 'chain_rise':
+            self.update_chain_rise()
+        if self.state == 'chain_dash':
+            dash_x = self.player.x
+            self.player.x += self.attack_facing * s.CHAIN_DASH_SPEED * dt
+            if self.player.world:
+                self.player.world.resolve(self.player, dash_x, self.player.y)
+            self.update_chain_dash(dt)
+        if self.state == 'slam':
+            self.update_chain_slam_grab()
+        if self.state == 'slam' and self.player.is_grounded:
+            self.land_slam()
+
+    def land_slam(self):
+        x, y = self.player.x, self.player.y
+        radius = s.CHAIN_SLAM_RADIUS
+        self.impact_box = (x-radius, y, x+radius, y+95)
+        self.impact_timer = .25
+        for enemy in self.enemies:
+            if enemy.hp and overlaps(self.impact_box, enemy.get_bb()) and not self.blocked(x, enemy.x, y+1, y+95):
+                enemy.hurt(s.CHAIN_SLAM_DAMAGE)
+                self.spawn_effect(enemy.x, enemy.y + 55, 1, 150, .22)
+        if self.state == 'slam':
+            self.state, self.elapsed = 'slam_recovery', 0.0
+        self.chain_slam_target = self.chain_rise_target = None
+
+    def cancel_chain_skills(self, clear_walls=False):
+        self.chain_rise_target = self.chain_slam_target = None
+        self.chain_pushes.clear()
+        self.chain_dash_targets.clear()
+        if self.state in ('chain_rise', 'chain_dash', 'chain_wall'):
+            self.state, self.elapsed = 'idle', 0.0
+        if clear_walls:
+            for wall in self.chain_walls[:]:
+                self.remove_chain_wall(wall)
+
+    def remove_chain_wall(self, wall):
+        world, bounds = wall['world'], wall['bounds']
+        world.walls = tuple(item for item in world.walls if item != bounds)
+        world.chain_walls.discard(bounds)
+        self.chain_walls.remove(wall)
+
+    def wall_push_plan(self, bounds, obstacles):
+        """Plan every displacement before committing the new solid."""
+        arena = getattr(self, 'arena', self)
+        occupants = [arena.player] + [e for e in arena.enemies if e.hp]
+        moves = []
+        l, _, r, _ = bounds
+        for obj in occupants:
+            body = getattr(obj, 'actor', obj)
+            box = body.get_bb()
+            if not overlaps(bounds, box):
+                continue
+            left, bottom, right, top = box
+            for dx in sorted((l-right, r-left), key=abs):
+                sweep = (min(left, left+dx), bottom, max(right, right+dx), top)
+                margin = max(getattr(body, 'display_width', 0), right-left)/2
+                if (margin <= body.x+dx <= self.player.world.width-margin
+                        and not any(overlaps(sweep, solid) for solid in obstacles)):
+                    moves.append((obj, body, dx))
+                    break
+            else:
+                return None
+        return moves
+
+    def find_wall_site(self):
+        world = self.player.world
+        terrain = [box for box in world.walls if box not in world.chain_walls]
+        obstacles = terrain + [(l,b,r,b+s.CHAIN_WALL_HEIGHT) for l,b,r,_ in world.chain_walls]
+        if hasattr(world, 'gate'):
+            obstacles.append(world.gate)
+        half = s.CHAIN_WALL_WIDTH / 2
+        for distance in range(int(s.CHAIN_WALL_DISTANCE), -1, -1):
+            center = self.player.x + self.attack_facing * distance
+            if not half <= center <= world.width-half:
+                continue
+            floor = max([s.GROUND_Y] + [t for l,_,r,t in terrain
+                                        if l <= center <= r and t <= self.player.y])
+            bounds = (center-half, floor, center+half, floor+s.CHAIN_WALL_HEIGHT)
+            if any(overlaps(bounds, solid) for solid in obstacles):
+                continue
+            moves = self.wall_push_plan(bounds, obstacles)
+            if moves is not None:
+                return bounds, moves
+        return None
+
+    def spawn_chain_wall(self):
+        if not self.player.world:
+            return False
+        site = self.find_wall_site()
+        if site is None:
+            self.message = 'CHAIN WALL blocked.'
+            return False
+        full, moves = site
+        for obj, body, dx in moves:
+            body.x += dx
+            obj.x = body.x
+        bounds = (*full[:3], full[1]+1)
+        self.player.world.walls = tuple(self.player.world.walls) + (bounds,)
+        self.player.world.chain_walls.add(bounds)
+        self.chain_walls.append({'world': self.player.world, 'bounds': bounds, 'timer': s.CHAIN_WALL_DURATION})
+        impact = forward_box(self.player.x, self.player.y, self.attack_facing, s.CHAIN_WALL_REACH)
+        for enemy in self.enemies:
+            if enemy.hp and overlaps(impact, enemy.get_bb()) and not self.blocked(self.player.x, enemy.x, self.player.y+20, self.player.y+115):
+                enemy.hurt(s.CHAIN_WALL_DAMAGE, .25)
+        return True
+
+    def chain_wall_collision(self, enemy, old_x, new_x):
+        if not self.player.world:
+            return False
+        for left, bottom, right, top in self.player.world.walls:
+            if enemy.y >= top or enemy.y + 110 <= bottom:
+                continue
+            if old_x + 23 <= left < new_x + 23:
+                enemy.x = left - 23
+                return True
+            if old_x - 23 >= right > new_x - 23:
+                enemy.x = right + 23
+                return True
+        return False
+
+    def carry(self, target, x, y):
+        left, bottom, right, top = target.get_bb()
+        dx, dy = x-target.x, y-target.y
+        walls = self.player.world.walls if self.player.world else ()
+        for l, b, r, t in walls:
+            if bottom < t and top > b:
+                if dx > 0 and right <= l:
+                    dx = min(dx, l-right)
+                elif dx < 0 and left >= r:
+                    dx = max(dx, r-left)
+        for l, b, r, t in walls:
+            if left+dx < r and right+dx > l:
+                if dy > 0 and top <= b:
+                    dy = min(dy, b-top)
+                elif dy < 0 and bottom >= t:
+                    dy = max(dy, t-bottom)
+        target.x += dx
+        target.y += dy
+        if isinstance(target, Enemy):
+            target.fall_speed = 0.
+        else:
+            target.body.is_grounded = False
+            target.body.vy = 0.
+        return abs(target.y-y) < .01 and abs(target.x-x) < .01
+
+    def update_chain_rise(self):
+        if self.chain_rise_target is None:
+            hitbox = forward_box(self.player.x, self.player.y, self.attack_facing, s.CHAIN_RISE_REACH)
+            for enemy in self.enemies:
+                if enemy.hp and overlaps(hitbox, enemy.get_bb()):
+                    if enemy in self.hit_targets or self.blocked(self.player.x, enemy.x, self.player.y+20,self.player.y+115):
+                        continue
+                    self.hit_targets.add(enemy)
+                    if enemy.hurt(s.CHAIN_RISE_DAMAGE, s.CHAIN_RISE_DURATION) is False or enemy.ignores_hit_stun:
+                        break
+                    self.chain_rise_target = enemy
+                    break
+        target = self.chain_rise_target
+        if target and target.hp:
+            if not self.carry(target, self.player.x+self.attack_facing*55, self.player.y):
+                self.chain_rise_target = None
+                return
+            target.state, target.timer = 'stunned', s.CHAIN_RISE_DURATION
+        else:
+            self.chain_rise_target = None
+
+    def update_chain_slam_grab(self):
+        if self.chain_slam_target is None:
+            hitbox = (self.player.x-50, self.player.y-150, self.player.x+50, self.player.y+35)
+            for enemy in self.enemies:
+                if enemy.hp and enemy.y > s.GROUND_Y and overlaps(hitbox, enemy.get_bb()):
+                    if enemy in self.hit_targets:
+                        continue
+                    self.hit_targets.add(enemy)
+                    if enemy.hurt(s.CHAIN_SLAM_GRAB_DAMAGE, .1) is False or enemy.ignores_hit_stun:
+                        break
+                    self.chain_slam_target = enemy
+                    break
+        target = self.chain_slam_target
+        if target and target.hp:
+            if not self.carry(target, self.player.x, self.player.y):
+                self.chain_slam_target = None
+                return
+            target.state, target.timer = 'stunned', .1
+        else:
+            self.chain_slam_target = None
+
+    def update_chain_dash(self, dt):
+        hitbox = forward_box(self.player.x, self.player.y, self.attack_facing, 90)
+        for enemy in self.enemies:
+            if enemy.hp and enemy not in self.chain_dash_targets and overlaps(hitbox, enemy.get_bb()) and not self.blocked(self.player.x, enemy.x, self.player.y+20, self.player.y+115):
+                self.chain_dash_targets.add(enemy)
+                if enemy.hurt(s.CHAIN_DASH_DAMAGE, .12) is False or enemy.ignores_hit_stun:
+                    continue
+                self.chain_pushes.append({'enemy': enemy, 'direction': self.attack_facing, 'wall_hit': False})
+        for push in self.chain_pushes[:]:
+            enemy = push['enemy']
+            if enemy.hp == 0 or push['wall_hit']:
+                self.chain_pushes.remove(push)
+                continue
+            old_x = enemy.x
+            enemy.x += push['direction'] * s.CHAIN_DASH_PUSH_SPEED * dt
+            if self.chain_wall_collision(enemy, old_x, enemy.x):
+                enemy.hurt(s.CHAIN_DASH_WALL_DAMAGE, s.CHAIN_DASH_WALL_STUN)
+                push['wall_hit'] = True
+                self.spawn_effect(enemy.x, enemy.y + 55, 1, 155, .22)
+            else:
+                enemy.state, enemy.timer = 'stunned', .08
+
+    def update_chain_walls(self, dt):
+        if self.skill_world is not self.player.world:
+            self.cancel_chain_skills(clear_walls=True)
+            self.skill_world = self.player.world
+        for wall in self.chain_walls[:]:
+            wall['timer'] -= dt
+            if wall['timer'] <= 0:
+                self.remove_chain_wall(wall)
+                continue
+            world = wall['world']
+            old = wall['bounds']
+            l, b, r, t = old
+            progress = min(1., (s.CHAIN_WALL_DURATION-wall['timer'])/s.CHAIN_WALL_RISE_TIME)
+            new = (l, b, r, b+max(1., s.CHAIN_WALL_HEIGHT*progress))
+            if new[3] <= t:
+                continue
+            solids = [box for box in world.walls if box != old]
+            moves = self.wall_push_plan(new, solids)
+            if moves is None:
+                continue
+            for obj, body, dx in moves:
+                body.x += dx
+                obj.x = body.x
+            world.walls = tuple(new if box == old else box for box in world.walls)
+            world.chain_walls.discard(old)
+            world.chain_walls.add(new)
+            wall['bounds'] = new
+
+
+class Combat(CharacterSkills):
     _effects_image = None
     _grapple_hook_image = None
+    _chain_wall_image = None
 
     def __init__(self, player):
         self.player = player
         self.weapon = WEAPON
-        self.hp = player.character.max_hp
+        self.hp = self.max_hp
+        self.shield = float(self.max_shield)
+        self.hazard_cooldown = 0.0
+        self.record_combat_action()
         self.state, self.elapsed = 'idle', 0.0
         self.invulnerable = 0.0
         self.parry_success_timer = 0.0
+        self.parry_waiting = False
+        self.parry_rewarded = False
         self.attack_facing = 1
         self.hit_targets = set()
         self.enemies = [Enemy(930, 'melee'), Enemy(240, 'ranged')]
@@ -205,6 +519,7 @@ class Combat:
         # this keeps future I/J/K skills out of the input and combat plumbing.
         self.skill_cooldowns = [0.0, 0.0, 0.0]
         self.grapple = None
+        self.init_skills()
         self.message = 'U: attack   I/J/K: skills   SPACE: parry   SHIFT: dash   R: restart'
 
     @property
@@ -215,14 +530,71 @@ class Combat:
     def animation_elapsed(self):
         return PARRY_SUCCESS_DURATION - self.parry_success_timer if self.animation_state == 'parry_success' else self.elapsed
 
+    max_hp = MAX_HP
+
     @property
-    def max_hp(self):
-        return self.player.character.max_hp
+    def max_shield(self):
+        return self.player.character.max_shield
+
+    def record_combat_action(self):
+        self.quiet_time = 0.0
+        self.recovery_time = 0.0
+
+    def take_damage(self, amount):
+        if amount <= 0 or self.hp <= 0:
+            return
+        absorbed = min(self.shield, amount)
+        self.shield -= absorbed
+        self.hp = max(0, self.hp - (amount - absorbed))
+        self.record_combat_action()
+        if self.hp == 0:
+            self.state, self.elapsed = 'dead', 0.0
+            self.cancel_grapple()
+            self.cancel_chain_skills(clear_walls=True)
+
+    def update_recovery(self, dt):
+        self.quiet_time += dt
+        active = min(dt, self.quiet_time - 4.0)
+        if active <= 0 or not self.hp or self.shield >= self.max_shield:
+            return
+        if any(enemy.targets_player for enemy in self.enemies):
+            return
+        while active > 0 and self.shield < self.max_shield:
+            stage = int(self.recovery_time) + 1
+            span = min(active, stage - self.recovery_time)
+            self.shield = min(self.max_shield, self.shield + span * stage * self.max_shield / 10)
+            self.recovery_time += span
+            active -= span
 
     def equip_character(self, character):
         self.cancel_grapple()
+        self.cancel_chain_skills(clear_walls=True)
+        ratio = self.shield / self.max_shield
         self.player.equip_character(character)
-        self.hp = min(self.hp, self.max_hp)
+        self.shield = ratio * self.max_shield
+
+    def can_switch_character(self):
+        return (self.player.is_grounded and self.hp > 0 and self.quiet_time >= 4.0
+                and not any(enemy.targets_player for enemy in self.enemies))
+
+    def try_equip_character(self, character):
+        if not self.can_switch_character():
+            self.message = 'Character switching requires ground and no combat.'
+            return False
+        self.equip_character(character)
+        return True
+
+    def try_parry(self):
+        if self.hp == 0 or self.state != 'idle' or self.player.dash_remaining > 0:
+            return False
+        if not self.player.spend_stamina():
+            self.parry_waiting = True
+            return False
+        self.record_combat_action()
+        self.state, self.elapsed = 'parry', 0.0
+        self.attack_facing = self.player.facing
+        self.parry_waiting = self.parry_rewarded = False
+        return True
 
     def cancel_grapple(self):
         self.grapple = None
@@ -248,11 +620,12 @@ class Combat:
                 'direction': self.attack_facing, 'distance': 0.0,
                 'timer': s.TAIL_GRAPPLE_DURATION, 'target': None,
             }
+            self.record_combat_action()
             self.skill_cooldowns[slot] = s.TAIL_GRAPPLE_COOLDOWN
             self.state, self.elapsed = 'grapple_cast', 0.0
             self.message = 'GRAPPLE: attach to an enemy or wall. I: cancel'
             return True
-        return False
+        return self.start_chain_skill(slot)
 
     def handle_event(self, event):
         handle_combat(event, self)
@@ -268,17 +641,6 @@ class Combat:
             return False
         return any(overlaps((min(x1, x2), bottom, max(x1, x2), top), wall)
                    for wall in self.player.world.walls)
-
-    def land_slam(self):
-        x, y = self.player.x, self.player.y
-        radius = s.CHAIN_SLAM_RADIUS
-        self.impact_box = (x-radius, y, x+radius, y+95)
-        self.impact_timer = .25
-        for enemy in self.enemies:
-            if enemy.hp and overlaps(self.impact_box, enemy.get_bb()) and not self.blocked(x, enemy.x, y+1, y+95):
-                enemy.hurt(s.CHAIN_SLAM_DAMAGE)
-                self.spawn_effect(enemy.x, enemy.y + 55, 1, 150, .22)
-        self.state, self.elapsed = 'slam_recovery', 0.0
 
     def attach_grapple(self, x, y, target=None):
         self.grapple.update(phase='attached', x=x, y=y, target=target,
@@ -303,7 +665,7 @@ class Combat:
                 if enemy.hp and abs(enemy.x - grapple['x']) <= s.TAIL_GRAPPLE_HIT_RADIUS and abs(enemy.y + 55 - grapple['y']) <= 90:
                     enemy.hurt(s.TAIL_GRAPPLE_DAMAGE, s.TAIL_GRAPPLE_STUN)
                     self.spawn_effect(enemy.x, enemy.y + 55, 4, 105, .16)
-                    self.message = 'GRAPPLE HIT! Enemy staggered.'
+                    self.message = 'GRAPPLE HIT!'
                     self.attach_grapple(enemy.x, enemy.y + 55, enemy)
                     return
             if self.player.world:
@@ -348,28 +710,76 @@ class Combat:
     def attack_active(self):
         return self.state == 'attack' and self.weapon.windup <= self.elapsed < self.weapon.windup + self.weapon.active
 
-    def receive_hit(self, enemy=None):
-        if self.hp == 0 or self.invulnerable > 0:
+    def break_owned_walls(self, hitbox):
+        x, y = self.player.x, self.player.y
+        for wall in self.chain_walls[:]:
+            left, bottom, right, top = wall['bounds']
+            if not overlaps(hitbox, wall['bounds']):
+                continue
+            edge = max(left, min(right, x))
+            if self.blocked(x, edge, max(bottom, hitbox[1]), min(top, hitbox[3])):
+                continue
+            self.remove_chain_wall(wall)
+            self.spawn_effect(edge, max(bottom, min(y+55, top)), 1, 120, .2)
+
+    def spawn_chain_wall(self):
+        self.break_owned_walls(forward_box(self.player.x, self.player.y,
+                                           self.attack_facing, s.CHAIN_WALL_REACH))
+        return super().spawn_chain_wall()
+
+    def check_wall_impact(self, action):
+        if not self.chain_walls:
+            return
+        x, y = self.player.x, self.player.y
+        direction = self.attack_facing if action == 'chain_dash' else self.player.dash_step
+        if direction:
+            left, bottom, right, top = self.player.get_bb()
+            edge = right if direction > 0 else left
+            # Collision resolution leaves the two faces touching exactly.
+            self.break_owned_walls((edge-.001, bottom, edge+.001, top))
+        if self.attack_active():
+            self.break_owned_walls(self.attack_box())
+        elif action == 'chain_rise':
+            self.break_owned_walls(forward_box(x, y, self.attack_facing, s.CHAIN_RISE_REACH))
+        elif action == 'slam':
+            self.break_owned_walls((x-50, y-150, x+50, y+35))
+            if self.player.is_grounded:
+                self.break_owned_walls(self.impact_box)
+
+    def receive_hit(self, enemy=None, damage=ENEMY_DAMAGE, stun=HIT_STUN, followup=False):
+        if self.hp == 0 or (self.invulnerable > 0 and not followup):
             return
         if self.state == 'parry' and self.elapsed < PARRY_WINDOW:
             self.state, self.elapsed = 'idle', 0.0
             self.parry_success_timer = PARRY_SUCCESS_DURATION
             self.invulnerable = .15
             self.message = 'PARRY! Counterattack now.'
+            if not self.parry_rewarded:
+                self.player.restore_stamina()
+                self.parry_rewarded = True
             if enemy:
+                if isinstance(enemy, CharacterSkills):
+                    enemy.cancel_chain_skills()
                 enemy.state, enemy.timer = 'stunned', .9
                 self.spawn_effect(self.player.x, self.player.y + 70, 4, 140, .20)
             return
         if self.player.dash_remaining > s.DASH_DURATION - DASH_INVULNERABILITY:
             return
-        self.hp = max(0, self.hp - max(1, ENEMY_DAMAGE - self.weapon.defense))
+        self.cancel_chain_skills()
+        self.take_damage(max(1, damage - self.weapon.defense))
         self.state, self.elapsed = ('dead' if self.hp == 0 else 'hurt'), 0.0
+        self.elapsed = min(0, HIT_STUN - stun)
         self.invulnerable = HIT_INVULNERABILITY
         self.player.dash_remaining = 0.0
         self.spawn_effect(self.player.x, self.player.y + 70, 0, 115, .16)
         self.message = 'Defeated. Press R to restart.' if self.hp == 0 else 'HIT!'
 
+        return True
+
     def update(self, dt):
+        self.update_recovery(dt)
+        self.update_chain_walls(dt)
+        self.hazard_cooldown = max(0, self.hazard_cooldown - dt)
         self.elapsed += dt
         self.parry_success_timer = max(0.0, self.parry_success_timer - dt) if self.state == 'idle' else 0.0
         self.skill_cooldowns = [max(0.0, cooldown - dt) for cooldown in self.skill_cooldowns]
@@ -382,14 +792,20 @@ class Combat:
         # frames are recovery poses and are deliberately not played.
         duration = {'attack': ATTACK_DURATION,
                     'parry': PARRY_WINDOW + PARRY_RECOVERY, 'hurt': HIT_STUN,
-                    'slam_recovery': s.CHAIN_SLAM_RECOVERY}
+                    'slam_recovery': s.CHAIN_SLAM_RECOVERY,
+                    'chain_rise': s.CHAIN_RISE_DURATION,
+                    'chain_dash': s.CHAIN_DASH_DURATION,
+                    'chain_wall': s.CHAIN_WALL_CAST_DURATION}
         if self.state in duration and self.elapsed >= duration[self.state]:
             self.state, self.elapsed = 'idle', 0.0
+        if p.SDLK_SPACE not in self.player.keys:
+            self.parry_waiting = False
         if self.state != 'idle':
             self.player.dash_requested = False
         original_x, original_y = self.player.x, self.player.y
         keys = self.player.keys.copy()
-        if self.state in ('parry', 'hurt', 'dead', 'slam', 'slam_recovery', 'grapple_cast', 'grapple_pull'):
+        if self.state in ('parry', 'hurt', 'dead', 'slam', 'slam_recovery', 'grapple_cast', 'grapple_pull',
+                          'chain_rise', 'chain_dash', 'chain_wall'):
             self.player.keys.difference_update((p.SDLK_a, p.SDLK_d))
             self.player.jump_requested = False
             self.player.fast_fall_requested = False
@@ -397,8 +813,10 @@ class Combat:
             self.player.vy = min(self.player.vy, -s.CHAIN_SLAM_SPEED)
         self.player.update(dt)
         self.player.keys = keys
-        if self.state == 'slam' and self.player.is_grounded:
-            self.land_slam()
+        if self.parry_waiting and p.SDLK_SPACE in self.player.keys:
+            self.try_parry()
+        wall_action = self.state
+        self.step_chain_skill(dt)
         if self.state == 'attack':
             self.player.x = original_x + (self.player.x - original_x) * self.weapon.move_multiplier
             if self.player.world:
@@ -410,6 +828,7 @@ class Combat:
                     enemy.hurt(self.weapon.damage)
                     self.hit_targets.add(enemy)
                     self.spawn_effect(enemy.x, enemy.y + 60, 0, 120, .18)
+        self.check_wall_impact(wall_action)
         for enemy in self.enemies:
             enemy.update(dt, self)
         self.update_grapple(dt)
@@ -450,6 +869,18 @@ class Combat:
                 width = frame[2] * size / EFFECT_REFERENCE_HEIGHT
                 height = frame[3] * size / EFFECT_REFERENCE_HEIGHT
                 Combat._effects_image.clip_draw(*frame, x-camera_x, y-camera_y, width, height)
+        if self.player.world and self.player.world.chain_walls:
+            if Combat._chain_wall_image is None:
+                Combat._chain_wall_image = p.load_image(str(s.IMAGE_PATH.parent / 'assets' / 'chain_monolith.png'))
+            # The supplied wall sheet's upper-left intact monolith is used for
+            # the temporary collision wall; later sheet cells remain available
+            # for a future break/despawn animation.
+            for left, bottom, right, top in self.player.world.chain_walls:
+                rock = Combat._chain_wall_image
+                height = top-bottom
+                shown = max(1, round(rock.h * height / s.CHAIN_WALL_HEIGHT))
+                rock.clip_draw(0, rock.h-shown, rock.w, shown, (left+right)/2-camera_x,
+                               bottom+height/2-camera_y, right-left, height)
         if self.grapple:
             hook = self.grapple
             source_x, source_y = self.grapple_source(hook['direction'])
@@ -460,5 +891,11 @@ class Combat:
             angle = (0 if hook['direction'] > 0 else math.pi) if hook['phase'] == 'flying' else math.atan2(hook['y'] - source_y, hook['x'] - source_x)
             self.player.images['atlas'].clip_composite_draw(*frame, angle, '', hook['x']-camera_x,
                                                              hook['y']-camera_y, width, height)
-        font.draw(20, 58, f'HP {self.hp}/{self.max_hp}   {self.state.upper()}   {self.weapon.name}', (240, 240, 240))
-        font.draw(20, 27, self.message, (230, 230, 230))
+        for y, value, maximum, color in ((85, self.hp, self.max_hp, (210, 55, 55)),
+                                         (73, self.shield, self.max_shield, (65, 150, 235))):
+            p.draw_rectangle(20, y, 220, y+8, 55, 55, 60, filled=True)
+            if value > 0:
+                p.draw_rectangle(20, y, 20+200*value/maximum, y+8, *color, filled=True)
+        self.player.draw_stamina_gauge(20, 61, 18, 7)
+        font.draw(20, 45, f'HP {self.hp:.0f}/{self.max_hp}   Shield {self.shield:.0f}/{self.max_shield}   Stamina {self.player.stamina}/{self.player.max_stamina}   {self.state.upper()}', (240, 240, 240))
+        font.draw(20, 20, self.message, (230, 230, 230))
