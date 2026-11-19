@@ -2187,7 +2187,367 @@
                                                    87.29501915708812,
                                                    121.13409961685824
                                                ]
-                                }
+                                },
+                     "skill.gauntlet_offhand.0":  {
+                                                      "source_file":  "gauntlet_strikes.png",
+                                                      "source":  [
+                                                                     0,
+                                                                     826,
+                                                                     257,
+                                                                     254
+                                                                 ],
+                                                      "bounds":  [
+                                                                     196.33898305084745,
+                                                                     124.7457627118644,
+                                                                     139.38983050847457,
+                                                                     137.76271186440678
+                                                                 ]
+                                                  },
+                     "skill.gauntlet_offhand.1":  {
+                                                      "source_file":  "gauntlet_strikes.png",
+                                                      "source":  [
+                                                                     400,
+                                                                     825,
+                                                                     286,
+                                                                     255
+                                                                 ],
+                                                      "bounds":  [
+                                                                     193.08474576271186,
+                                                                     123.66101694915254,
+                                                                     155.11864406779662,
+                                                                     138.30508474576271
+                                                                 ]
+                                                  },
+                     "skill.gauntlet_offhand.2":  {
+                                                      "source_file":  "gauntlet_strikes.png",
+                                                      "source":  [
+                                                                     800,
+                                                                     803,
+                                                                     375,
+                                                                     277
+                                                                 ],
+                                                      "bounds":  [
+                                                                     186.03389830508473,
+                                                                     124.20338983050847,
+                                                                     203.38983050847457,
+                                                                     150.23728813559322
+                                                                 ]
+                                                  },
+                     "skill.gauntlet_offhand.3":  {
+                                                      "source_file":  "gauntlet_strikes.png",
+                                                      "source":  [
+                                                                     1200,
+                                                                     798,
+                                                                     253,
+                                                                     282
+                                                                 ],
+                                                      "bounds":  [
+                                                                     197.96610169491527,
+                                                                     123.11864406779661,
+                                                                     137.22033898305085,
+                                                                     152.94915254237287
+                                                                 ]
+                                                  },
+                     "skill.gauntlet_knee.0":  {
+                                                   "source_file":  "gauntlet_knee_lift.png",
+                                                   "source":  [
+                                                                  0,
+                                                                  506,
+                                                                  213,
+                                                                  214
+                                                              ],
+                                                   "bounds":  [
+                                                                  202.30508474576271,
+                                                                  126.37288135593221,
+                                                                  115.52542372881356,
+                                                                  116.06779661016949
+                                                              ]
+                                               },
+                     "skill.gauntlet_knee.1":  {
+                                                   "source_file":  "gauntlet_knee_lift.png",
+                                                   "source":  [
+                                                                  400,
+                                                                  503,
+                                                                  264,
+                                                                  217
+                                                              ],
+                                                   "bounds":  [
+                                                                  173.01694915254237,
+                                                                  124.20338983050847,
+                                                                  143.18644067796609,
+                                                                  117.69491525423729
+                                                              ]
+                                               },
+                     "skill.gauntlet_knee.2":  {
+                                                   "source_file":  "gauntlet_knee_lift.png",
+                                                   "source":  [
+                                                                  800,
+                                                                  492,
+                                                                  268,
+                                                                  228
+                                                              ],
+                                                   "bounds":  [
+                                                                  202.84745762711864,
+                                                                  124.20338983050847,
+                                                                  145.35593220338984,
+                                                                  123.66101694915254
+                                                              ]
+                                               },
+                     "skill.gauntlet_knee.3":  {
+                                                   "source_file":  "gauntlet_knee_lift.png",
+                                                   "source":  [
+                                                                  1200,
+                                                                  501,
+                                                                  258,
+                                                                  219
+                                                              ],
+                                                   "bounds":  [
+                                                                  176.27118644067798,
+                                                                  124.20338983050847,
+                                                                  139.93220338983051,
+                                                                  118.77966101694915
+                                                              ]
+                                               },
+                     "skill.gauntlet_grab.0":  {
+                                                   "source_file":  "gauntlet_knee_lift.png",
+                                                   "source":  [
+                                                                  0,
+                                                                  145,
+                                                                  269,
+                                                                  215
+                                                              ],
+                                                   "bounds":  [
+                                                                  198.50847457627117,
+                                                                  125.83050847457628,
+                                                                  145.89830508474577,
+                                                                  116.61016949152543
+                                                              ]
+                                               },
+                     "skill.gauntlet_grab.1":  {
+                                                   "source_file":  "gauntlet_knee_lift.png",
+                                                   "source":  [
+                                                                  400,
+                                                                  143,
+                                                                  224,
+                                                                  217
+                                                              ],
+                                                   "bounds":  [
+                                                                  195.79661016949152,
+                                                                  126.37288135593221,
+                                                                  121.49152542372882,
+                                                                  117.69491525423729
+                                                              ]
+                                               },
+                     "skill.gauntlet_grab.2":  {
+                                                   "source_file":  "gauntlet_knee_lift.png",
+                                                   "source":  [
+                                                                  800,
+                                                                  128,
+                                                                  202,
+                                                                  232
+                                                              ],
+                                                   "bounds":  [
+                                                                  198.50847457627117,
+                                                                  124.20338983050847,
+                                                                  109.55932203389831,
+                                                                  125.83050847457628
+                                                              ]
+                                               },
+                     "skill.gauntlet_grab.3":  {
+                                                   "source_file":  "gauntlet_knee_lift.png",
+                                                   "source":  [
+                                                                  1200,
+                                                                  128,
+                                                                  175,
+                                                                  232
+                                                              ],
+                                                   "bounds":  [
+                                                                  205.5593220338983,
+                                                                  127.45762711864407,
+                                                                  94.915254237288138,
+                                                                  125.83050847457628
+                                                              ]
+                                               },
+                     "skill.gauntlet_down.0":  {
+                                                   "source_file":  "gauntlet_finishes.png",
+                                                   "source":  [
+                                                                  0,
+                                                                  819,
+                                                                  190,
+                                                                  261
+                                                              ],
+                                                   "bounds":  [
+                                                                  203.93220338983051,
+                                                                  125.83050847457628,
+                                                                  103.05084745762711,
+                                                                  141.5593220338983
+                                                              ]
+                                               },
+                     "skill.gauntlet_down.1":  {
+                                                   "source_file":  "gauntlet_finishes.png",
+                                                   "source":  [
+                                                                  400,
+                                                                  840,
+                                                                  218,
+                                                                  240
+                                                              ],
+                                                   "bounds":  [
+                                                                  195.79661016949152,
+                                                                  124.7457627118644,
+                                                                  118.23728813559322,
+                                                                  130.16949152542372
+                                                              ]
+                                               },
+                     "skill.gauntlet_down.2":  {
+                                                   "source_file":  "gauntlet_finishes.png",
+                                                   "source":  [
+                                                                  800,
+                                                                  890,
+                                                                  284,
+                                                                  190
+                                                              ],
+                                                   "bounds":  [
+                                                                  196.33898305084745,
+                                                                  123.66101694915254,
+                                                                  154.03389830508473,
+                                                                  103.05084745762711
+                                                              ]
+                                               },
+                     "skill.gauntlet_down.3":  {
+                                                   "source_file":  "gauntlet_finishes.png",
+                                                   "source":  [
+                                                                  1200,
+                                                                  837,
+                                                                  184,
+                                                                  243
+                                                              ],
+                                                   "bounds":  [
+                                                                  202.84745762711864,
+                                                                  124.7457627118644,
+                                                                  99.79661016949153,
+                                                                  131.79661016949152
+                                                              ]
+                                               },
+                     "skill.gauntlet_forward.0":  {
+                                                      "source_file":  "gauntlet_finishes.png",
+                                                      "source":  [
+                                                                     0,
+                                                                     465,
+                                                                     165,
+                                                                     255
+                                                                 ],
+                                                      "bounds":  [
+                                                                     204.47457627118644,
+                                                                     126.37288135593221,
+                                                                     89.491525423728817,
+                                                                     138.30508474576271
+                                                                 ]
+                                                  },
+                     "skill.gauntlet_forward.1":  {
+                                                      "source_file":  "gauntlet_finishes.png",
+                                                      "source":  [
+                                                                     400,
+                                                                     467,
+                                                                     224,
+                                                                     253
+                                                                 ],
+                                                      "bounds":  [
+                                                                     196.88135593220341,
+                                                                     124.7457627118644,
+                                                                     121.49152542372882,
+                                                                     137.22033898305085
+                                                                 ]
+                                                  },
+                     "skill.gauntlet_forward.2":  {
+                                                      "source_file":  "gauntlet_finishes.png",
+                                                      "source":  [
+                                                                     800,
+                                                                     475,
+                                                                     324,
+                                                                     245
+                                                                 ],
+                                                      "bounds":  [
+                                                                     190.91525423728814,
+                                                                     124.20338983050847,
+                                                                     175.72881355932202,
+                                                                     132.88135593220338
+                                                                 ]
+                                                  },
+                     "skill.gauntlet_forward.3":  {
+                                                      "source_file":  "gauntlet_finishes.png",
+                                                      "source":  [
+                                                                     1200,
+                                                                     466,
+                                                                     201,
+                                                                     254
+                                                                 ],
+                                                      "bounds":  [
+                                                                     203.38983050847457,
+                                                                     126.37288135593221,
+                                                                     109.01694915254237,
+                                                                     137.76271186440678
+                                                                 ]
+                                                  },
+                     "skill.gauntlet_back.0":  {
+                                                   "source_file":  "gauntlet_finishes.png",
+                                                   "source":  [
+                                                                  0,
+                                                                  126,
+                                                                  189,
+                                                                  234
+                                                              ],
+                                                   "bounds":  [
+                                                                  207.72881355932202,
+                                                                  125.28813559322035,
+                                                                  102.50847457627118,
+                                                                  126.91525423728814
+                                                              ]
+                                               },
+                     "skill.gauntlet_back.1":  {
+                                                   "source_file":  "gauntlet_finishes.png",
+                                                   "source":  [
+                                                                  400,
+                                                                  120,
+                                                                  198,
+                                                                  240
+                                                              ],
+                                                   "bounds":  [
+                                                                  198.50847457627117,
+                                                                  126.37288135593221,
+                                                                  107.38983050847457,
+                                                                  130.16949152542372
+                                                              ]
+                                               },
+                     "skill.gauntlet_back.2":  {
+                                                   "source_file":  "gauntlet_finishes.png",
+                                                   "source":  [
+                                                                  800,
+                                                                  194,
+                                                                  295,
+                                                                  166
+                                                              ],
+                                                   "bounds":  [
+                                                                  205.01694915254237,
+                                                                  119.32203389830508,
+                                                                  160,
+                                                                  90.033898305084747
+                                                              ]
+                                               },
+                     "skill.gauntlet_back.3":  {
+                                                   "source_file":  "gauntlet_finishes.png",
+                                                   "source":  [
+                                                                  1200,
+                                                                  129,
+                                                                  208,
+                                                                  231
+                                                              ],
+                                                   "bounds":  [
+                                                                  197.96610169491527,
+                                                                  123.11864406779661,
+                                                                  112.8135593220339,
+                                                                  125.28813559322033
+                                                              ]
+                                               }
                  },
     "shock":  {
                   "actions.0":  {

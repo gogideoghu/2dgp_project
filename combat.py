@@ -5,6 +5,7 @@ import pico2d as p
 import settings as s
 from characters import atlas_frame, REFERENCE_HEIGHT
 from controls import handle_combat, SKILL_KEYS
+from gauntlet import GauntletSkills, advance_throw
 
 
 @dataclass(frozen=True)
@@ -75,6 +76,11 @@ class Enemy:
         self.hit = False
         self.fall_speed = None
         self.animation_time = 0.0
+        self.grabbed_by = self.throw_velocity = None
+
+    @property
+    def controller(self):
+        return self
 
     def get_bb(self):
         return self.x - 23, self.y, self.x + 23, self.y + 110
@@ -83,6 +89,11 @@ class Enemy:
         self.hp = max(0, self.hp - damage)
         if self.hp == 0:
             self.state, self.timer = 'dead', 0.0
+            if self.grabbed_by:
+                self.grabbed_by.cancel_gauntlet()
+            self.throw_velocity = None
+        elif self.grabbed_by:
+            return
         elif self.ignores_hit_stun:
             return
         elif stun > 0:
@@ -201,14 +212,44 @@ class Enemy:
             self.set_state('windup', .65)
 
 
-class CharacterSkills:
+class CharacterSkills(GauntletSkills):
     """Skill execution shared by input and AI. Each owner supplies its targets."""
     def init_skills(self):
+        self.init_gauntlet()
         self.chain_rise_target = self.chain_slam_target = None
         self.chain_dash_targets = set()
         self.chain_pushes = []
         self.chain_walls = []
         self.skill_world = self.player.world
+
+    def start_basic_attack(self):
+        self.state, self.elapsed = 'attack', 0.
+        self.attack_facing = self.player.facing
+        self.attack_offhand = self.player.character.name == 'gauntlet' and self.next_offhand
+        if self.player.character.name == 'gauntlet':
+            self.next_offhand = not self.next_offhand
+        self.hit_targets.clear()
+        self.record_combat_action()
+
+    def attack_active(self):
+        return self.state == 'attack' and self.weapon.windup <= self.elapsed < self.weapon.windup + self.weapon.active
+
+    def step_basic_attack(self):
+        if self.attack_active():
+            self.strike(self.weapon.reach, self.weapon.damage)
+
+    def forward_targets(self, reach):
+        x, y = self.player.x, self.player.y
+        box = forward_box(x, y, self.attack_facing, reach)
+        return (enemy for enemy in self.enemies if enemy.hp and overlaps(box, enemy.get_bb())
+                and not self.blocked(x, enemy.x, box[1], box[3]))
+
+    def strike(self, reach, damage):
+        for enemy in self.forward_targets(reach):
+            if enemy not in self.hit_targets:
+                self.hit_targets.add(enemy)
+                enemy.hurt(damage)
+                self.spawn_effect(enemy.x, enemy.y+60, 0, 120, .18)
 
     def start_chain_skill(self, slot):
         skill = self.player.character.skills[slot]
@@ -519,12 +560,13 @@ class Combat(CharacterSkills):
         # this keeps future I/J/K skills out of the input and combat plumbing.
         self.skill_cooldowns = [0.0, 0.0, 0.0]
         self.grapple = None
+        self.grabbed_by = self.throw_velocity = None
         self.init_skills()
         self.message = 'U: attack   I/J/K: skills   SPACE: parry   SHIFT: dash   R: restart'
 
     @property
     def animation_state(self):
-        return 'parry_success' if self.state == 'idle' and self.parry_success_timer > 0 else self.state
+        return 'parry_success' if self.state == 'idle' and self.parry_success_timer > 0 else self.gauntlet_motion()
 
     @property
     def animation_elapsed(self):
@@ -549,6 +591,7 @@ class Combat(CharacterSkills):
         self.record_combat_action()
         if self.hp == 0:
             self.state, self.elapsed = 'dead', 0.0
+            self.clear_gauntlet_control()
             self.cancel_grapple()
             self.cancel_chain_skills(clear_walls=True)
 
@@ -567,6 +610,7 @@ class Combat(CharacterSkills):
             active -= span
 
     def equip_character(self, character):
+        self.clear_gauntlet_control()
         self.cancel_grapple()
         self.cancel_chain_skills(clear_walls=True)
         ratio = self.shield / self.max_shield
@@ -575,6 +619,7 @@ class Combat(CharacterSkills):
 
     def can_switch_character(self):
         return (self.player.is_grounded and self.hp > 0 and self.quiet_time >= 4.0
+                and not self.grabbed_by and not self.grab_target and self.throw_velocity is None
                 and not any(enemy.targets_player for enemy in self.enemies))
 
     def try_equip_character(self, character):
@@ -585,7 +630,7 @@ class Combat(CharacterSkills):
         return True
 
     def try_parry(self):
-        if self.hp == 0 or self.state != 'idle' or self.player.dash_remaining > 0:
+        if self.hp == 0 or self.state != 'idle' or self.player.dash_remaining > 0 or self.throw_velocity:
             return False
         if not self.player.spend_stamina():
             self.parry_waiting = True
@@ -600,6 +645,12 @@ class Combat(CharacterSkills):
         self.grapple = None
         if self.state in ('grapple_cast', 'grapple_pull'):
             self.state, self.elapsed = 'idle', 0.0
+
+    def clear_gauntlet_control(self):
+        if self.grabbed_by:
+            self.grabbed_by.cancel_gauntlet()
+        self.cancel_gauntlet()
+        self.throw_velocity = None
 
     def grapple_source(self, direction=None):
         """World position of tail's casting hand, updated every frame."""
@@ -625,6 +676,8 @@ class Combat(CharacterSkills):
             self.state, self.elapsed = 'grapple_cast', 0.0
             self.message = 'GRAPPLE: attach to an enemy or wall. I: cancel'
             return True
+        if skill.startswith('gauntlet_'):
+            return self.start_gauntlet(slot)
         return self.start_chain_skill(slot)
 
     def handle_event(self, event):
@@ -707,9 +760,6 @@ class Combat(CharacterSkills):
         if self.player.world:
             self.player.world.resolve(self.player, old_x, old_y)
 
-    def attack_active(self):
-        return self.state == 'attack' and self.weapon.windup <= self.elapsed < self.weapon.windup + self.weapon.active
-
     def break_owned_walls(self, hitbox):
         x, y = self.player.x, self.player.y
         for wall in self.chain_walls[:]:
@@ -746,9 +796,9 @@ class Combat(CharacterSkills):
             if self.player.is_grounded:
                 self.break_owned_walls(self.impact_box)
 
-    def receive_hit(self, enemy=None, damage=ENEMY_DAMAGE, stun=HIT_STUN, followup=False):
+    def deflect_hit(self, enemy=None, followup=False):
         if self.hp == 0 or (self.invulnerable > 0 and not followup):
-            return
+            return True
         if self.state == 'parry' and self.elapsed < PARRY_WINDOW:
             self.state, self.elapsed = 'idle', 0.0
             self.parry_success_timer = PARRY_SUCCESS_DURATION
@@ -760,14 +810,23 @@ class Combat(CharacterSkills):
             if enemy:
                 if isinstance(enemy, CharacterSkills):
                     enemy.cancel_chain_skills()
+                    enemy.cancel_gauntlet()
                 enemy.state, enemy.timer = 'stunned', .9
                 self.spawn_effect(self.player.x, self.player.y + 70, 4, 140, .20)
+            return True
+        return self.player.dash_remaining > s.DASH_DURATION - DASH_INVULNERABILITY
+
+    def receive_hit(self, enemy=None, damage=ENEMY_DAMAGE, stun=HIT_STUN, followup=False):
+        if self.deflect_hit(enemy, followup):
             return
-        if self.player.dash_remaining > s.DASH_DURATION - DASH_INVULNERABILITY:
-            return
+        if self.grabbed_by and self.grabbed_by is not enemy:
+            self.grabbed_by.cancel_gauntlet()
+        self.cancel_gauntlet()
         self.cancel_chain_skills()
         self.take_damage(max(1, damage - self.weapon.defense))
         self.state, self.elapsed = ('dead' if self.hp == 0 else 'hurt'), 0.0
+        if self.grabbed_by:
+            self.state = 'grabbed'
         self.elapsed = min(0, HIT_STUN - stun)
         self.invulnerable = HIT_INVULNERABILITY
         self.player.dash_remaining = 0.0
@@ -777,6 +836,18 @@ class Combat(CharacterSkills):
         return True
 
     def update(self, dt):
+        if self.skill_world is not self.player.world:
+            if self.grab_world is not self.player.world:
+                self.cancel_gauntlet()
+            self.throw_velocity = None
+            for enemy in self.enemies:
+                enemy.throw_velocity = None
+        if self.grab_target and not self.state.startswith('gauntlet_'):
+            self.cancel_gauntlet()
+        if self.grabbed_by and (self.state != 'grabbed' or self.grabbed_by not in self.enemies or not self.grabbed_by.hp
+                                or self.grabbed_by.grab_world is not self.player.world
+                                or not self.grabbed_by.state.startswith('gauntlet_')):
+            self.grabbed_by.cancel_gauntlet()
         self.update_recovery(dt)
         self.update_chain_walls(dt)
         self.hazard_cooldown = max(0, self.hazard_cooldown - dt)
@@ -811,7 +882,16 @@ class Combat(CharacterSkills):
             self.player.fast_fall_requested = False
         if self.state == 'slam':
             self.player.vy = min(self.player.vy, -s.CHAIN_SLAM_SPEED)
-        self.player.update(dt)
+        if self.grabbed_by or self.throw_velocity is not None:
+            self.player.stop_forced_motion()
+            self.player.update_stamina(dt)
+            self.player.cooldown = max(0., self.player.cooldown-dt)
+            if self.throw_velocity is not None:
+                advance_throw(self.player, self, self.player.world, dt)
+        elif self.state.startswith('gauntlet_'):
+            self.step_gauntlet(dt)
+        else:
+            self.player.update(dt)
         self.player.keys = keys
         if self.parry_waiting and p.SDLK_SPACE in self.player.keys:
             self.try_parry()
@@ -821,16 +901,15 @@ class Combat(CharacterSkills):
             self.player.x = original_x + (self.player.x - original_x) * self.weapon.move_multiplier
             if self.player.world:
                 self.player.world.resolve(self.player, original_x, original_y)
-        if self.attack_active():
-            for enemy in self.enemies:
-                if (enemy.hp and enemy not in self.hit_targets and overlaps(self.attack_box(), enemy.get_bb())
-                        and not self.blocked(self.player.x, enemy.x, self.player.y+20, self.player.y+115)):
-                    enemy.hurt(self.weapon.damage)
-                    self.hit_targets.add(enemy)
-                    self.spawn_effect(enemy.x, enemy.y + 60, 0, 120, .18)
+        self.step_basic_attack()
         self.check_wall_impact(wall_action)
         for enemy in self.enemies:
-            enemy.update(dt, self)
+            if enemy.grabbed_by:
+                continue
+            if enemy.throw_velocity is not None:
+                advance_throw(enemy, enemy, self.player.world, dt)
+            else:
+                enemy.update(dt, self)
         self.update_grapple(dt)
         for shot in self.projectiles[:]:
             old_x = shot[0]
@@ -853,7 +932,7 @@ class Combat(CharacterSkills):
             color = (240, 170, 60) if enemy.state == 'windup' else (155, 65, 70)
             if enemy.state in ('hurt', 'stunned'):
                 color = (160, 180, 240)
-            if enemy.kind in ('melee', 'ranged', 'chain_boss'):
+            if enemy.kind in ('melee', 'ranged', 'chain_boss', 'gauntlet_boss'):
                 enemy.draw_sprite(camera_x, camera_y)
             else:
                 rectangle(*enemy.get_bb(), *color, filled=True)

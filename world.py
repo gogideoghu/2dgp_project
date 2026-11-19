@@ -13,6 +13,26 @@ WALLS = (
 )
 
 
+def sweep_box(box, dx, dy, walls):
+    """Clip an axis-by-axis displacement. Return movement and floor contact."""
+    left, bottom, right, top = box
+    for l, b, r, t in walls:
+        if bottom < t and top > b:
+            if dx > 0 and right <= l:
+                dx = min(dx, l-right)
+            elif dx < 0 and left >= r:
+                dx = max(dx, r-left)
+    floor = s.GROUND_Y
+    for l, b, r, t in walls:
+        if left+dx < r and right+dx > l:
+            if bottom >= t:
+                floor = max(floor, t)
+            elif dy > 0 and top <= b:
+                dy = min(dy, b-top)
+    grounded = bottom + dy <= floor
+    return dx, max(dy, floor-bottom), grounded
+
+
 class World:
     width = WORLD_WIDTH
     height = s.WORLD_HEIGHT
@@ -66,25 +86,15 @@ class World:
         self.camera_y = max(0, min(self.height - s.HEIGHT, player.y - s.CAMERA_FOLLOW_HEIGHT))
 
     def resolve(self, player, old_x, old_y):
-        half, height = s.COLLISION_WIDTH / 2, s.COLLISION_HEIGHT
-        # Sweep horizontal movement using the previous vertical position.
-        for left, bottom, right, top in self.walls:
-            if old_y < top and old_y + height > bottom:
-                if old_x + half <= left and player.x + half > left:
-                    player.x = left - half
-                    player.vx = 0
-                elif old_x - half >= right and player.x - half < right:
-                    player.x = right + half
-                    player.vx = 0
-        player.is_grounded = False
-        for left, bottom, right, top in self.walls:
-            if player.x + half > left and player.x - half < right:
-                if old_y >= top and player.y <= top:
-                    player.y, player.vy, player.is_grounded = top, 0.0, True
-                elif old_y + height <= bottom and player.y + height >= bottom:
-                    player.y, player.vy = bottom - height, 0.0
-        if player.y <= s.GROUND_Y:
-            player.y, player.vy, player.is_grounded = s.GROUND_Y, 0.0, True
+        half = s.COLLISION_WIDTH / 2
+        box = (old_x-half, old_y, old_x+half, old_y+s.COLLISION_HEIGHT)
+        dx, dy = player.x-old_x, player.y-old_y
+        mx, my, player.is_grounded = sweep_box(box, dx, dy, self.walls)
+        if mx != dx:
+            player.vx = 0
+        if my != dy or player.is_grounded:
+            player.vy = 0
+        player.x, player.y = old_x+mx, old_y+my
 
     def attach_wall(self, player):
         player.wall_side = 0

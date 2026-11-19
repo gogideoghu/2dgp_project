@@ -1,9 +1,9 @@
-"""CHAIN boss using the same collision, jump, wall-slide and dash as players."""
+"""Character bosses drive player bodies and shared combat actions through AI."""
 import pico2d as p
 import settings as s
 from characters import CHARACTERS
 from player import Player
-from combat import Enemy, CharacterSkills, HIT_STUN
+from combat import Enemy, CharacterSkills, HIT_STUN, ATTACK_DURATION, WEAPON
 
 
 class PlayerTarget:
@@ -15,6 +15,7 @@ class PlayerTarget:
         self.body = arena.player
 
     hp = property(lambda self: self.arena.hp)
+    controller = property(lambda self: self.arena)
     x = property(lambda self: self.body.x, lambda self, x: setattr(self.body, 'x', x))
     y = property(lambda self: self.body.y, lambda self, y: setattr(self.body, 'y', y))
 
@@ -42,28 +43,22 @@ class BossBody(Player):
         return True
 
 
-class ChainBoss(Enemy, CharacterSkills):
-    ignores_hit_stun = True
-    max_hp = 450
-
-    def __init__(self, world, x, y):
-        super().__init__(x, 'chain_boss')
+class CharacterBoss(Enemy, CharacterSkills):
+    def __init__(self, world, x, y, character):
+        super().__init__(x, character + '_boss')
         self.hp = self.max_hp
         self.actor = BossBody()
-        self.actor.equip_character(next(c for c in CHARACTERS if c.name == 'chain'))
+        self.actor.equip_character(next(c for c in CHARACTERS if c.name == character))
         self.actor.world = world
         self.actor.x, self.actor.y = x, y
         self.actor.is_grounded = True
         self.y = y
         self.state = 'waiting'
         self.elapsed = 0.0
-        self.cycles = 0
-        self.target = None
         self.player = self.actor
         self.skill_cooldowns = [0.0] * 3
         self.hit_targets = set()
         self.init_skills()
-        self.pending = None
         self.skill_turn = 0
         self.next_decision = 0.
         self.enemies = []
@@ -81,6 +76,24 @@ class ChainBoss(Enemy, CharacterSkills):
 
     def blocked(self, *args):
         return self.arena.blocked(*args)
+
+    def bind_arena(self, arena):
+        self.arena = arena
+        if not self.enemies or self.enemies[0].body is not arena.player:
+            self.enemies = [PlayerTarget(arena, self)]
+
+    def phase(self, state):
+        self.state, self.elapsed = state, 0.0
+
+
+class ChainBoss(CharacterBoss):
+    ignores_hit_stun = True
+    max_hp = 450
+
+    def __init__(self, world, x, y):
+        super().__init__(world, x, y, 'chain')
+        self.cycles = 0
+        self.target = self.pending = None
 
     def consider_skill(self, target):
         dx, dy = target.x-self.x, target.y-self.y
@@ -108,9 +121,6 @@ class ChainBoss(Enemy, CharacterSkills):
         self.phase('skill_warning')
         return True
 
-    def phase(self, state):
-        self.state, self.elapsed = state, 0.0
-
     @property
     def targets_player(self):
         return self.hp > 0 and self.state != 'waiting'
@@ -126,9 +136,7 @@ class ChainBoss(Enemy, CharacterSkills):
         if not self.hp or not arena.hp:
             self.cancel_chain_skills(clear_walls=True)
             return
-        self.arena = arena
-        if not self.enemies or self.enemies[0].body is not arena.player:
-            self.enemies = [PlayerTarget(arena, self)]
+        self.bind_arena(arena)
         self.update_chain_walls(dt)
         self.skill_cooldowns = [max(0, c-dt) for c in self.skill_cooldowns]
         self.next_decision -= dt
@@ -215,3 +223,88 @@ class ChainBoss(Enemy, CharacterSkills):
             p.draw_rectangle(self.x-camera_x-5, self.y-camera_y+160, self.x-camera_x+5, self.y-camera_y+181, 255, 175, 45, filled=True)
             return
         self.actor.draw(camera_x, camera_y, state, self.elapsed, self.facing)
+
+
+class GauntletBoss(CharacterBoss):
+    max_hp = s.GAUNTLET_BOSS_HP
+    weapon = WEAPON
+
+    def __init__(self, world, x, y):
+        super().__init__(world, x, y, 'gauntlet')
+        self.finish_turn = 0
+
+    def get_bb(self):
+        return self.actor.get_bb()
+
+    @property
+    def targets_player(self):
+        return self.hp > 0 and self.state not in ('waiting', 'grabbed')
+
+    def hurt(self, damage, stun=0):
+        super().hurt(damage, stun)
+        if self.state in ('dead', 'stunned', 'hurt'):
+            self.cancel_gauntlet()
+
+    def choose_action(self, distance):
+        actor = self.actor
+        actions = s.GAUNTLET_BOSS_ACTIONS
+        reach = {'attack': WEAPON.reach, 'gauntlet_grab': s.GAUNTLET_GRAB_REACH,
+                 'gauntlet_heavy': s.GAUNTLET_HEAVY_REACH,
+                 'gauntlet_knee': s.GAUNTLET_KNEE_REACH+s.GAUNTLET_KNEE_SPEED*s.GAUNTLET_KNEE_WINDUP}
+        for offset in range(len(actions)):
+            index = (self.skill_turn+offset) % len(actions)
+            skill = actions[index]
+            if distance > reach[skill]:
+                continue
+            if skill == 'attack':
+                self.start_basic_attack()
+            elif not self.start_gauntlet(actor.character.skills.index(skill)):
+                continue
+            self.skill_turn = (index+1) % len(actions)
+            return True
+        return False
+
+    def update(self, dt, arena):
+        if not self.hp or not arena.hp or self.actor.world is not arena.player.world:
+            self.cancel_gauntlet()
+            return
+        self.bind_arena(arena)
+        self.elapsed += dt
+        self.skill_cooldowns = [max(0., t-dt) for t in self.skill_cooldowns]
+        self.next_decision -= dt
+        actor = self.actor
+        actor.keys.clear()
+        dx = arena.player.x-actor.x
+        if self.state in ('waiting', 'idle'):
+            if abs(dx) > s.GAUNTLET_BOSS_AGGRO:
+                self.phase('waiting')
+            else:
+                self.state = 'idle'
+                actor.facing = 1 if dx >= 0 else -1
+                if self.next_decision <= 0 and abs(arena.player.y-actor.y) < s.GAUNTLET_BOSS_HEIGHT_RANGE:
+                    self.choose_action(abs(dx))
+                if self.state == 'idle' and abs(dx) > WEAPON.reach*.8:
+                    actor.keys.add(p.SDLK_d if dx > 0 else p.SDLK_a)
+        if self.state.startswith('gauntlet_'):
+            if self.state == 'gauntlet_hold' and self.elapsed >= s.GAUNTLET_BOSS_HOLD:
+                finishes = s.GAUNTLET_BOSS_FINISHES
+                self.start_finish(finishes[self.finish_turn % len(finishes)])
+                self.finish_turn += 1
+            self.step_gauntlet(dt)
+            if self.state == 'idle':
+                self.next_decision = s.GAUNTLET_BOSS_PAUSE
+        else:
+            actor.update(dt)
+            if self.state == 'attack':
+                self.step_basic_attack()
+                if self.state == 'attack' and self.elapsed >= ATTACK_DURATION:
+                    self.phase('idle')
+                    self.next_decision = s.GAUNTLET_BOSS_PAUSE
+            elif self.state in ('hurt', 'stunned'):
+                self.timer -= dt
+                if self.timer <= 0:
+                    self.phase('idle')
+        self.x, self.y, self.facing = actor.x, actor.y, actor.facing
+
+    def draw_sprite(self, camera_x, camera_y):
+        self.actor.draw(camera_x, camera_y, self.gauntlet_motion(), self.elapsed, self.facing)

@@ -1,7 +1,7 @@
 import pico2d as p
 import math
 import settings as s
-from characters import CHARACTERS, BODY_ANCHOR
+from characters import CHARACTERS, BODY_ANCHOR, gauntlet_pose
 from controls import handle_movement
 
 
@@ -35,7 +35,7 @@ class Player:
 
     def equip_character(self, character):
         atlas = p.load_image(str(s.IMAGE_PATH.parent / (character.name + '_atlas.png')))
-        if character.name == 'chain' and isinstance(atlas, p.Image):
+        if character.name in ('chain', 'gauntlet') and isinstance(atlas, p.Image):
             p.SDL_SetTextureScaleMode(atlas.texture, p.SDL_ScaleModeLinear)
         # Sheet names remain aliases for draw code, but each alias shares one
         # GPU texture.  A character switch therefore loads exactly one PNG.
@@ -133,9 +133,19 @@ class Player:
         return (self.x - s.COLLISION_WIDTH / 2, self.y,
                 self.x + s.COLLISION_WIDTH / 2, self.y + s.COLLISION_HEIGHT)
 
-    def update(self, dt):
+    def stop_forced_motion(self):
+        self.dash_remaining = self.dash_jump_timer = self.air_boost = 0.
+        self.wall_side = self.vx = 0.
+        self.fast_falling = False
+        self.jump_requested = self.fast_fall_requested = self.dash_requested = False
+        self.jump_waiting = self.dash_waiting = False
+
+    def update(self, dt, forced_vx=None):
         old_x, old_y = self.x, self.y
         direction = int(p.SDLK_d in self.keys) - int(p.SDLK_a in self.keys)
+        if forced_vx is not None:
+            self.stop_forced_motion()
+            direction = 0
         if direction:
             self.facing = direction
         if p.SDLK_w not in self.keys:
@@ -168,6 +178,9 @@ class Player:
         self.dash_remaining = max(0.0, self.dash_remaining - dt)
         self.cooldown = max(0.0, self.cooldown - dt)
         self.vx = self.dash_direction * s.DASH_SPEED if self.dash_remaining > 0 else direction * self.character.speed
+        if forced_vx is not None:
+            self.vx = forced_vx
+            self.x += forced_vx * dt
         if not self.is_grounded:
             decay = math.exp(-s.AIR_BOOST_DECAY * dt)
             self.x += self.air_boost * (1 - decay) / s.AIR_BOOST_DECAY
@@ -192,7 +205,8 @@ class Player:
             self.world.resolve(self, old_x, old_y)
             if self.vx == 0:
                 self.air_boost = 0.0
-            self.world.attach_wall(self)
+            if forced_vx is None:
+                self.world.attach_wall(self)
         if self.is_grounded:
             self.air_boost = 0.0
             self.air_jump_available = True
@@ -250,7 +264,14 @@ class Player:
             # The final two source poses release/land, not travel along the rope.
             skill_frame = 3
         combat_frame = None
-        if combat_state in self.character.skill_frames and combat_state.startswith('chain_'):
+        if self.character.name == 'gauntlet' and combat_state.startswith('gauntlet_'):
+            group, index = gauntlet_pose(combat_state, combat_elapsed, self.vy)
+            if group == 'combat':
+                combat_frame = index
+            else:
+                skill_frame = index
+                sheet, frame, reference = self.character.skill_sprite(group, index)
+        elif combat_state in self.character.skill_frames and combat_state.startswith('chain_'):
             frames = self.character.skill_frames[combat_state]
             duration = {'chain_rise': s.CHAIN_RISE_DURATION, 'chain_wall': s.CHAIN_WALL_CAST_DURATION,
                         'chain_dash': s.CHAIN_DASH_DURATION}[combat_state]
@@ -265,7 +286,7 @@ class Player:
             # Recovery poses from the supplied sheet made every strike feel
             # overly long before returning to the player's normal animation.
             combat_frame = min(2, int(combat_elapsed / s.ATTACK_ANIMATION_DURATION * 3))
-        elif combat_state == 'hurt':
+        elif combat_state in ('hurt', 'grabbed'):
             combat_frame = 8
         elif combat_state in ('parry', 'parry_success'):
             combat_frame = self.character.parry_frame(combat_elapsed, combat_state == 'parry_success')
@@ -277,7 +298,10 @@ class Player:
         elif skill_frame is None and air_combat_frame is None:
             sheet, frame, reference = self.character.combat_sprite(combat_frame)
         facing = self.dash_direction if self.animation == 'dash' else self.facing
-        if (combat_frame is not None or air_combat_frame is not None or skill_frame is not None) and combat_state in ('attack', 'parry', 'parry_success', 'grapple_cast', 'grapple_pull', 'chain_rise', 'chain_wall', 'chain_dash') and combat_facing is not None:
+        locked_pose = (combat_state.startswith('gauntlet_') or combat_state in
+                       ('attack', 'parry', 'parry_success', 'grapple_cast', 'grapple_pull',
+                        'chain_rise', 'chain_wall', 'chain_dash'))
+        if locked_pose and combat_facing is not None:
             facing = combat_facing
         width, height = frame[2] * self.display_height / reference, frame[3] * self.display_height / reference
         scale = self.display_height / reference

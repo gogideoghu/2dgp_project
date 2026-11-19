@@ -6,9 +6,9 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 public static class AtlasValidation {
- public static void Check(string path) {
+ public static void Check(string path, int height) {
   using(var image=new Bitmap(path)) {
-   if(image.Width!=4096 || image.Height!=3072) throw new Exception("Invalid atlas size: "+path);
+   if(image.Width!=4096 || image.Height!=height) throw new Exception("Invalid atlas size: "+path);
    var data=image.LockBits(new Rectangle(0,0,image.Width,image.Height),ImageLockMode.ReadOnly,PixelFormat.Format32bppArgb);
    try {
     byte[] pixels=new byte[data.Stride*image.Height];Marshal.Copy(data.Scan0,pixels,0,pixels.Length);
@@ -24,6 +24,6 @@ public static class AtlasValidation {
 '@
 $manifest=Get-Content "$PSScriptRoot/../atlas_manifest.json" -Raw|ConvertFrom-Json
 foreach($name in $manifest.psobject.Properties.Name) {
- [AtlasValidation]::Check("$PSScriptRoot/../${name}_atlas.png")
+ [AtlasValidation]::Check("$PSScriptRoot/../${name}_atlas.png",$manifest.$name.height)
  Write-Output "$name : size and transparent cell gutters verified"
 }

@@ -3,11 +3,23 @@ import pico2d as p
 import settings as s
 
 SKILL_KEYS = {p.SDLK_i: 0, p.SDLK_j: 1, p.SDLK_k: 2}
+GRAB_DIRECTIONS = {
+    p.SDLK_w: 'jump', p.SDLK_UP: 'jump', p.SDLK_s: 'down', p.SDLK_DOWN: 'down',
+    p.SDLK_a: -1, p.SDLK_LEFT: -1, p.SDLK_d: 1, p.SDLK_RIGHT: 1,
+}
 
 
 def handle_combat(event, combat):
     player = combat.player
     if event.type != p.SDL_KEYDOWN or event.key in player.keys:
+        return
+    if combat.grabbed_by or combat.throw_velocity is not None:
+        return
+    if combat.grab_target and event.key in GRAB_DIRECTIONS:
+        direction = GRAB_DIRECTIONS[event.key]
+        if isinstance(direction, int):
+            direction = 'forward' if direction == combat.grab_facing else 'back'
+        combat.start_finish(direction)
         return
     slot = SKILL_KEYS.get(event.key)
     if slot is not None:
@@ -20,10 +32,7 @@ def handle_combat(event, combat):
     if combat.hp == 0 or combat.state != 'idle' or player.dash_remaining > 0:
         return
     if event.key == p.SDLK_u:
-        combat.record_combat_action()
-        combat.state, combat.elapsed = 'attack', 0.0
-        combat.attack_facing = player.facing
-        combat.hit_targets.clear()
+        combat.start_basic_attack()
         if not player.is_grounded:
             if player.character.name == 'tail':
                 player.wall_side = 0

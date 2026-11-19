@@ -11,13 +11,14 @@ foreach($character in $recipe.psobject.Properties) {
  if($Only -and $name -ne $Only){continue}
  $sourceImages=@{}
  $sourceImages['default']=[Drawing.Bitmap]::FromFile("$PSScriptRoot/atlas_sources/$name.png")
- $dst=New-Object Drawing.Bitmap(4096,3072,[Drawing.Imaging.PixelFormat]::Format32bppArgb)
+ $rows=[Math]::Max(6,[int][Math]::Ceiling(@($character.Value.psobject.Properties).Count/8.0))
+ $height=512*$rows
+ $dst=New-Object Drawing.Bitmap(4096,$height,[Drawing.Imaging.PixelFormat]::Format32bppArgb)
  $g=[Drawing.Graphics]::FromImage($dst)
  $g.CompositingMode=[Drawing.Drawing2D.CompositingMode]::SourceCopy
  $g.InterpolationMode=[Drawing.Drawing2D.InterpolationMode]::HighQualityBicubic
  $frames=[ordered]@{};$bounds=[ordered]@{};$i=0
  foreach($entry in $character.Value.psobject.Properties) {
-  if($i -ge 48){throw "$name exceeds 48 slots"}
   $f=$entry.Value.source;$b=$entry.Value.bounds
   $sourceFile=if($entry.Value.source_file){$entry.Value.source_file}else{'default'}
   if(-not $sourceImages.ContainsKey($sourceFile)) {
@@ -31,11 +32,11 @@ foreach($character in $recipe.psobject.Properties) {
   $target=New-Object Drawing.RectangleF(($x+$b[0]),($top+512-$b[1]-$b[3]),$b[2],$b[3])
   $g.DrawImage($crop,$target)
   $crop.Dispose()
-  $frames[$entry.Name]=@($x,(3072-$top-512),512,512)
+  $frames[$entry.Name]=@($x,($height-$top-512),512,512)
   $bounds[$entry.Name]=@($b)
   $i++
  }
  $g.Dispose();foreach($image in $sourceImages.Values){$image.Dispose()};$dst.Save("$root/${name}_atlas.png");$dst.Dispose()
- $manifest[$name]=[ordered]@{version=2;width=4096;height=3072;cell_size=512;reference_height=128;anchor=@(256,128);padding=32;frames=$frames;content_bounds=$bounds}
+ $manifest[$name]=[ordered]@{version=2;width=4096;height=$height;cell_size=512;reference_height=128;anchor=@(256,128);padding=32;frames=$frames;content_bounds=$bounds}
 }
 $manifest|ConvertTo-Json -Depth 8|Set-Content -Encoding utf8 "$root/atlas_manifest.json"

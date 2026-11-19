@@ -64,7 +64,8 @@ class CharacterTests(unittest.TestCase):
             self.assertTrue(self.load_image.call_args.args[0].endswith(character.name + '_atlas.png'))
             atlas = ATLAS_MANIFEST[character.name]
             frames = list(atlas['frames'].values())
-            self.assertEqual((atlas['width'], atlas['height']), (4096, 3072))
+            self.assertEqual((atlas['width'], atlas['height']),
+                             (4096, 3584 if character.name == 'gauntlet' else 3072))
             self.assertEqual(atlas['anchor'], [256, 128])
             self.assertEqual(atlas['reference_height'], 128)
             self.assertEqual(len({tuple(frame[:2]) for frame in frames}), len(frames))

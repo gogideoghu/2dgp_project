@@ -40,6 +40,7 @@
 | 웨이포인트 | 보너스 COMPLETE 자동 등록, 3조건 순간이동 | 지도·목적지 ID·스폰 좌표 연결 |
 | 스태미나 | 소비·1초 틱 회복·홀드 입력·HUD/월드 UI | **구현 완료**; `test_stamina.py`로 핵심 회귀 검증 |
 | CHAIN 스킬 | I 올려치기·J 임시 벽·K 돌진·공중 내려찍기 끌어내리기 | **구현 완료**; `test_chain_skills.py`로 핵심 연계 검증 |
+| GAUNTLET 스킬 | U 양손 교대·I 잡기와 4방향 연계·J 니킥·K 단발 | 플레이어 입력과 보스 AI가 같은 실행 로직을 사용한다. [기술별 검증 범위](skills/GAUNTLET.md) |
 | 함정 | 15 피해, 1초 재피해 방지, 이동 없음 | 공통 실드 피해 함수와 연결 |
 
 **이 표는 작업 목록이지 구현 완료 표가 아니다.** 실제 코드를 본 후 각 항목을 `미구현/부분 구현/검증 완료`로 갱신한다.
@@ -91,6 +92,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/validate_uniform_atlas
 ```
 
 ## 6. 최소 회귀 테스트 세트
+
+GAUNTLET 회귀 테스트는 `python -m unittest test_gauntlet`로 실행한다. 개발 맵에서 보스와 대전하려면 `python main.py --gauntlet-boss`를 실행한다. 방 전환 시 정리는 월드 교체 및 대상 목록 변경으로 검증한다. 본편의 방 저장·복원은 별도 구현 항목이다.
 
 1. HP 50 공통 / 실드 우선 피해 / 교체 비율 / 비전투 회복.
 2. 적 추적 중 회복 차단, 추적 해제 시 4초 경과했다면 즉시 비전투.

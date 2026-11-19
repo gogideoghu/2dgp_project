@@ -31,6 +31,32 @@ def atlas_frames(name, group):
                  for index in range(sum(key.startswith(prefix) for key in frames)))
 
 
+def gauntlet_pose(state, elapsed, vy):
+    """Visual timing only. Each tuple selects a strip and a pose in that strip."""
+    if state == 'gauntlet_offhand':
+        return state, min(2, int(elapsed / s.ATTACK_ANIMATION_DURATION * 3))
+    if state == 'gauntlet_knee':
+        if elapsed < s.GAUNTLET_KNEE_WINDUP:
+            return state, int(elapsed >= s.GAUNTLET_KNEE_WINDUP/2)
+        return state, 2 if elapsed < s.GAUNTLET_KNEE_WINDUP+s.GAUNTLET_KNEE_ACTIVE else 3
+    if state == 'gauntlet_heavy':
+        return 'combat', int(elapsed >= s.GAUNTLET_HEAVY_WINDUP*.65)
+    if state == 'gauntlet_heavy_recovery':
+        return 'combat', 2 if elapsed < s.GAUNTLET_HEAVY_RECOVERY/3 else 3
+    if state == 'gauntlet_grab':
+        return state, 0
+    if state == 'gauntlet_lift':
+        return 'gauntlet_grab', 1+min(2, int(elapsed/s.GAUNTLET_LIFT_TIME*3))
+    if state == 'gauntlet_hold' or (state == 'gauntlet_jump' and vy > 0):
+        return 'gauntlet_grab', 3
+    group = state.removesuffix('_end')
+    if group == 'gauntlet_jump':
+        group = 'gauntlet_down'
+    if state.endswith('_end'):
+        return group, 2 if elapsed < s.GAUNTLET_FINISH_RECOVERY*.6 else 3
+    return group, min(1, int(elapsed/s.GAUNTLET_FINISH_WINDUP*2))
+
+
 @dataclass(frozen=True)
 class Character:
     name: str
@@ -90,8 +116,8 @@ def character(name, max_shield, max_stamina, speed, skills):
     idle = atlas_frame(name, 'idle', 0)
     frames = ATLAS_MANIFEST[name]['frames']
     air = atlas_frames(name, 'air_combat') if 'air_combat.0' in frames else ()
-    skills_frames = {skill: atlas_frames(name, f'skill.{skill}')
-                     for skill in skills if skill and f'skill.{skill}.0' in frames}
+    skills_frames = {key[6:-2]: atlas_frames(name, key[:-2]) for key in frames
+                     if key.startswith('skill.') and key.endswith('.0')}
     return Character(name, max_shield, max_stamina, speed, walk, actions[8:12], idle, actions, combat,
                      air, skills, skills_frames)
 
@@ -100,7 +126,7 @@ CHARACTERS = tuple(character(*values) for values in (
     ('dummy', 100, 3, 300, (None, None, None)),
     ('chain', 75, 3, 360, ('chain_rise', 'chain_wall', 'chain_dash')),
     ('tail', 50, 4, 430, ('grapple', None, None)),
-    ('gauntlet', 125, 2, 330, (None, None, None)),
+    ('gauntlet', 125, 2, 330, ('gauntlet_grab', 'gauntlet_knee', 'gauntlet_heavy')),
     ('shock', 80, 4, 400, (None, None, None)),
     ('shadow', 65, 4, 410, (None, None, None)),
 ))
