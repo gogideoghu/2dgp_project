@@ -36,6 +36,7 @@ def sweep_box(box, dx, dy, walls):
 class World:
     width = WORLD_WIDTH
     height = s.WORLD_HEIGHT
+    background_file = 'map_background_3000x2000.png'
 
     def __init__(self):
         self.walls = WALLS
@@ -47,10 +48,13 @@ class World:
     def load_textures(self):
         # Lazy loading keeps physics-only worlds independent of an SDL canvas.
         folder = s.IMAGE_PATH.parent / 'assets' / 'environment'
-        self.textures = {name: p.load_image(str(folder / (name + '.png')))
-                         for name in ('floor', 'wall', 'background')}
+        self.textures = {name: p.load_image(str(folder / filename)) for name, filename in (
+            ('floor', 'ground_surface_cross_section_seamless.jpg'),
+            ('wall', 'foreground_wall_block_seamless.jpg'),
+            ('platform', 'platform_block_gothic_seamless.jpg'), ('background', self.background_file))}
         # Keep the tiled scenery behind the collision tiles and characters.
         p.SDL_SetTextureColorMod(self.textures['background'].texture, *s.BACKGROUND_TINT)
+        p.SDL_SetTextureColorMod(self.textures['wall'].texture, 184, 181, 176)
 
     def draw_tiles(self, image, crop, bounds, tile_width, tile_height):
         left, bottom, right, top = bounds
@@ -116,15 +120,24 @@ class World:
                 player.dash_jump_timer = 0.0
                 return
 
+    def draw_background(self):
+        # Show one panorama. Its far edge comes into view at the map boundary.
+        background = self.textures['background']
+        density = min(2, background.w/s.WIDTH, background.h/s.HEIGHT)
+        w, h = round(s.WIDTH*density), round(s.HEIGHT*density)
+        x = round((background.w-w) * self.camera_x / max(1, self.width-s.WIDTH))
+        y = round((background.h-h) * self.camera_y / max(1, self.height-s.HEIGHT))
+        background.clip_draw(x, y, w, h, s.WIDTH/2, s.HEIGHT/2, s.WIDTH, s.HEIGHT)
+
     def draw(self):
         if self.textures is None:
             self.load_textures()
-        # Crop only the supplied images' outer screenshot margins at draw time.
-        self.draw_tiles(self.textures['background'], (8, 15, 1024, 572),
-                        (0, 0, self.width, self.height), 1024, 572)
-        self.draw_tiles(self.textures['floor'], (13, 10, 653, 653),
-                        (0, 0, self.width, s.GROUND_Y), 320, 320)
+        self.draw_background()
+        floor = self.textures['floor']
+        self.draw_tiles(floor, (0, 0, floor.w, floor.h), (0, 0, self.width, s.GROUND_Y), 320, 320)
         for bounds in self.walls:
             if bounds in self.chain_walls:
                 continue
-            self.draw_tiles(self.textures['wall'], (56, 30, 655, 655), bounds, 256, 256)
+            left, bottom, right, top = bounds
+            image = self.textures['platform' if right-left > top-bottom else 'wall']
+            self.draw_tiles(image, (0, 0, image.w, image.h), bounds, 256, 256)

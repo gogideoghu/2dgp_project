@@ -1,3 +1,5 @@
+import json
+from pathlib import Path
 import unittest
 from unittest.mock import patch
 from types import SimpleNamespace
@@ -52,7 +54,9 @@ class CharacterTests(unittest.TestCase):
             self.player.keys = {p.SDLK_d}
             self.player.update(.1)
             distances.append(self.player.x - 640)
-            self.player.draw()
+            with patch('player.draw_pose') as render:
+                self.player.draw()
+                self.assertEqual(render.call_args.args[10], 'walk')
             self.assertLess(self.player.frame_index, len(character.frames))
         self.assertEqual(distances, [30, 36, 43, 33, 40, 41])
 
@@ -65,7 +69,7 @@ class CharacterTests(unittest.TestCase):
             atlas = ATLAS_MANIFEST[character.name]
             frames = list(atlas['frames'].values())
             self.assertEqual((atlas['width'], atlas['height']),
-                             (4096, 3584 if character.name == 'gauntlet' else 3072))
+                             (4096, 3584 if character.name in ('chain', 'gauntlet') else 3072))
             self.assertEqual(atlas['anchor'], [256, 128])
             self.assertEqual(atlas['reference_height'], 128)
             self.assertEqual(len({tuple(frame[:2]) for frame in frames}), len(frames))
@@ -79,6 +83,23 @@ class CharacterTests(unittest.TestCase):
                 self.assertGreaterEqual(min(left, bottom), 32)
                 self.assertLessEqual(left + width, 480)
                 self.assertLessEqual(bottom + height, 480)
+
+    def test_hd_atlases_preserve_all_original_pose_extents(self):
+        recipe = json.loads((Path(__file__).parent / 'tools/atlas_sources/recipe.json')
+                            .read_text(encoding='utf-8-sig'))
+        for character in CHARACTERS:
+            self.assertGreaterEqual(character.sprite('idle')[2], 300)
+            atlas = ATLAS_MANIFEST[character.name]
+            for key, placement in recipe[character.name].items():
+                with self.subTest(character=character.name, frame=key):
+                    reference = character.frame_heights[tuple(atlas['frames'][key])]
+                    density = reference / atlas['reference_height']
+                    pivot_y = 256 if key.startswith('hook.') else 128
+                    left, bottom, width, height = atlas['content_bounds'][key]
+                    original = (256 + (left-256)/density, pivot_y + (bottom-pivot_y)/density,
+                                width/density, height/density)
+                    for value, expected in zip(original, placement['bounds']):
+                        self.assertAlmostEqual(value, expected)
 
     def test_inventory_keyboard_and_mouse(self):
         ui = Inventory()

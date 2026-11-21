@@ -42,14 +42,15 @@ class GauntletTests(unittest.TestCase):
         self.assertIs(self.combat.grab_target, self.enemy)
         self.assertEqual(self.enemy.state, 'grabbed')
 
-    def test_basic_alternates_only_on_accepted_presses_and_hits_once(self):
+    @patch('player.draw_pose')
+    def test_basic_alternates_only_on_accepted_presses_and_hits_once(self, render):
         for motion in ('attack', 'gauntlet_offhand', 'attack'):
             before = self.enemy.hp
             self.press(p.SDLK_u)
             self.press(p.SDLK_u)
             self.assertEqual(self.combat.animation_state, motion)
             self.actor.draw(combat_state=motion, combat_elapsed=.15)
-            crop = self.actor.images['atlas'].clip_composite_draw.call_args.args[:4]
+            crop = render.call_args.args[1]
             frames = (self.actor.character.combat_frames if motion == 'attack'
                       else self.actor.character.skill_frames[motion])
             self.assertEqual(crop, frames[2])

@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 import pico2d as p
 import settings as s
 from player import Player
@@ -8,6 +8,15 @@ from world import World, SPAWN_X
 
 
 class WorldTests(unittest.TestCase):
+    def test_panorama_samples_inside_the_original_at_both_map_edges(self):
+        world = World()
+        image = Mock(w=3000, h=2000)
+        world.textures = {'background': image}
+        for x, y, expected in ((0, 0, (0, 0)), (world.width-s.WIDTH, world.height-s.HEIGHT, (440, 560))):
+            world.camera_x, world.camera_y = x, y
+            world.draw_background()
+            image.clip_draw.assert_called_with(*expected, 2560, 1440, s.WIDTH/2, s.HEIGHT/2, s.WIDTH, s.HEIGHT)
+
     def make_player(self, character):
         with patch('player.p.load_image'):
             player = Player()

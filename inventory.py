@@ -1,7 +1,7 @@
 """Character selection and equipment display."""
 import pico2d as p
 import settings as s
-from characters import CHARACTERS, FRAME_SIZE, REFERENCE_HEIGHT, BODY_ANCHOR
+from characters import CHARACTERS, FRAME_SIZE, BODY_ANCHOR
 from controls import clear_input
 
 
@@ -58,9 +58,8 @@ class Inventory:
             box(left, 145, right, 555, (30, 39, 52))
         text(110, 526, 'CHARACTER')
         height = 240
-        frame = player.character.idle_frame
-        # The idle body is 128 pixels tall inside a padded 512-pixel cell.
-        scale = height / REFERENCE_HEIGHT
+        _, frame, reference = player.character.sprite('idle')
+        scale = height / reference
         size = FRAME_SIZE * scale
         center_y = 245 + (FRAME_SIZE / 2 - BODY_ANCHOR[1]) * scale
         player.images['idle'].clip_composite_draw(*frame, 0, '', 225, center_y, size, size)

@@ -55,6 +55,7 @@ STAMINA_RECOVERY_INTERVAL = 1.0
 # Basic attacks use only windup and impact frames; source-sheet recovery poses
 # are not played.
 ATTACK_ANIMATION_DURATION = 0.22
+BASIC_ATTACK_WINDUP = .10
 TAIL_GRAPPLE_SPEED = 1100.0
 TAIL_GRAPPLE_PULL_SPEED = 1050.0
 TAIL_GRAPPLE_RANGE = 560.0
@@ -74,7 +75,7 @@ WALL_POSE_FPS = 5.0
 LANDING_POSE_TIME = 0.10
 BACKGROUND_COLOR = (40, 47, 61)
 # pico2d equivalent of a SpriteRenderer color tint for distant scenery.
-BACKGROUND_TINT = (96, 96, 96)
+BACKGROUND_TINT = (195, 195, 195)
 GROUND_COLOR = (95, 114, 104)
 CHAIN_BOSS_WARNING = .24
 CHAIN_BOSS_RECOVERY = .45

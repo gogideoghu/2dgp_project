@@ -5,7 +5,7 @@ import pico2d as p
 from player import Player
 from combat import Combat, Enemy, ENEMY_DAMAGE, ENEMY_HP, MELEE_FRAMES, RANGED_FRAMES
 import settings as s
-from characters import CHARACTERS
+from characters import CHARACTERS, GROUND_SWINGS
 from world import World
 
 
@@ -127,7 +127,42 @@ class CombatTests(unittest.TestCase):
         self.press(p.SDLK_SPACE)
         self.combat.receive_hit()
         self.press(p.SDLK_u)
+        self.assertEqual(self.combat.state, 'attack')
+        self.assertEqual(self.combat.animation_state, 'sword_down')
+
+    def test_dummy_sword_swings_advance_on_accepted_ground_attacks(self):
+        for motion in ('sword_down', 'sword_thrust', 'sword_up', 'sword_down'):
+            self.press(p.SDLK_u)
+            self.combat.handle_event(SimpleNamespace(type=p.SDL_KEYDOWN, key=p.SDLK_u))
+            self.assertEqual((self.combat.state, self.combat.animation_state), ('attack', motion))
+            self.assertEqual(self.player.character.combat_pose(motion, .20, True, 0),
+                             self.player.character.skill_sprite(motion, 2))
+            self.player.handle_event(SimpleNamespace(type=p.SDL_KEYUP, key=p.SDLK_u))
+            self.advance(.3)
+        self.player.is_grounded = False
+        self.press(p.SDLK_u)
         self.assertEqual(self.combat.animation_state, 'attack')
+
+    def test_ground_weapon_variants_share_one_hit_and_the_same_clock(self):
+        for character in CHARACTERS:
+            self.equip(character)
+            swings = GROUND_SWINGS.get(character.name, ('attack', 'gauntlet_offhand'))
+            for motion in swings:
+                with self.subTest(character=character.name, motion=motion):
+                    enemy = Enemy(self.player.x+50, 'melee')
+                    self.combat.enemies = [enemy]
+                    self.press(p.SDLK_u)
+                    self.press(p.SDLK_u)
+                    self.assertEqual(self.combat.animation_state, motion)
+                    self.player.handle_event(SimpleNamespace(type=p.SDL_KEYUP, key=p.SDLK_u))
+                    self.advance(.08)
+                    self.assertEqual(enemy.hp, ENEMY_HP)
+                    self.advance(.12)
+                    self.assertEqual(enemy.hp, ENEMY_HP-self.combat.weapon.damage)
+                    self.assertEqual(self.combat.state, 'attack')
+                    self.advance(.04)
+                    self.assertEqual(self.combat.state, 'idle')
+                    self.assertEqual(enemy.hp, ENEMY_HP-self.combat.weapon.damage)
 
     def test_dash_invulnerability_and_death(self):
         self.press(p.SDLK_LSHIFT)
@@ -178,6 +213,8 @@ class CombatTests(unittest.TestCase):
         enemy.state = 'attack'
         self.assertNotEqual(enemy.sprite_frame(), windup)
         enemy.hurt(ENEMY_HP)
+        self.assertEqual(enemy.sprite_frame(), MELEE_FRAMES[11])
+        enemy.update(.15, self.combat)
         self.assertEqual(enemy.sprite_frame(), MELEE_FRAMES[12])
         self.assertEqual(enemy.state, 'dead')
 
@@ -186,6 +223,9 @@ class CombatTests(unittest.TestCase):
         enemy.state = 'attack'
         self.assertEqual(enemy.sprite_frame(), RANGED_FRAMES[6])
         enemy.hurt(ENEMY_HP)
+        self.assertFalse(enemy.targets_player)
+        self.assertEqual(enemy.sprite_frame(), RANGED_FRAMES[11])
+        enemy.update(.15, self.combat)
         self.assertEqual(enemy.sprite_frame(), RANGED_FRAMES[12])
         self.combat.spawn_effect(500, 200, duration=.1)
         self.combat.update(.05)

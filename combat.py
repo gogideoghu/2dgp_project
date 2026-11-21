@@ -3,7 +3,8 @@ from dataclasses import dataclass
 import math
 import pico2d as p
 import settings as s
-from characters import atlas_frame, REFERENCE_HEIGHT
+from characters import atlas_frame, GROUND_SWINGS
+from sprite_motion import draw_pose
 from controls import handle_combat, SKILL_KEYS
 from gauntlet import GauntletSkills, advance_throw
 
@@ -15,7 +16,7 @@ class Weapon:
     defense: int = 0
     attacks_per_second: float = 2
     reach: float = 100
-    windup: float = .10
+    windup: float = s.BASIC_ATTACK_WINDUP
     active: float = .12
     move_multiplier: float = .4
 
@@ -29,24 +30,25 @@ HIT_STUN, HIT_INVULNERABILITY = .18, .55
 DASH_INVULNERABILITY = .10
 ENEMY_DAMAGE, ENEMY_HP = 15, 75
 MELEE_DISPLAY_HEIGHT = 150
-# Crops were measured from melee_enemy.png after transparent-background processing.
+# Bottom-left crops include the planted foot throughout the walk cycle.
 MELEE_FRAMES = (
-    (134, 625, 188, 275), (428, 625, 203, 271), (714, 625, 204, 276),
-    (1008, 625, 240, 268), (1342, 625, 197, 268),
-    (54, 312, 282, 313), (423, 312, 427, 313), (860, 312, 402, 313),
-    (1268, 312, 283, 313), (133, 14, 229, 298), (473, 16, 297, 296),
-    (870, 22, 272, 290), (1261, 12, 313, 180),
+    (132, 618, 192, 284), (426, 622, 208, 276), (712, 618, 208, 285),
+    (1006, 623, 241, 272), (1330, 618, 212, 278),
+    (52, 307, 286, 290), (421, 309, 432, 263), (883, 309, 377, 255),
+    (1264, 307, 279, 272), (156, 13, 208, 287), (528, 15, 233, 276),
+    (867, 21, 279, 202), (1259, 10, 317, 180),
 )
 MELEE_REFERENCE_HEIGHT = 313
 RANGED_DISPLAY_HEIGHT = 150
 RANGED_FRAMES = (
-    (122, 619, 237, 298), (423, 619, 275, 282), (759, 619, 234, 271),
-    (1016, 619, 278, 274), (1340, 619, 280, 275),
-    (112, 300, 290, 310), (460, 300, 443, 290), (944, 300, 290, 319),
-    (1345, 309, 283, 310), (112, 0, 281, 309), (461, 1, 300, 308),
-    (891, 1, 379, 308), (1270, 0, 320, 180),
+    (120, 617, 239, 302), (420, 618, 271, 286), (715, 618, 275, 283),
+    (1015, 620, 287, 276), (1333, 617, 282, 280),
+    (112, 300, 290, 310), (460, 300, 443, 290), (900, 300, 334, 318),
+    (1344, 299, 286, 292), (129, 0, 266, 295), (521, 0, 242, 288),
+    (889, 0, 319, 227), (1263, 0, 330, 180),
 )
 RANGED_REFERENCE_HEIGHT = 310
+ENEMY_DEFEAT_DURATION = .48
 EFFECT_FRAMES = (
     (69, 638, 303, 271), (469, 628, 340, 270), (891, 637, 345, 268), (1368, 659, 252, 223),
     (48, 310, 334, 304), (452, 326, 359, 247), (904, 310, 308, 300), (1342, 327, 265, 241),
@@ -110,10 +112,10 @@ class Enemy:
     def sprite_frame(self):
         frames = RANGED_FRAMES if self.kind == 'ranged' else MELEE_FRAMES
         if self.state == 'dead':
-            return frames[12]
+            return frames[11 if self.animation_time < .14 else 12]
         if self.state == 'hurt':
             return frames[10]
-        if self.state == 'stunned':
+        if self.state in ('stunned', 'grabbed'):
             return frames[9]
         if self.state == 'windup':
             return frames[5]
@@ -135,17 +137,16 @@ class Enemy:
                 Enemy._melee_image = p.load_image(str(s.IMAGE_PATH.parent / 'melee_enemy.png'))
             image, display_height, reference = Enemy._melee_image, MELEE_DISPLAY_HEIGHT, MELEE_REFERENCE_HEIGHT
         frame = self.sprite_frame()
-        width = frame[2] * display_height / reference
-        height = frame[3] * display_height / reference
         # Weapon/flash width must not shift the body away from its hit box.
-        offset = 0.0
-        if self.kind == 'ranged' and self.state in ('windup', 'attack', 'recover'):
-            anchor = {5: 125, 6: 155, 7: 120, 8: 120}
-            index = RANGED_FRAMES.index(frame)
-            offset = (frame[2] / 2 - anchor[index]) * display_height / reference
-        image.clip_composite_draw(*frame, 0, 'h' if self.facing < 0 else '',
-                                  self.x - camera_x + self.facing * offset,
-                                  self.y - camera_y + height / 2, width, height)
+        anchor = frame[2] / 2
+        if self.state in ('windup', 'attack', 'recover'):
+            if self.kind == 'ranged':
+                anchor = (125, 155, 164, 120)[RANGED_FRAMES.index(frame)-5]
+            else:
+                anchor = (178, 155, 117, 164)[MELEE_FRAMES.index(frame)-5]
+        draw_pose(image, frame, reference, (0, 0, *frame[2:]), (anchor, 0),
+                  self.x-camera_x, self.y-camera_y, display_height, self.facing,
+                  self.kind, self.state, self.animation_time)
 
     @property
     def targets_player(self):
@@ -157,7 +158,10 @@ class Enemy:
         return self.x + self.facing * 160 * scale, self.y + 215 * scale
 
     def update(self, dt, arena):
-        if self.hp == 0 or arena.hp == 0:
+        if self.hp == 0:
+            self.animation_time = min(ENEMY_DEFEAT_DURATION, self.animation_time + dt)
+            return
+        if arena.hp == 0:
             return
         if self.fall_speed is not None:
             floor = s.GROUND_Y
@@ -540,6 +544,8 @@ class Combat(CharacterSkills):
     def __init__(self, player):
         self.player = player
         self.weapon = WEAPON
+        self.swing_indices = {}
+        self.ground_swing = None
         self.hp = self.max_hp
         self.shield = float(self.max_shield)
         self.hazard_cooldown = 0.0
@@ -566,7 +572,19 @@ class Combat(CharacterSkills):
 
     @property
     def animation_state(self):
+        if self.state == 'attack' and self.ground_swing:
+            return self.ground_swing
         return 'parry_success' if self.state == 'idle' and self.parry_success_timer > 0 else self.gauntlet_motion()
+
+    def start_basic_attack(self):
+        super().start_basic_attack()
+        name = self.player.character.name
+        self.ground_swing = None
+        if self.player.is_grounded and name in GROUND_SWINGS:
+            swings = GROUND_SWINGS[name]
+            index = self.swing_indices.get(name, 0)
+            self.ground_swing = swings[index]
+            self.swing_indices[name] = (index + 1) % len(swings)
 
     @property
     def animation_elapsed(self):
@@ -581,6 +599,9 @@ class Combat(CharacterSkills):
     def record_combat_action(self):
         self.quiet_time = 0.0
         self.recovery_time = 0.0
+
+    def is_out_of_combat(self):
+        return self.quiet_time >= 4.0 and not any(enemy.targets_player for enemy in self.enemies)
 
     def take_damage(self, amount):
         if amount <= 0 or self.hp <= 0:
@@ -600,7 +621,7 @@ class Combat(CharacterSkills):
         active = min(dt, self.quiet_time - 4.0)
         if active <= 0 or not self.hp or self.shield >= self.max_shield:
             return
-        if any(enemy.targets_player for enemy in self.enemies):
+        if not self.is_out_of_combat():
             return
         while active > 0 and self.shield < self.max_shield:
             stage = int(self.recovery_time) + 1
@@ -618,9 +639,8 @@ class Combat(CharacterSkills):
         self.shield = ratio * self.max_shield
 
     def can_switch_character(self):
-        return (self.player.is_grounded and self.hp > 0 and self.quiet_time >= 4.0
-                and not self.grabbed_by and not self.grab_target and self.throw_velocity is None
-                and not any(enemy.targets_player for enemy in self.enemies))
+        return (self.player.is_grounded and self.hp > 0 and self.is_out_of_combat()
+                and not self.grabbed_by and not self.grab_target and self.throw_velocity is None)
 
     def try_equip_character(self, character):
         if not self.can_switch_character():
@@ -827,7 +847,8 @@ class Combat(CharacterSkills):
         self.state, self.elapsed = ('dead' if self.hp == 0 else 'hurt'), 0.0
         if self.grabbed_by:
             self.state = 'grabbed'
-        self.elapsed = min(0, HIT_STUN - stun)
+        if self.hp > 0:
+            self.elapsed = min(0, HIT_STUN - stun)
         self.invulnerable = HIT_INVULNERABILITY
         self.player.dash_remaining = 0.0
         self.spawn_effect(self.player.x, self.player.y + 70, 0, 115, .16)
@@ -905,6 +926,7 @@ class Combat(CharacterSkills):
         self.check_wall_impact(wall_action)
         for enemy in self.enemies:
             if enemy.grabbed_by:
+                enemy.animation_time += dt
                 continue
             if enemy.throw_velocity is not None:
                 advance_throw(enemy, enemy, self.player.world, dt)
@@ -928,6 +950,9 @@ class Combat(CharacterSkills):
             p.draw_rectangle(left-camera_x, bottom-camera_y, right-camera_x, top-camera_y, *args, **kwargs)
         for enemy in self.enemies:
             if not enemy.hp:
+                if (enemy.kind in ('melee', 'ranged') and enemy.state == 'dead'
+                        and enemy.animation_time < ENEMY_DEFEAT_DURATION):
+                    enemy.draw_sprite(camera_x, camera_y)
                 continue
             color = (240, 170, 60) if enemy.state == 'windup' else (155, 65, 70)
             if enemy.state in ('hurt', 'stunned'):
@@ -966,10 +991,13 @@ class Combat(CharacterSkills):
             p.draw_line(source_x-camera_x, source_y-camera_y, hook['x']-camera_x, hook['y']-camera_y,
                         72, 220, 220)
             frame = atlas_frame('tail', 'hook', 0 if hook['phase'] == 'flying' else 1)
-            height = width = frame[2] * 38 / REFERENCE_HEIGHT
+            height = width = frame[2] * 38 / self.player.character.frame_heights[frame]
             angle = (0 if hook['direction'] > 0 else math.pi) if hook['phase'] == 'flying' else math.atan2(hook['y'] - source_y, hook['x'] - source_x)
             self.player.images['atlas'].clip_composite_draw(*frame, angle, '', hook['x']-camera_x,
                                                              hook['y']-camera_y, width, height)
+        gauge_width = self.player.max_stamina * 15 - 2
+        self.player.draw_stamina_gauge(self.player.x-camera_x-gauge_width/2,
+                                       self.player.y-camera_y-14, 13, 5)
         for y, value, maximum, color in ((85, self.hp, self.max_hp, (210, 55, 55)),
                                          (73, self.shield, self.max_shield, (65, 150, 235))):
             p.draw_rectangle(20, y, 220, y+8, 55, 55, 60, filled=True)

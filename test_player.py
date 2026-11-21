@@ -66,7 +66,8 @@ class MovementTests(unittest.TestCase):
             self.assertAlmostEqual(x, results[0][0])
             self.assertAlmostEqual(y, results[0][1])
 
-    def test_animation_and_dash_facing(self):
+    @patch('player.draw_pose')
+    def test_animation_and_dash_facing(self, render):
         self.key(p.SDLK_d)
         self.player.update(.1)
         self.assertEqual(self.player.animation, 'walk')
@@ -80,11 +81,11 @@ class MovementTests(unittest.TestCase):
         self.player.update(.04)
         self.assertGreater(self.player.frame_index, first)
         self.player.draw()
-        self.assertEqual(self.player.image.clip_composite_draw.call_args.args[5], '')
+        self.assertEqual(render.call_args.args[8], 1)
         self.player.update(.2)
         self.assertEqual(self.player.animation, 'walk')
         self.player.draw()
-        self.assertEqual(self.player.image.clip_composite_draw.call_args.args[5], 'h')
+        self.assertEqual(render.call_args.args[8], -1)
         self.key(p.SDLK_a, False)
         self.player.update(.1)
         self.assertEqual((self.player.animation, self.player.frame_index), ('idle', 0))

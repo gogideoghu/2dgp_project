@@ -1,0 +1,110 @@
+"""Shared SDL display for the development map and tutorial."""
+from contextlib import contextmanager
+from collections import OrderedDict
+from ctypes import c_float
+import warnings
+
+import pico2d as p
+from pico2d import pico2d as canvas
+import settings as s
+
+
+def set_fullscreen(enabled):
+    flags = p.SDL_WINDOW_FULLSCREEN_DESKTOP if enabled else 0
+    if p.SDL_SetWindowFullscreen(canvas.window, flags) < 0:
+        warnings.warn(f'Could not change display mode: {p.SDL_GetError()!r}')
+
+
+@contextmanager
+def game_canvas(windowed=False):
+    # SDL reads Windows DPI awareness at video initialization.
+    p.SDL_SetHint(p.SDL_HINT_WINDOWS_DPI_AWARENESS, b'permonitorv2')
+    p.SDL_SetHint(p.SDL_HINT_RENDER_SCALE_QUALITY, b'linear')
+    p.open_canvas(s.WIDTH, s.HEIGHT)
+    try:
+        # pico2d 1.5.1 checks for None, but SDL can return a null ctypes pointer.
+        if not canvas.renderer:
+            canvas.renderer = p.SDL_CreateRenderer(canvas.window, -1, p.SDL_RENDERER_SOFTWARE)
+        # SDL fits the logical canvas and maps mouse events into those same units.
+        if p.SDL_RenderSetLogicalSize(canvas.renderer, s.WIDTH, s.HEIGHT) < 0:
+            raise RuntimeError(f'Could not set logical canvas size: {p.SDL_GetError()!r}')
+        if not windowed:
+            set_fullscreen(True)
+        yield
+    finally:
+        p.close_canvas()
+
+
+class DisplayFont:
+    """Rasterize glyphs at the viewport's pixel size, keeping logical layout."""
+
+    def __init__(self, path, size):
+        self.path, self.size = path, size
+        self.labels = OrderedDict()
+
+    def __enter__(self):
+        self.font = p.TTF_OpenFont(self.path.encode(), self.size)
+        if not self.font:
+            raise OSError(f'Could not load {self.path}: {p.SDL_GetError()!r}')
+        self.pixels = self.size
+        return self
+
+    def __exit__(self, *exc):
+        self.labels.clear()
+        p.TTF_CloseFont(self.font)
+
+    def draw(self, x, y, text, color=(0, 0, 0)):
+        if not text:
+            return
+        sx, sy = c_float(), c_float()
+        p.SDL_RenderGetScale(canvas.renderer, sx, sy)
+        pixels = max(1, round(self.size * sy.value))
+        if pixels != self.pixels:
+            if p.TTF_SetFontSize(self.font, pixels) < 0:
+                raise RuntimeError(f'Could not resize font: {p.SDL_GetError()!r}')
+            self.pixels = pixels
+            self.labels.clear()
+        key = (text, color)
+        if key not in self.labels:
+            surface = p.TTF_RenderUTF8_Blended(self.font, text.encode(), p.SDL_Color(*color, 255))
+            if not surface:
+                raise RuntimeError(f'Could not render text: {p.SDL_GetError()!r}')
+            try:
+                texture = p.SDL_CreateTextureFromSurface(canvas.renderer, surface)
+                if not texture:
+                    raise RuntimeError(f'Could not create text texture: {p.SDL_GetError()!r}')
+                self.labels[key] = p.Image(texture)
+            finally:
+                p.SDL_FreeSurface(surface)
+            if len(self.labels) > 64:
+                self.labels.popitem(last=False)
+        image = self.labels[key]
+        self.labels.move_to_end(key)
+        width, height = image.w * self.size / pixels, image.h * self.size / pixels
+        dest = p.SDL_FRect(x, s.HEIGHT-y-height/2, width, height)
+        p.SDL_RenderCopyF(canvas.renderer, image.texture, None, dest)
+
+
+def game_events():
+    for event in p.get_events():
+        if event.type == p.SDL_KEYDOWN and event.key == p.SDLK_F11:
+            set_fullscreen(not (p.SDL_GetWindowFlags(canvas.window) & p.SDL_WINDOW_FULLSCREEN))
+        else:
+            yield event
+
+
+def draw_scene(player, combat, font):
+    world = player.world
+    # RenderClear covers the letterbox bars as well as the logical viewport.
+    p.SDL_SetRenderDrawColor(canvas.renderer, 0, 0, 0, 255)
+    p.SDL_RenderClear(canvas.renderer)
+    cx = cy = 0
+    if world:
+        world.follow(player)
+        world.draw()
+        cx, cy = world.camera_x, world.camera_y
+    else:
+        p.draw_rectangle(0, 0, s.WIDTH-1, s.HEIGHT-1, *s.BACKGROUND_COLOR, filled=True)
+        p.draw_rectangle(0, 0, s.WIDTH-1, s.GROUND_Y, *s.GROUND_COLOR, filled=True)
+    player.draw(cx, cy, combat.animation_state, combat.animation_elapsed, combat.attack_facing)
+    combat.draw(font, cx, cy)

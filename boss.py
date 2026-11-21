@@ -47,8 +47,7 @@ class CharacterBoss(Enemy, CharacterSkills):
     def __init__(self, world, x, y, character):
         super().__init__(x, character + '_boss')
         self.hp = self.max_hp
-        self.actor = BossBody()
-        self.actor.equip_character(next(c for c in CHARACTERS if c.name == character))
+        self.actor = BossBody(next(c for c in CHARACTERS if c.name == character))
         self.actor.world = world
         self.actor.x, self.actor.y = x, y
         self.actor.is_grounded = True
@@ -144,6 +143,7 @@ class ChainBoss(CharacterBoss):
         a.keys.clear()
         self.elapsed += dt
         if self.state == 'waiting':
+            a.update_animation(dt, 0)
             if abs(arena.player.x-self.x) < 650 and abs(arena.player.y-self.y) < 900:
                 self.choose_height()
                 self.phase('climb')
@@ -219,7 +219,7 @@ class ChainBoss(CharacterBoss):
     def draw_sprite(self, camera_x, camera_y):
         state = self.pending if self.state == 'skill_warning' else self.state
         if self.state == 'skill_warning':
-            self.actor.draw(camera_x, camera_y, state, 0, self.facing)
+            self.actor.draw(camera_x, camera_y, 'warn_' + state, self.elapsed, self.facing)
             p.draw_rectangle(self.x-camera_x-5, self.y-camera_y+160, self.x-camera_x+5, self.y-camera_y+181, 255, 175, 45, filled=True)
             return
         self.actor.draw(camera_x, camera_y, state, self.elapsed, self.facing)

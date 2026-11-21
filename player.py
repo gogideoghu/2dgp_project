@@ -1,12 +1,13 @@
 import pico2d as p
 import math
 import settings as s
-from characters import CHARACTERS, BODY_ANCHOR, gauntlet_pose
+from characters import CHARACTERS, BODY_ANCHOR, GROUND_SWINGS
+from sprite_motion import draw_pose
 from controls import handle_movement
 
 
 class Player:
-    def __init__(self):
+    def __init__(self, character=CHARACTERS[0]):
         self.x, self.y = s.PLAYER_START_X, s.PLAYER_START_Y
         self.vx = self.vy = 0.0
         self.is_grounded = self.y <= s.GROUND_Y
@@ -20,7 +21,6 @@ class Player:
         self.animation_time = 0.0
         self.frame_index = 0
         self.display_height = s.PLAYER_HEIGHT
-        self.character = CHARACTERS[0]
         self.stamina = 0
         self.stamina_recovery_time = 0.0
         self.world = None
@@ -31,11 +31,11 @@ class Player:
         self.fast_falling = False
         self.fast_fall_requested = False
         self.air_jump_available = True
-        self.equip_character(self.character)
+        self.equip_character(character)
 
     def equip_character(self, character):
         atlas = p.load_image(str(s.IMAGE_PATH.parent / (character.name + '_atlas.png')))
-        if character.name in ('chain', 'gauntlet') and isinstance(atlas, p.Image):
+        if isinstance(atlas, p.Image):
             p.SDL_SetTextureScaleMode(atlas.texture, p.SDL_ScaleModeLinear)
         # Sheet names remain aliases for draw code, but each alias shares one
         # GPU texture.  A character switch therefore loads exactly one PNG.
@@ -246,81 +246,28 @@ class Player:
             self.frame_index = 0 if self.animation_time < .05 else (1 if self.vy > 120 else 2)
 
     def draw(self, camera_x=0, camera_y=0, combat_state='idle', combat_elapsed=0.0, combat_facing=None):
-        air_combat_frame = None
-        if self.character.name == 'shadow' and not self.is_grounded and combat_state == 'attack':
-            air_combat_frame = min(2, int(combat_elapsed / s.ATTACK_ANIMATION_DURATION * 3))
-        if self.character.name == 'tail' and not self.is_grounded and combat_state == 'attack':
-            air_combat_frame = min(4, int(combat_elapsed * 10))
-        elif self.character.name == 'chain' and combat_state == 'slam':
-            air_combat_frame = min(2, int(combat_elapsed * 12))
-        elif self.character.name == 'chain' and combat_state == 'slam_recovery':
-            # Ground-slam recovery is intentional: the skill has a longer
-            # post-landing delay than a normal basic attack.
-            air_combat_frame = 3 + min(2, int(combat_elapsed / s.CHAIN_SLAM_RECOVERY * 3))
-        skill_frame = None
-        if self.character.name == 'tail' and combat_state == 'grapple_cast':
-            skill_frame = min(2, int(combat_elapsed * 15))
-        elif self.character.name == 'tail' and combat_state == 'grapple_pull':
-            # The final two source poses release/land, not travel along the rope.
-            skill_frame = 3
-        combat_frame = None
-        if self.character.name == 'gauntlet' and combat_state.startswith('gauntlet_'):
-            group, index = gauntlet_pose(combat_state, combat_elapsed, self.vy)
-            if group == 'combat':
-                combat_frame = index
-            else:
-                skill_frame = index
-                sheet, frame, reference = self.character.skill_sprite(group, index)
-        elif combat_state in self.character.skill_frames and combat_state.startswith('chain_'):
-            frames = self.character.skill_frames[combat_state]
-            duration = {'chain_rise': s.CHAIN_RISE_DURATION, 'chain_wall': s.CHAIN_WALL_CAST_DURATION,
-                        'chain_dash': s.CHAIN_DASH_DURATION}[combat_state]
-            skill_frame = min(len(frames)-1, int(combat_elapsed / duration * len(frames)))
-            sheet, frame, reference = self.character.skill_sprite(combat_state, skill_frame)
-        elif skill_frame is not None:
-            sheet, frame, reference = self.character.skill_sprite('grapple', skill_frame)
-        elif air_combat_frame is not None:
-            sheet, frame, reference = self.character.air_combat_sprite(air_combat_frame)
-        elif combat_state == 'attack':
-            # Only windup and impact poses (the first three frames) are used.
-            # Recovery poses from the supplied sheet made every strike feel
-            # overly long before returning to the player's normal animation.
-            combat_frame = min(2, int(combat_elapsed / s.ATTACK_ANIMATION_DURATION * 3))
-        elif combat_state in ('hurt', 'grabbed'):
-            combat_frame = 8
-        elif combat_state in ('parry', 'parry_success'):
-            combat_frame = self.character.parry_frame(combat_elapsed, combat_state == 'parry_success')
-        elif combat_state == 'dead':
-            combat_frame = (9 + min(2, int(combat_elapsed / .15))
-                            if self.character.name == 'shadow' else 11)
-        if skill_frame is None and air_combat_frame is None and combat_frame is None:
-            sheet, frame, reference = self.character.sprite(self.animation, self.frame_index)
-        elif skill_frame is None and air_combat_frame is None:
-            sheet, frame, reference = self.character.combat_sprite(combat_frame)
+        pose = self.character.combat_pose(combat_state, combat_elapsed, self.is_grounded, self.vy)
+        sheet, frame, reference = pose or self.character.sprite(self.animation, self.frame_index)
         facing = self.dash_direction if self.animation == 'dash' else self.facing
-        locked_pose = (combat_state.startswith('gauntlet_') or combat_state in
+        locked_pose = (combat_state in GROUND_SWINGS.get(self.character.name, ()) or combat_state.startswith('gauntlet_') or combat_state in
                        ('attack', 'parry', 'parry_success', 'grapple_cast', 'grapple_pull',
                         'chain_rise', 'chain_wall', 'chain_dash'))
         if locked_pose and combat_facing is not None:
             facing = combat_facing
-        width, height = frame[2] * self.display_height / reference, frame[3] * self.display_height / reference
         scale = self.display_height / reference
         x = self.x - camera_x
-        y = self.y - camera_y + (frame[3] / 2 - BODY_ANCHOR[1]) * scale
-        if self.animation == 'wall' and combat_frame is None and air_combat_frame is None and skill_frame is None:
+        bounds = self.character.content_bounds(frame)
+        if self.animation == 'wall' and pose is None:
             facing = self.wall_side
-            left, _, content_width, _ = self.character.content_bounds(frame)
+            left, _, content_width, _ = bounds
             hand_edge = (left + content_width - BODY_ANCHOR[0]) * scale
             x += self.wall_side * (s.COLLISION_WIDTH / 2 - hand_edge)
-        self.images[sheet].clip_composite_draw(*frame, 0, 'h' if facing < 0 else '',
-                                               x, y, width, height)
-        self.draw_stamina_gauge(self.x - camera_x, self.y - camera_y - 14, 13, 5)
+        draw_pose(self.images[sheet], frame, reference, bounds, BODY_ANCHOR, x, self.y-camera_y,
+                  self.display_height, facing, self.character.name, combat_state if pose else self.animation,
+                  combat_elapsed if pose else self.animation_time, self.is_grounded)
 
     def draw_stamina_gauge(self, x, y, cell_width=18, cell_height=7):
         """Draw cells from the one shared stamina value (HUD or world)."""
-        # Unit tests render sprite calls without opening an SDL canvas.
-        if not hasattr(p, 'renderer'):
-            return
         for index in range(self.max_stamina):
             left = x + index * (cell_width + 2)
             p.draw_rectangle(left, y, left + cell_width, y + cell_height, 35, 40, 48, filled=True)
