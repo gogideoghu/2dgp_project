@@ -9,6 +9,13 @@ import settings as s
 
 
 class AnimationTests(unittest.TestCase):
+    def test_idle_and_landing_have_no_vertical_deformation(self):
+        # Rise moves the body vertically; shoulder rotation can lift the weapon tip.
+        for action in ('idle', 'land'):
+            for time, pose in TRACKS[action].keys:
+                with self.subTest(action=action, time=time):
+                    self.assertEqual((pose.rise, pose.arc), (0, 0))
+
     def test_authored_tracks_have_motion_and_close_their_loops(self):
         for name, track in TRACKS.items():
             with self.subTest(clip=name):
@@ -34,6 +41,16 @@ class AnimationTests(unittest.TestCase):
             self.assertTrue(soles)
             self.assertTrue(all(d == (0,0) for d in soles))
             self.assertGreater(len(set(delta)), 6)
+
+    def test_thrust_keeps_secondary_torso_travel_under_one_seventh_of_body_height(self):
+        # At the upper chest the hip shift and shoulder lean act together.
+        # Check their full backswing-to-contact excursion on the attack clock.
+        samples = [sample('dummy', 'sword_thrust', s.ATTACK_ANIMATION_DURATION*i/120)
+                   for i in range(121)]
+        torso = [pose.hip + pose.lean for pose in samples]
+        self.assertLess(min(torso), 0)
+        self.assertGreater(max(torso), 0)
+        self.assertLess(max(torso)-min(torso), 100/7)
 
     def test_all_character_animation_frames_draw_in_both_directions(self):
         for character in CHARACTERS:

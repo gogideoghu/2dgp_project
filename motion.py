@@ -18,6 +18,9 @@ class Pose(NamedTuple):
 
 
 REST = Pose()
+# Source drawings already contain the stride and lunge. Keep fore/aft
+# displacement subtle while retaining more of the authored weapon arc.
+LAYER_STRENGTH = Pose(hip=.45, rise=.75, lean=.45, reach=.55, arc=.60)
 
 
 @dataclass(frozen=True)
@@ -46,8 +49,8 @@ def track(seconds, *keys, loop=False):
 # Each contact and recoil is timed on the action clock. Walk has two different
 # weight transfers per six drawings, with the weapon countering the shoulders.
 TRACKS = {
-    'idle': track(1.9, (0, REST), (.43, (-.5, 1.7, -.9, -.7, 3)),
-                  (.70, (.2, .7, .3, .7, 1)), (1, REST), loop=True),
+    'idle': track(1.9, (0, REST), (.43, (-.5, 0, -.9, -.7, 0)),
+                  (.70, (.2, 0, .3, .7, 0)), (1, REST), loop=True),
     'walk': track(6/s.WALK_FPS, (0, (-2,-2,3,2,-4)), (.17, (1,1,1,-2,4)),
                   (.33, (2,2,-2,-3,6)), (.5, (2,-2,1,-2,3)),
                   (.70, (-1,1,3,2,-4)), (.84, (-2,2,1,3,-6)), (1, (-2,-2,3,2,-4)), loop=True),
@@ -59,7 +62,7 @@ TRACKS = {
     'fast_fall': track(.20, (0, (0,2,-4,-3,12)), (.45, (1,-4,6,2,-10)), (1, (2,-5,7,3,-13))),
     'wall': track(.84, (0, (0,-1,1,0,0)), (.5, (-2,-3,-2,0,0)), (1, (0,-1,1,0,0)), loop=True),
     'wall_jump': track(s.WALL_JUMP_RELEASE, (0, (-4,-4,-6,-4,10)), (.35, (3,3,7,4,-9)), (1, (1,1,2,1,-3))),
-    'land': track(s.LANDING_POSE_TIME, (0, (1,1,1,0,4)), (.32, (2,-8,8,2,-12)), (1, REST)),
+    'land': track(s.LANDING_POSE_TIME, (0, (1,0,1,0,0)), (.32, (2,0,8,2,0)), (1, REST)),
     'hurt': track(.18, (0, (0,-1,-3,0,4)), (.22, (-5,-5,-12,-5,18)), (.64, (-2,-3,-7,-4,8)), (1, REST)),
     'grabbed': track(.78, (0, (-1,-2,-3,-2,4)), (.38, (1,1,3,2,-5)), (1, (-1,-2,-3,-2,4)), loop=True),
     'parry': track(s.PARRY_WINDOW+s.PARRY_RECOVERY, (0, (0,-1,0,1,3)), (.10, (-2,-4,-4,4,16)),
@@ -168,4 +171,8 @@ def sample(name, action, elapsed, grounded=True):
     # Walk is already synchronized to the planted foot in the source drawings.
     beat = elapsed * tempo if motion.loop and action not in ('walk', 'chase') else elapsed
     hip, rise, lean, reach, arc = motion.at(beat)
-    return Pose(hip*weight, rise*weight, lean*shoulder, reach*weapon, arc*weapon)
+    return Pose(hip * weight * LAYER_STRENGTH.hip,
+                rise * weight * LAYER_STRENGTH.rise,
+                lean * shoulder * LAYER_STRENGTH.lean,
+                reach * weapon * LAYER_STRENGTH.reach,
+                arc * weapon * LAYER_STRENGTH.arc)
