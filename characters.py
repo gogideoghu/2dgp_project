@@ -130,6 +130,8 @@ class Character:
             else:
                 phase = (elapsed-skill.impact)/(skill.duration-skill.impact)
                 index = min(3, 2+int(2*phase)) if skill.impact else min(3, int(4*phase))
+            if state == 'rising_slash':
+                return self.skill_sprite('sword_up', (0, 1, 2, 2)[index])
             return self.combat_sprite(skill.poses[index])
         if self.name == 'dummy' and state in DUMMY_SWINGS:
             return self.skill_sprite(state, strike_frame(elapsed))

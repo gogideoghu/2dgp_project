@@ -47,22 +47,43 @@ class VesselSkillTests(unittest.TestCase):
                     self.advance(spec.duration+.03)
                     self.assertEqual(self.arena.state, 'idle')
 
-    def test_dummy_guard_and_rush(self):
+    def test_wave_pierces_each_enemy_once_and_stops_at_wall(self):
         self.setup_arena('dummy')
-        enemy = self.enemy(591)
+        targets = [self.enemy(x) for x in (600, 790, 975)]
+        self.world.walls = ((900, s.GROUND_Y, 916, s.GROUND_Y+180),)
         self.arena.use_skill(0)
-        self.advance(.4)
-        self.assertEqual(enemy.hp, 166)
-        self.assertGreater(self.body.x, 500)
+        self.advance(.95)
+        self.assertEqual([e.hp for e in targets], [166, 166, 200])
+        self.assertEqual(self.body.x, 500)
+        self.assertFalse(self.arena.waves)
+
+    def test_rising_slash_carries_target_and_respects_boss_immunity(self):
+        self.setup_arena('dummy')
+        target, boss = self.enemy(554), self.enemy(580)
+        boss.ignores_hit_stun = True
         self.arena.use_skill(1)
-        self.advance(.3)
-        self.arena.receive_hit(enemy)
-        self.assertEqual(self.arena.shield, self.arena.max_shield)
-        self.assertGreater(enemy.timer, 1)
-        enemy.x = self.body.x+195
+        self.advance(.38)
+        self.assertGreater(self.body.y, s.GROUND_Y+100)
+        self.assertAlmostEqual(target.y, self.body.y, delta=1)
+        self.assertEqual(boss.y, s.GROUND_Y)
+        self.assertEqual((target.hp, boss.hp), (168, 168))
+        self.advance(.9)
+        self.assertEqual(target.y, s.GROUND_Y)
+
+    def test_spin_pushes_and_hits_four_times_in_input_direction(self):
+        import pico2d as p
+        self.setup_arena('dummy')
+        target = self.enemy(450)
+        self.world.walls = ((278, s.GROUND_Y, 300, s.GROUND_Y+180),)
+        self.body.keys.add(p.SDLK_LEFT)
         self.arena.use_skill(2)
-        self.advance(.45)
-        self.assertEqual(enemy.hp, 128)
+        self.advance(.1)
+        self.assertEqual(target.hp, 189)
+        self.assertLess(target.x, 450)
+        self.advance(.48)
+        self.assertEqual(target.hp, 156)
+        self.assertGreaterEqual(target.get_bb()[0], 300)
+        self.assertLess(self.body.x, 400)
 
     def test_spin_hits_both_sides_and_dash_hits_multiple_enemies(self):
         self.setup_arena('tail')
