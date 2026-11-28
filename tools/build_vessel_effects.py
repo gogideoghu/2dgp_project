@@ -1,4 +1,5 @@
 """Pack the painted effects master into character action strips."""
+import json
 from pathlib import Path
 import pygame as pg
 
@@ -31,11 +32,29 @@ def extract(sheet, index):
     return cut
 
 
+def dummy_blade_wave():
+    root = ASSETS.parent
+    with (root/'atlas_manifest.json').open(encoding='utf-8-sig') as source:
+        x, y, w, h = json.load(source)['dummy']['frames']['combat.2']
+    atlas = pg.image.load(str(root/'dummy_atlas.png'))
+    impact = atlas.subsurface((x, atlas.get_height()-y-h, w, h))
+    # The airborne hit drawing bakes the crescent and swordsman into one cell.
+    wave = pg.Surface((w, h), pg.SRCALPHA)
+    for py in range(105, 355):
+        for px in range(195, 462):
+            color = impact.get_at((px, py))
+            blue = color.b > color.r + 24 and color.g > color.r + 8
+            white_core = px > 365 and min(color.r, color.g, color.b) > 195
+            if color.a and (blue or white_core):
+                wave.set_at((px, py), color)
+    return wave.subsurface(wave.get_bounding_rect()).copy()
+
+
 def main():
     sheet = pg.image.load(str(ASSETS/'painted_effects.png'))
     atlas = pg.Surface((6*CELL,len(MOTION)*CELL),pg.SRCALPHA)
     for index,(start,arc,dx,dy) in enumerate(MOTION):
-        art = extract(sheet,index)
+        art = dummy_blade_wave() if index == 0 else extract(sheet,index)
         for frame,phase in enumerate((0,.20,.46,.70,.87,1)):
             size = (.79*CELL/art.get_width())*(start+(1-start)*phase)
             sprite = pg.transform.rotozoom(art,arc*(phase-.60),size)

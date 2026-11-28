@@ -53,9 +53,24 @@ class VesselSkillTests(unittest.TestCase):
         self.world.walls = ((900, s.GROUND_Y, 916, s.GROUND_Y+180),)
         self.arena.use_skill(0)
         self.advance(.95)
-        self.assertEqual([e.hp for e in targets], [166, 166, 200])
+        self.assertEqual([e.hp for e in targets], [187.5, 187.5, 200])
         self.assertEqual(self.body.x, 500)
         self.assertFalse(self.arena.waves)
+
+    def test_wave_recasts_at_basic_attack_interval_without_interrupting_windup(self):
+        self.setup_arena('dummy')
+        enemy = self.enemy(535)
+        enemy.set_state('windup', 1.)
+        self.arena.use_skill(0)
+        self.advance(26/120)
+        self.assertFalse(self.arena.use_skill(0))
+        self.advance(1/120)
+        self.assertTrue(self.arena.use_skill(0))
+        self.assertEqual(enemy.hp, 200-self.arena.weapon.damage/2)
+        self.assertEqual(enemy.state, 'windup')
+        self.assertAlmostEqual(enemy.timer, 1.-27/120)
+        self.advance(.2)
+        self.assertEqual(enemy.hp, 200-self.arena.weapon.damage)
 
     def test_rising_slash_carries_target_and_respects_boss_immunity(self):
         self.setup_arena('dummy')

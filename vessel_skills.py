@@ -14,14 +14,15 @@ class Skill:
     cooldown: float
     impact: float
     reach: int
-    damage: int
+    damage: float
     speed: int
     poses: tuple
 
 
 # Ordered by row in assets/vessel_skills.png. Poses use each actor's combat atlas.
 SKILLS = {
-    'blade_wave': Skill(.38, 1.4, .12, 0, 34, 0, (0, 1, 2, 3)),
+    'blade_wave': Skill(s.ATTACK_ANIMATION_DURATION, s.ATTACK_ANIMATION_DURATION,
+                       .12, 0, s.BASIC_ATTACK_DAMAGE / 2, 0, (0, 1, 2, 3)),
     'rising_slash': Skill(.48, 2.4, .09, 100, 32, 0, (3, 1, 2, 5)),
     'spinning_advance': Skill(.56, 1.8, .05, 96, 11, 360, (0, 1, 2, 5)),
     'wire_spin': Skill(.54, 2.1, .08, 116, 12, 0, (5, 1, 2, 0)),
@@ -167,7 +168,7 @@ class VesselSkills:
                     continue
                 contact = max(x, left) if facing > 0 else min(x, right)
                 if not self.blocked(x, contact, y-18, y+18):
-                    self.deal_damage(enemy, SKILLS['blade_wave'].damage)
+                    self.deal_damage(enemy, SKILLS['blade_wave'].damage, None)
                     self.spawn_effect(enemy.x, y, 0, 80, .12)
                     hit.add(enemy)
             if life <= dt or self.blocked(x, end, y-18, y+18):

@@ -115,6 +115,33 @@ class GauntletSkills:
         return move_target(target, self.player.world, self.player.x+self.grab_facing*offset-target.x,
                            self.player.y+height-target.y)
 
+    def step_forward_rush(self, dt):
+        target = self.grab_target
+        actor = self.player
+        self.carry_to_hand(s.GAUNTLET_HAND_X, s.GAUNTLET_HAND_Y)
+        active = min(dt, max(0., s.GAUNTLET_RUSH_TIME - (self.elapsed-dt)))
+        distance = s.GAUNTLET_RUSH_SPEED * active
+        facing = self.grab_facing
+        # Include the endpoint so contact on the final tick wins over the throw.
+        probe = distance + 1e-6
+        walls = actor.world.walls if actor.world else ()
+        clearance = min(abs(sweep_box(body.get_bb(), facing*probe, 0., walls)[0])
+                        for body in (actor, target))
+        travel = min(distance, clearance)
+        actor.update(dt, forced_vx=facing*travel/dt if dt else 0.)
+        self.carry_to_hand(s.GAUNTLET_HAND_X, s.GAUNTLET_HAND_Y)
+        if clearance <= distance:
+            self.spawn_effect(target.x, target.y+45, 1, 160, .20)
+            self.deal_damage(target, s.GAUNTLET_RUSH_WALL_DAMAGE)
+            if self.grab_target is None:
+                return
+        elif self.elapsed >= s.GAUNTLET_RUSH_TIME:
+            target.controller.throw_velocity = (facing*s.GAUNTLET_THROW_VX, s.GAUNTLET_THROW_VY)
+        else:
+            return
+        self.release_grab()
+        self.state, self.elapsed = 'gauntlet_recovery', 0.
+
     def step_finish(self, dt):
         target = self.grab_target
         progress = min(1., self.elapsed/s.GAUNTLET_FINISH_WINDUP)
@@ -134,18 +161,14 @@ class GauntletSkills:
         if progress < 1:
             self.carry_to_hand(offset, height)
             return
-        if self.finish == 'forward':
-            target.controller.throw_velocity = (self.grab_facing*s.GAUNTLET_THROW_VX, s.GAUNTLET_THROW_VY)
-            self.release_grab()
-        else:
-            dx = self.player.x+self.grab_facing*offset-target.x
-            _, _, landed = move_target(target, self.player.world, dx, -s.GAUNTLET_SLAM_SPEED*dt)
-            if not landed:
-                return
-            self.deal_damage(target, s.GAUNTLET_IMPACT_DAMAGE[self.finish])
-            self.spawn_effect(target.x, target.y+12, 1, 140, .18)
-            if self.grab_target is None:  # Lethal damage already ended the grab.
-                return
+        dx = self.player.x+self.grab_facing*offset-target.x
+        _, _, landed = move_target(target, self.player.world, dx, -s.GAUNTLET_SLAM_SPEED*dt)
+        if not landed:
+            return
+        self.deal_damage(target, s.GAUNTLET_IMPACT_DAMAGE[self.finish])
+        self.spawn_effect(target.x, target.y+12, 1, 140, .18)
+        if self.grab_target is None:  # Lethal damage already ended the grab.
+            return
         self.state, self.elapsed = 'gauntlet_recovery', 0.
 
     def step_gauntlet(self, dt):
@@ -154,6 +177,9 @@ class GauntletSkills:
         if (self.grab_world is not actor.world or
                 self.grab_target and (not self.grab_target.hp or self.grab_target not in self.enemies)):
             self.cancel_gauntlet()
+            return
+        if state == 'gauntlet_finish' and self.finish == 'forward':
+            self.step_forward_rush(dt)
             return
         vx = 0.
         if state == 'gauntlet_knee' and self.elapsed <= s.GAUNTLET_KNEE_WINDUP+s.GAUNTLET_KNEE_ACTIVE:

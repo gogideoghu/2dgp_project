@@ -15,7 +15,7 @@ from visibility import clear_sight, player_eye
 @dataclass(frozen=True)
 class Weapon:
     name: str = 'Test sword'
-    damage: int = 25
+    damage: int = s.BASIC_ATTACK_DAMAGE
     defense: int = 0
     attacks_per_second: float = 2
     reach: float = 100
@@ -136,7 +136,7 @@ class Enemy:
             self.throw_velocity = None
         elif self.grabbed_by:
             return
-        elif self.ignores_hit_stun:
+        elif self.ignores_hit_stun or stun is None:
             return
         elif stun > 0:
             self.state, self.timer = 'stunned', stun

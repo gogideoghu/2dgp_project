@@ -97,7 +97,12 @@ class GauntletTests(unittest.TestCase):
                         self.assertGreater(self.actor.y, s.GROUND_Y+70)
                         self.assertAlmostEqual(self.enemy.y-self.actor.y, s.GAUNTLET_HAND_Y)
                     if finish == 'forward':
-                        self.advance(.19)
+                        start = self.actor.x
+                        self.advance(.15)
+                        self.assertIs(self.enemy.grabbed_by, self.combat)
+                        self.assertGreater((self.actor.x-start)*facing, 90)
+                        self.assertAlmostEqual((self.enemy.x-self.actor.x)*facing, s.GAUNTLET_HAND_X)
+                        self.advance(s.GAUNTLET_RUSH_TIME-.15+.01)
                         self.assertIsNone(self.combat.grab_target)
                         self.assertGreater(self.enemy.throw_velocity[0]*facing, 0)
                     for _ in range(144):
@@ -110,8 +115,30 @@ class GauntletTests(unittest.TestCase):
                     if finish == 'back':
                         self.assertLess((self.enemy.x-self.actor.x)*facing, 0)
 
+    def test_forward_rush_impacts_once_when_either_body_reaches_wall(self):
+        for facing in (-1, 1):
+            for raised_wall in (False, True):
+                with self.subTest(facing=facing, raised_wall=raised_wall):
+                    self.session(facing)
+                    self.grab()
+                    edge = self.actor.x + 165*facing
+                    bottom = self.enemy.y+5 if raised_wall else s.GROUND_Y
+                    top = bottom + (120 if raised_wall else 50)
+                    other_edge = edge + 4*facing
+                    self.actor.world.walls = ((min(edge, other_edge), bottom,
+                                               max(edge, other_edge), top),)
+                    self.press(p.SDLK_RIGHT if facing > 0 else p.SDLK_LEFT)
+                    self.advance(.27)
+                    self.assertEqual(self.enemy.hp, 75-s.GAUNTLET_RUSH_WALL_DAMAGE)
+                    self.assertIsNone(self.enemy.throw_velocity)
+                    self.assertIsNone(self.enemy.grabbed_by)
+                    body = self.enemy if raised_wall else self.actor
+                    self.assertAlmostEqual(body.get_bb()[2 if facing > 0 else 0], edge)
+                    self.advance(.4)
+                    self.assertEqual(self.enemy.hp, 75-s.GAUNTLET_RUSH_WALL_DAMAGE)
+
     def test_jump_under_ceiling_and_throw_onto_platform(self):
-        self.actor.world.walls = ((1800, 315, 2100, 345), (1780, 80, 2330, 130))
+        self.actor.world.walls = ((1800, 315, 2100, 345), (1780, 80, 2850, 130))
         self.actor.y = self.enemy.y = 130
         self.grab()
         self.assertLessEqual(self.enemy.get_bb()[3], 315)
@@ -123,7 +150,7 @@ class GauntletTests(unittest.TestCase):
         self.advance(.6)
         self.grab()
         self.press(p.SDLK_RIGHT)
-        self.advance(.8)
+        self.advance(1.05)
         self.assertIsNone(self.enemy.throw_velocity)
         self.assertEqual(self.enemy.y, 130)
 
