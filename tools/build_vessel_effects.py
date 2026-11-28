@@ -1,4 +1,4 @@
-"""Pack the painted effects master into action strips and a doorway texture."""
+"""Pack the painted effects master into character action strips."""
 from pathlib import Path
 import pygame as pg
 
@@ -46,7 +46,6 @@ def main():
             tile.blit(sprite,sprite.get_rect(center=center))
             atlas.blit(tile,(frame*CELL,index*CELL))
     pg.image.save(atlas,str(ASSETS/'vessel_skills.png'))
-    pg.image.save(extract(sheet,11),str(ASSETS/'travel_gate.png'))
 
 
 if __name__ == '__main__':

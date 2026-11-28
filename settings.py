@@ -1,4 +1,38 @@
+import json
 from pathlib import Path
+from tempfile import NamedTemporaryFile
+import warnings
+
+
+PREFERENCES = Path(__file__).with_name('vessel_settings.json')
+
+
+def read_preferences():
+    options = {'fullscreen': True, 'sound': True}
+    try:
+        data = json.loads(PREFERENCES.read_text(encoding='utf-8'))
+    except (OSError, ValueError):
+        return options
+    if isinstance(data, dict):
+        options.update({key: data[key] for key in options if isinstance(data.get(key), bool)})
+    return options
+
+
+def remember_fullscreen(enabled):
+    options = read_preferences()
+    options['fullscreen'] = enabled
+    temporary = None
+    try:
+        with NamedTemporaryFile('w', encoding='utf-8', dir=PREFERENCES.parent, delete=False) as stream:
+            temporary = Path(stream.name)
+            json.dump(options, stream)
+        temporary.replace(PREFERENCES)
+    except OSError as error:
+        warnings.warn(f'Could not save display preference: {error}')
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+
 
 WIDTH, HEIGHT = 1280, 720
 WORLD_HEIGHT = 1100

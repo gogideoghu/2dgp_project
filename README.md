@@ -1,12 +1,38 @@
 # VESSEL
 
-Python과 pico2d로 개발하는 **2D 횡스크롤 액션 메트로배니아**. 고정된 방들을 탐험하고, DUMMY로 시작해 다른 다섯 캐릭터를 보스로 만나 해금한다. 해금한 캐릭터의 전투·이동·벽 파괴·은신 등의 능력을 활용해 새로운 경로와 보너스 구역에 접근한다. **로그라이크가 아니다.**
+Python과 pico2d로 만든 2D 횡스크롤 액션 게임이다. 현재 메인 메뉴에서 두 레벨을 선택할 수 있다.
 
-프로젝트 폴더에서 `python main.py`를 실행하면 **메인 메뉴**가 열린다. 처음에는 **새 게임 → 빈 슬롯**을, 이어 할 때는 **불러오기 → 저장한 슬롯**을 선택한다. 메뉴에서 `W/S` 또는 `↑/↓`로 이동하고 `Enter`로 확인한다. 마우스로도 선택할 수 있다. 플레이 중 `Esc`를 누르면 일시정지 메뉴가 열리며, 지도나 인벤토리를 보고 있으면 그 화면부터 닫힌다. `--slot 2`를 붙이면 슬롯 선택 시 두 번째 슬롯을 우선한다.
+| 레벨 | 플레이 내용 |
+| --- | --- |
+| 튜토리얼 레벨 | DUMMY로 점프·벽타기·대시·전투를 익힌다. 일반 적 8명을 처치해 파란 문을 열고 CHAIN 보스 처치 후 출구에 도달하면 완료된다. |
+| 기본 테스트맵 | 여섯 캐릭터를 교체하며 이동, 전투, 고유 능력을 시험한다. 근접 적 4명, 원거리 적 2명과 능력별 장치가 있다. |
 
-기지 잔해에서 외곽 통로를 지나 중앙 허브로 이동한 뒤 다섯 보스 구역을 탐험한다. `E`로 출입구와 단말을 사용하고 `M`으로 현재 위치를 확인한다. 오른쪽 위 미니맵과 전체 지도에는 바닥, 발판, 사다리, 문이 표시된다. 금색 핀 끝은 내 발 위치, 붉은 점은 살아 있는 적, 초록색 표식은 열린 출입구다. 미니맵의 네 모서리 표시는 현재 화면 범위다. 개발용 테스트 맵은 `python tutorial.py`, DUMMY 튜토리얼은 `python training.py`로 실행한다.
+## 실행
+
+프로젝트 폴더에서 다음 명령을 실행한다. 처음 설치할 때는 `python -m pip install -r requirements.txt`로 pico2d를 설치한다.
+
+```powershell
+python main.py
+```
+
+메뉴는 `W/S` 또는 `↑/↓`로 이동하고 `Enter`나 마우스 왼쪽 클릭으로 선택한다. 레벨에서 `R`은 현재 레벨을 처음부터 다시 시작하고 `Esc`는 메인 메뉴로 돌아간다. 인벤토리가 열려 있으면 `Esc`로 먼저 닫는다. 메인 메뉴에서 `Esc`를 누르면 종료한다. 처음에는 전체화면으로 시작한다. `F11`로 선택한 화면 모드는 다음 실행에도 적용된다. 이번 실행을 창으로 시작하려면 `--windowed`를 붙인다.
+
+튜토리얼을 바로 열 때는 `python training.py`, 기본 테스트맵은 `python tutorial.py`를 사용한다. 두 레벨의 진행은 해당 플레이 세션 동안 유지된다.
+
+## 프로젝트 구조
+
+| 경로 | 역할 |
+| --- | --- |
+| `main.py`, `game_menu.py` | 공통 실행 루프, 메뉴 선택, 레벨 재시작과 복귀 |
+| `levels/tutorial.py`, `levels/sandbox.py` | 각 레벨의 지형, 시작 위치, 적과 진행 조건 |
+| `world.py`, `terrain_render.py` | 공통 충돌, 카메라와 지형 출력 |
+| `player.py`, `controls.py`, `combat.py` | 이동, 입력, 전투 |
+| `assets/`, `tools/` | 게임 리소스와 원본 제작 도구 |
+| `tests/` | 회귀 테스트. 프로젝트 폴더에서 `python -m unittest discover -q`로 실행 |
 
 ## 문서 목차
+
+방·저장·웨이포인트 문서는 다음 본편 설계에 참고할 기획이다. 현재 실행 범위는 위의 두 레벨이다.
 
 | 파일 | 담당 내용 |
 | --- | --- |
@@ -23,30 +49,10 @@ Python과 pico2d로 개발하는 **2D 횡스크롤 액션 메트로배니아**. 
 | [docs/TUTORIAL.md](docs/TUTORIAL.md) | 튜토리얼 진행·CHAIN 보스·함정 |
 | [docs/ANIMATIONS.md](docs/ANIMATIONS.md) | 아틀라스·프레임·리소스 검증 |
 | [docs/TEST_MAP.md](docs/TEST_MAP.md) | 기존 통합 테스트 맵·조작 |
-| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 과거 구현 기록·작업 계획·최소 검증 |
+| [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) | 레벨 추가 위치와 실행 검증 |
 | [AGENTS.md](AGENTS.md) | AI 코딩 보조 도구에 전달할 문서 읽기 지침 |
 
 **세부 규칙의 원본 문서:** 체력·실드는 `HEALTH.md`, 방 상태는 `ROOMS.md`, 저장·사망은 `SAVE_SYSTEM.md`, 순간이동·부활 좌표는 `WAYPOINTS.md`. 다른 문서에는 가급적 요약과 링크만 둔다.
-
-## 기존 프로토타입 실행
-
-프로젝트 루트에서 다음 명령으로 실행한다.
-
-```powershell
-python -m pip install -r requirements.txt
-python main.py
-python tutorial.py
-```
-
-세 모드의 기본값은 전체화면이다. `F11`로 창 모드와 전체화면을 전환할 수 있고, 본편은 선택한 화면 모드를 다음 실행에도 적용한다. 이번 실행을 창으로 시작하려면 `--windowed`를 붙인다. 게임은 1280×720 좌표계를 사용하며, 화면 비율이 다르면 남는 공간에 검은 여백을 둔다.
-
-실행 검증은 아래 명령을 사용한다.
-
-```powershell
-python main.py --smoke-test
-python tutorial.py --smoke-test
-python -m unittest discover -q
-```
 
 ## 문서 유지 규칙
 

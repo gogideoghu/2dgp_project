@@ -2,9 +2,9 @@
 
 캐릭터별 런타임 아틀라스는 프로젝트 루트에, 원본과 배치 정보는 `tools/atlas_sources/`에 있다.
 
-추가 스킬 11종은 각 캐릭터 아틀라스의 전투 포즈와 `motion.py`의 전용 키프레임을 사용한다. `assets/vessel_skills.png`는 스킬당 192×192 투명 프레임 여섯 장으로 구성된 이펙트 시트다. 원화는 `assets/painted_effects.png`에 있다. 마지막 칸은 방 이동 포털이며, 앞의 11칸은 동작별 회전·이동·잔광이 붙는 애니메이션으로 패킹한다. 재생성 도구는 `tools/build_vessel_effects.py`이며 제작 시 pygame을 사용한다.
+추가 스킬 11종은 각 캐릭터 아틀라스의 전투 포즈와 `motion.py`의 전용 키프레임을 사용한다. `assets/vessel_skills.png`는 스킬당 192×192 투명 프레임 여섯 장으로 구성된 이펙트 시트다. 원화는 `assets/painted_effects.png`에 있다. 원화의 앞 11칸은 동작별 회전·이동·잔광이 붙는 애니메이션으로 패킹한다. 재생성 도구는 `tools/build_vessel_effects.py`이며 제작 시 pygame을 사용한다.
 
-무기고 배경과 UI용 철제 패널·선택 테두리·HUD 플레이트·구분선은 `assets/ui/`에 있다. 캐릭터 초상화는 여섯 게임 아틀라스의 대기 자세에서 추출했다. `ui_art.py`는 패널의 모서리 비율을 유지해 교체 화면, 지도, 플레이 HUD와 이동 안내에 그린다.
+무기고 배경과 UI용 철제 패널·선택 테두리·HUD 플레이트·구분선은 `assets/ui/`에 있다. 캐릭터 초상화는 여섯 게임 아틀라스의 대기 자세에서 추출했다. `ui_art.py`는 패널의 모서리 비율을 유지해 메인 메뉴, 교체 화면과 플레이 HUD에 그린다.
 
 ## 1. 공통 캐릭터 아틀라스 규격
 
@@ -54,7 +54,7 @@
 - DUMMY·CHAIN·TAIL: 전투 프레임에서 이전 행 이미지가 섞이지 않도록 소스 범위를 검증한다.
 - TAIL: 갈고리 견인 중 이동 자세를 유지한다. 갈고리 중심 회전은 `(256, 256)` 기준.
 - 원거리 적: 탄환은 발사 포즈의 총구에서 시작한다. 시트에 포함된 발사 섬광을 별도 이펙트로 중복 출력하지 않는다.
-- SHOCK의 점프·낙하·벽타기·벽점프·착지·대시는 `shock_actions.png`의 전용 12개 이동 자세가 기준이다.
+- SHOCK의 점프·낙하·벽타기·벽점프·착지·대시는 `tools/atlas_sources/shock.png`에 배치된 전용 이동 자세를 사용한다.
 - SHADOW는 지상·공중 공격을 별도로 재생한다. 벽타기는 한 원화에서 손의 접촉을 유지한 채 몸통이 움직인다.
 - 충돌 박스와 실제 캐릭터 스프라이트 표시 프레임/여백을 독립적으로 관리한다.
 - CHAIN은 첨부 포즈 11컷을 공통 512px 셀과 발 기준점에 배치한다. 플레이어와 보스가 같은 아틀라스 프레임을 방향에 따라 반전해 재생한다. 벽은 배경을 제거한 별도 스프라이트를 사용한다.
@@ -107,17 +107,11 @@ python tools/verify_animation_render.py
 
 화면은 1280×720 논리 좌표를 사용한다. SDL은 Windows 모니터별 DPI를 인식하며, 배경·적·이펙트 텍스처에 선형 필터를 사용한다. HUD와 메뉴 글자는 현재 출력 배율에 맞는 크기로 래스터화한다.
 
-본편과 두 연습 맵은 `vessel_vaults.png`의 아치형 지하 시설을 배경으로 사용한다. 카메라 위치에 따라 파노라마의 표시 구간이 이동한다. `vessel_stone.png`의 돌결은 월드 좌표에 맞춰 벽과 바닥 전체에 이어지며, 노출된 윗면에만 `vessel_floor.png`를 얇게 겹친다.
+두 연습 맵은 `vessel_vaults.png`의 아치형 지하 시설을 배경으로 사용한다. 카메라 위치에 따라 파노라마의 표시 구간이 이동한다. `vessel_stone.png`의 돌결은 월드 좌표에 맞춰 벽과 바닥 전체에 이어지며, 노출된 윗면에만 `vessel_floor.png`를 얇게 겹친다.
 
-원본 배포본에서 다시 가져오려면 다음 두 명령을 실행한다. 가져오기 도구는 환경 원화 다섯 장을 복사하고 장검 시트와 가시 바리케이드의 흰 배경을 투명하게 처리한다. 장검의 동작별 원본 범위와 발 위치는 `tools/atlas_sources/recipe.json`에 기록한다.
+원본 배포본에서 다시 가져오려면 다음 두 명령을 실행한다. 가져오기 도구는 장검·CHAIN 시트와 가시 바리케이드의 흰 배경을 투명하게 처리한다. 장검의 동작별 원본 범위와 발 위치는 `tools/atlas_sources/recipe.json`에 기록한다.
 
 ```powershell
 python tools/import_vessel_art.py "C:/Users/ryz/Downloads/VESSEL_sprites_and_assets.zip"
 powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_uniform_atlases.ps1 -Only dummy
 ```
-
-<details><summary>이전 배경 시안 background_hd.png 제작 기록</summary>
-
-Remaster the referenced VESSEL side-view gothic industrial wall texture at 3072×1728 or the highest available landscape resolution. Match its straight-on composition, two repeated pipe columns, two tiers of stone furnace arches, muted iron and faint amber light. Resolve crisp fine masonry, metal seams and cable ribs at full resolution. Full bleed, seamlessly tileable on all four edges. Remove the screenshot's outer gray border. No added objects, characters, floor, text or interface.
-
-</details>

@@ -1011,7 +1011,7 @@ class Combat(CharacterSkills, VesselSkills):
             elif shot[0] < 0 or shot[0] > (self.player.world.width if self.player.world else s.WIDTH):
                 self.projectiles.remove(shot)
 
-    def draw(self, font, camera_x=0, camera_y=0, *, campaign=False):
+    def draw(self, font, camera_x=0, camera_y=0):
         def rectangle(left, bottom, right, top, *args, **kwargs):
             p.draw_rectangle(left-camera_x, bottom-camera_y, right-camera_x, top-camera_y, *args, **kwargs)
         for enemy in self.enemies:
@@ -1030,15 +1030,13 @@ class Combat(CharacterSkills, VesselSkills):
                 enemy.draw_sprite(camera_x, camera_y)
             else:
                 rectangle(*enemy.get_bb(), *color, filled=True)
-            if not campaign or (not enemy.kind.endswith('_boss') and enemy.hp < ENEMY_HP):
-                left, y = enemy.x-28, enemy.y+139
-                maximum = getattr(enemy, 'max_hp', ENEMY_HP)
-                rectangle(left-1,y-1,left+57,y+5,25,22,27,filled=True)
-                if enemy.hit_flash:
-                    rectangle(left,y,left+56*enemy.hp_before_hit/maximum,y+4,255,213,151,filled=True)
-                rectangle(left,y,left+56*enemy.hp/maximum,y+4,219,87,73,filled=True)
-            if not campaign:
-                font.draw(enemy.x-30-camera_x, enemy.y+158-camera_y, enemy.kind, (230, 230, 230))
+            left, y = enemy.x-28, enemy.y+139
+            maximum = getattr(enemy, 'max_hp', ENEMY_HP)
+            rectangle(left-1,y-1,left+57,y+5,25,22,27,filled=True)
+            if enemy.hit_flash:
+                rectangle(left,y,left+56*enemy.hp_before_hit/maximum,y+4,255,213,151,filled=True)
+            rectangle(left,y,left+56*enemy.hp/maximum,y+4,219,87,73,filled=True)
+            font.draw(enemy.x-30-camera_x, enemy.y+158-camera_y, enemy.kind, (230, 230, 230))
         self.draw_vessel_skills(camera_x, camera_y)
         for x, y, vx, *_ in self.projectiles:
             tail = x - math.copysign(23, vx)
@@ -1078,19 +1076,17 @@ class Combat(CharacterSkills, VesselSkills):
         gauge_width = self.player.max_stamina * 15 - 2
         self.player.draw_stamina_gauge(self.player.x-camera_x-gauge_width/2,
                                        self.player.y-camera_y-14, 13, 5)
-        offset = 578 if campaign else 0
-        art.panel(6,43+offset,383,130+offset,'hud')
+        art.panel(6,43,383,130,'hud')
         for y, value, maximum, color in ((106, self.hp, self.max_hp, (210, 55, 55)),
                                          (83, self.shield, self.max_shield, (65, 150, 235))):
-            y += offset
             p.draw_rectangle(20, y, 220, y+8, 55, 55, 60, filled=True)
             if value > 0:
                 p.draw_rectangle(20, y, 20+200*value/maximum, y+8, *color, filled=True)
-        self.player.draw_stamina_gauge(20, 61+offset, 18, 7)
-        font.draw(232,110+offset,f'HP   {self.hp:.0f}/{self.max_hp}',art.IVORY)
-        font.draw(232,87+offset,f'실드   {self.shield:.0f}/{self.max_shield}',art.IVORY)
-        font.draw(232,64+offset,f'스태미나  {self.player.stamina}/{self.player.max_stamina}',art.MUTED)
-        if self.state != 'idle' and not campaign:
+        self.player.draw_stamina_gauge(20, 61, 18, 7)
+        font.draw(232,110,f'HP   {self.hp:.0f}/{self.max_hp}',art.IVORY)
+        font.draw(232,87,f'실드   {self.shield:.0f}/{self.max_shield}',art.IVORY)
+        font.draw(232,64,f'스태미나  {self.player.stamina}/{self.player.max_stamina}',art.MUTED)
+        if self.state != 'idle':
             font.draw(22,146,self.state.replace('_',' ').upper(),art.BRASS)
-        if self.message and not campaign:
+        if self.message:
             font.draw(20,19,self.message,art.IVORY)

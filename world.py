@@ -1,20 +1,10 @@
-"""Textured movement test map and camera."""
+"""Shared collision, camera and scenery for side-scrolling levels."""
 import math
 from functools import lru_cache
 import pico2d as p
 import settings as s
 from terrain_render import StoneTerrain
 from controls import horizontal_direction
-
-WORLD_WIDTH = 3800
-SPAWN_X = 1900
-WALLS = (
-    (720, s.GROUND_Y, 880, s.GROUND_Y + 300),
-    (1250, s.GROUND_Y, 1380, s.GROUND_Y + 140),
-    (2600, s.GROUND_Y, 2730, s.GROUND_Y + 600),
-    (3070, s.GROUND_Y, 3200, s.GROUND_Y + 600),
-)
-
 
 @lru_cache(maxsize=8)
 def scenery_image(filename):
@@ -42,13 +32,12 @@ def sweep_box(box, dx, dy, walls):
 
 
 class World:
-    width = WORLD_WIDTH
-    height = s.WORLD_HEIGHT
+    base_walls = ()
     background_file = 'vessel_vaults.png'
     terrain_color = (182, 204, 202)
 
     def __init__(self):
-        self.walls = WALLS
+        self.walls = self.base_walls
         self.chain_walls = set()
         self.fragile_wall = self.sensor_gate = None
         self.anchors = ()
@@ -58,16 +47,6 @@ class World:
         self.camera_x = 0
         self.camera_y = 0
         self.textures = None
-
-    def install_skill_objects(self):
-        ground = s.GROUND_Y
-        self.fragile_wall = (375, ground, 419, ground+167)
-        self.sensor_gate = (1460, ground, 1480, ground+180)
-        self.anchors = ((2470, ground+216),)
-        for bounds in (self.fragile_wall, self.sensor_gate):
-            if bounds not in self.walls:
-                self.walls += (bounds,)
-        self.install_power_gate((3520, ground+60), (3600, ground, 3632, ground+185))
 
     def update_sensor(self, cloaked, player_box):
         gate = self.sensor_gate
@@ -100,19 +79,6 @@ class World:
     def follow(self, player):
         self.camera_x = max(0, min(self.width - s.WIDTH, player.x - s.WIDTH / 2))
         self.camera_y = max(0, min(self.height - s.HEIGHT, player.y - s.CAMERA_FOLLOW_HEIGHT))
-
-    def track(self, player, dt):
-        # Look into a run. A small vertical dead zone keeps short hops from
-        # dragging the floor up and down, while long falls still stay in frame.
-        lead = max(-100, min(100, player.vx * .28))
-        target_x = player.x - s.WIDTH / 2 + lead
-        screen_y = player.y - self.camera_y
-        target_y = self.camera_y + screen_y - max(180, min(332, screen_y))
-        target_x = max(0, min(self.width-s.WIDTH, target_x))
-        target_y = max(0, min(self.height-s.HEIGHT, target_y))
-        blend = 1 - math.exp(-10 * dt)
-        self.camera_x += (target_x-self.camera_x)*blend
-        self.camera_y += (target_y-self.camera_y)*blend
 
     def resolve(self, player, old_x, old_y):
         half = s.COLLISION_WIDTH / 2

@@ -1,4 +1,4 @@
-"""Cached, world-aligned stonework for the campaign's rectangle collision maps."""
+"""Cached stonework aligned to each level's collision geometry."""
 import ctypes
 import math
 from collections import OrderedDict

@@ -69,10 +69,6 @@ def cutout(data, output, box=None):
 
 def main(archive):
     with zipfile.ZipFile(archive) as source:
-        for name in ('map_background_3000x2000.png', 'background_wall_seamless.jpg',
-                     'ground_surface_cross_section_seamless.jpg', 'platform_block_gothic_seamless.jpg',
-                     'foreground_wall_block_seamless.jpg'):
-            (ENVIRONMENT / name).write_bytes(source.read('03_environments_and_textures/' + name))
         cutout(source.read('01_characters/dummy_3hit_longsword_combo_4x3.jpg'),
                ROOT / 'tools' / 'atlas_sources' / 'dummy_longsword.png')
         cutout(source.read('01_characters/chain_reverse_shove_leap_stomp_4x3.jpg'),

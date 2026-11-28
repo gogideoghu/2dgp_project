@@ -1,0 +1,154 @@
+import unittest
+from unittest.mock import patch
+
+from characters import CHARACTERS
+from combat import Combat, Enemy
+from player import Player
+from vessel_skills import SKILLS
+from levels.sandbox import SandboxWorld
+import settings as s
+
+
+class VesselSkillTests(unittest.TestCase):
+    def setup_arena(self, name):
+        with patch('player.p.load_image'):
+            self.body = Player(next(c for c in CHARACTERS if c.name == name))
+        self.world = self.body.world = SandboxWorld()
+        self.world.walls = ()
+        self.body.x, self.body.y = 500, s.GROUND_Y
+        self.body.is_grounded = True
+        self.arena = Combat(self.body)
+        self.arena.enemies = []
+
+    def enemy(self, x):
+        target = Enemy(x, 'melee')
+        target.hp = 200
+        target.set_state('stunned', 4)
+        self.arena.enemies.append(target)
+        return target
+
+    def advance(self, duration):
+        for _ in range(round(duration*120)):
+            self.arena.update(1/120)
+
+    def test_every_new_skill_enters_plays_and_recovers(self):
+        for character in CHARACTERS:
+            for slot, name in enumerate(character.skills):
+                if name not in SKILLS:
+                    continue
+                with self.subTest(name=name):
+                    self.setup_arena(character.name)
+                    self.assertTrue(self.arena.use_skill(slot))
+                    self.assertFalse(self.arena.use_skill(slot))
+                    spec = SKILLS[name]
+                    poses = {character.combat_pose(name, spec.duration*i/12, True, 0)
+                             for i in range(12)}
+                    self.assertGreater(len(poses), 1)
+                    self.advance(spec.duration+.03)
+                    self.assertEqual(self.arena.state, 'idle')
+
+    def test_dummy_guard_and_rush(self):
+        self.setup_arena('dummy')
+        enemy = self.enemy(591)
+        self.arena.use_skill(0)
+        self.advance(.4)
+        self.assertEqual(enemy.hp, 166)
+        self.assertGreater(self.body.x, 500)
+        self.arena.use_skill(1)
+        self.advance(.3)
+        self.arena.receive_hit(enemy)
+        self.assertEqual(self.arena.shield, self.arena.max_shield)
+        self.assertGreater(enemy.timer, 1)
+        enemy.x = self.body.x+195
+        self.arena.use_skill(2)
+        self.advance(.45)
+        self.assertEqual(enemy.hp, 128)
+
+    def test_spin_hits_both_sides_and_dash_hits_multiple_enemies(self):
+        self.setup_arena('tail')
+        a, b = self.enemy(421), self.enemy(585)
+        self.arena.use_skill(1)
+        self.advance(.56)
+        self.assertEqual((a.hp, b.hp), (164, 164))
+        a.x, b.x = 565, 686
+        self.world.walls = ((740, s.GROUND_Y, 770, s.GROUND_Y+200),)
+        self.arena.use_skill(2)
+        self.advance(.36)
+        self.assertEqual((a.hp, b.hp), (134, 134))
+        self.assertLessEqual(self.body.get_bb()[2], 740)
+
+    def test_airborne_hook_attaches_to_marked_anchor(self):
+        self.setup_arena('tail')
+        self.world.install_skill_objects()
+        ax, ay = self.world.anchors[0]
+        self.body.x = ax-60
+        self.body.y = ay-s.TAIL_GRAPPLE_HAND_Y
+        self.body.is_grounded = False
+        self.arena.use_skill(0)
+        self.advance(.025)
+        self.assertEqual(self.arena.state, 'grapple_pull')
+        self.assertEqual((self.arena.grapple['x'], self.arena.grapple['y']), (ax, ay))
+
+    def test_cloak_bypasses_sensor_and_ambushes(self):
+        self.setup_arena('shadow')
+        self.world.install_skill_objects()
+        self.body.x = 1410
+        enemy = self.enemy(1455)
+        enemy.set_state('idle')
+        self.arena.use_skill(0)
+        self.advance(.25)
+        self.assertFalse(enemy.targets_player)
+        self.assertNotIn(self.world.sensor_gate, self.world.walls)
+        self.arena.start_basic_attack()
+        self.advance(.4)
+        self.assertEqual(enemy.hp, 157)
+        self.assertIn(self.world.sensor_gate, self.world.walls)
+
+    def test_shadow_step_and_back_attack(self):
+        self.setup_arena('shadow')
+        enemy = self.enemy(606)
+        self.arena.use_skill(1)
+        self.arena.receive_hit(enemy)
+        self.advance(.18)
+        self.assertGreater(self.body.x, enemy.x)
+        self.body.facing = -1
+        second = self.enemy(enemy.x-15)
+        self.arena.use_skill(2)
+        self.advance(.31)
+        self.assertEqual(enemy.hp, 200)
+        self.advance(.25)
+        self.assertEqual(enemy.hp, 135)
+        self.assertEqual(second.hp, 200)
+
+    def test_orb_wall_trail_and_power_node(self):
+        self.setup_arena('shock')
+        wall = (590, s.GROUND_Y, 603, s.GROUND_Y+150)
+        self.world.install_power_gate((545, s.GROUND_Y+58), wall)
+        enemy = self.enemy(630)
+        self.arena.use_skill(0)
+        self.advance(.8)
+        self.assertEqual(enemy.hp, 200)
+        self.arena.use_skill(2)
+        self.advance(.75)
+        self.assertTrue(self.world.powered)
+        self.assertNotIn(wall, self.world.walls)
+        self.arena.use_skill(0)
+        self.advance(.6)
+        self.assertEqual(enemy.hp, 134)
+        self.arena.use_skill(1)
+        self.advance(.36)
+        self.assertTrue(self.arena.trails)
+        self.assertLess(enemy.hp, 134)
+        self.advance(.7)
+        self.assertFalse(self.arena.trails)
+
+    def test_heavy_breaks_marked_wall_only(self):
+        self.setup_arena('gauntlet')
+        self.world.install_skill_objects()
+        self.body.x = 325
+        wall = self.world.fragile_wall
+        self.arena.use_skill(2)
+        self.advance(s.GAUNTLET_HEAVY_WINDUP+.05)
+        self.assertNotIn(wall, self.world.walls)
+        self.assertIn(self.world.sensor_gate, self.world.walls)
+

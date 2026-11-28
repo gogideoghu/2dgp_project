@@ -96,7 +96,7 @@ class DisplayFont:
         p.SDL_RenderCopyF(canvas.renderer, image.texture, None, dest)
 
 
-def game_events(toggle_fullscreen=None):
+def game_events(on_fullscreen_change=None):
     # pico2d.get_events drops window events, including focus loss while a key is held.
     p.print_fps()
     raw = p.SDL_Event()
@@ -107,10 +107,9 @@ def game_events(toggle_fullscreen=None):
                 continue
             event.key = raw.key.keysym.sym
             if raw.type == p.SDL_KEYDOWN and event.key == p.SDLK_F11:
-                if toggle_fullscreen:
-                    toggle_fullscreen()
-                else:
-                    set_fullscreen(not is_fullscreen())
+                enabled = not is_fullscreen()
+                if set_fullscreen(enabled) and on_fullscreen_change:
+                    on_fullscreen_change(enabled)
                 continue
         elif raw.type == p.SDL_WINDOWEVENT:
             if raw.window.event != p.SDL_WINDOWEVENT_FOCUS_LOST:
@@ -127,22 +126,19 @@ def game_events(toggle_fullscreen=None):
         yield event
 
 
-def draw_scene(player, combat, font, draw_landmarks=None, *, campaign=False):
+def draw_scene(player, combat, font):
     world = player.world
     # RenderClear covers the letterbox bars as well as the logical viewport.
     p.SDL_SetRenderDrawColor(canvas.renderer, 0, 0, 0, 255)
     p.SDL_RenderClear(canvas.renderer)
     cx = cy = 0
     if world:
-        if not campaign:
-            world.follow(player)
+        world.follow(player)
         world.draw()
         cx, cy = world.camera_x, world.camera_y
     else:
         p.draw_rectangle(0, 0, s.WIDTH-1, s.HEIGHT-1, *s.BACKGROUND_COLOR, filled=True)
         p.draw_rectangle(0, 0, s.WIDTH-1, s.GROUND_Y, *s.GROUND_COLOR, filled=True)
-    if draw_landmarks:
-        draw_landmarks(cx, cy)
     player.draw(cx, cy, combat.animation_state, combat.animation_elapsed, combat.attack_facing,
                 opacity=108 if combat.cloak else 255)
-    combat.draw(font, cx, cy, campaign=campaign)
+    combat.draw(font, cx, cy)
