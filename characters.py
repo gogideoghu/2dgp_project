@@ -212,7 +212,7 @@ def character(name, max_shield, max_stamina, speed, skills):
 
 
 CHARACTERS = tuple(character(*values) for values in (
-    ('dummy', 100, 3, 300, ('guard_thrust', 'counter_guard', 'rush_slash')),
+    ('dummy', 100, 3, 300, ('blade_wave', 'rising_slash', 'spinning_advance')),
     ('chain', 75, 3, 360, ('chain_rise', 'chain_wall', 'chain_dash')),
     ('tail', 50, 4, 430, ('grapple', 'wire_spin', 'piercing_dash')),
     ('gauntlet', 125, 2, 330, ('gauntlet_grab', 'gauntlet_knee', 'gauntlet_heavy')),

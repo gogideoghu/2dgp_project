@@ -9,6 +9,7 @@ from sprite_motion import draw_pose
 from controls import handle_combat, update_action_buffer, HORIZONTAL_KEYS, SKILL_KEYS
 from vessel_skills import VesselSkills, SKILLS
 from gauntlet import GauntletSkills, advance_throw
+from visibility import clear_sight, player_eye
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,9 @@ OUT_OF_COMBAT_DELAY = 4.0
 MAX_HP = 50
 PARRY_WINDOW, PARRY_RECOVERY = s.PARRY_WINDOW, s.PARRY_RECOVERY
 PARRY_SUCCESS_DURATION = .24
+# Leave a few simulation ticks for the windup-to-hit state transition.
+PARRY_CUE_LEAD = PARRY_WINDOW * .8
+SHOT_SPEED = 330
 HIT_STUN, HIT_INVULNERABILITY = .18, .55
 ENEMY_DAMAGE, ENEMY_HP = 15, 75
 MELEE_DISPLAY_HEIGHT = 150
@@ -67,6 +71,35 @@ def forward_box(x, y, facing, reach):
     return (x, y + 20, x + reach, y + 115) if facing > 0 else (x - reach, y + 20, x, y + 115)
 
 
+def contact_delay(arena, x, facing, reach, bottom, top, speed=0):
+    """Time for the front of a hitbox to reach the player's current position."""
+    left, low, right, high = arena.player.get_bb()
+    if top <= low or bottom >= high or (right < x if facing > 0 else left > x):
+        return math.inf
+    edge = left if facing > 0 else right
+    if arena.blocked(x, max(x, edge) if facing > 0 else min(x, edge), bottom, top):
+        return math.inf
+    gap = max(0, (edge-x)*facing - reach)
+    return gap/speed if speed else (math.inf if gap else 0.)
+
+
+def shot_delay(arena, x, y, vx):
+    facing = 1 if vx > 0 else -1
+    return contact_delay(arena, x-8*facing, facing, 16, y-5, y+5, abs(vx))
+
+
+def draw_parry_cue(x, y, delay):
+    if not 0 <= delay <= PARRY_CUE_LEAD:
+        return
+    pulse = math.sin(math.pi * delay / PARRY_CUE_LEAD)
+    radius = round(9 + 9*pulse)
+    x, y = round(x), round(y)
+    for dy in range(-radius, radius+1):
+        width = round(radius * (1-abs(dy)/radius)**4)
+        p.draw_line(x-width-1, y+dy, x+width+1, y+dy, 235, 160, 63)
+        p.draw_line(x-width, y+dy, x+width, y+dy, 255, 247, 201)
+
+
 class Enemy:
     ignores_hit_stun = False
     _melee_image = None
@@ -82,6 +115,7 @@ class Enemy:
         self.fall_speed = None
         self.animation_time = 0.0
         self.reacquire_delay = 0.
+        self.player_visible = True
         self.grabbed_by = self.throw_velocity = None
 
     @property
@@ -156,12 +190,28 @@ class Enemy:
 
     @property
     def targets_player(self):
-        return self.hp > 0 and self.state in ('chase', 'windup', 'attack', 'recover')
+        return self.hp > 0 and self.player_visible and self.state in ('chase', 'windup', 'attack', 'recover')
+
+    def sees_player(self, player):
+        if player.world is None:
+            return True
+        left, bottom, right, top = self.get_bb()
+        return clear_sight(player_eye(player), (left+right)/2, (bottom+top)/2, player.world.walls)
 
     def muzzle_position(self):
         # Attack-frame gun tip (local 315, 215), relative to body anchor 155.
         scale = RANGED_DISPLAY_HEIGHT / RANGED_REFERENCE_HEIGHT
         return self.x + self.facing * 160 * scale, self.y + 215 * scale
+
+    def time_to_hit(self, arena):
+        if self.state != 'windup':
+            return math.inf
+        if self.kind == 'ranged':
+            x, y = self.muzzle_position()
+            if arena.blocked(self.x, x, y-5, y+5):
+                return math.inf
+            return self.timer + shot_delay(arena, x, y, self.facing*SHOT_SPEED)
+        return self.timer + contact_delay(arena, self.x, self.facing, 85, self.y+20, self.y+115)
 
     def update(self, dt, arena):
         if self.hp == 0:
@@ -181,6 +231,7 @@ class Enemy:
                 self.fall_speed = None
         self.timer -= dt
         self.animation_time += dt
+        self.player_visible = self.sees_player(arena.player)
         if self.state in ('hurt', 'stunned', 'recover'):
             if self.timer <= 0:
                 self.set_state('idle')
@@ -192,6 +243,9 @@ class Enemy:
         if self.reacquire_delay > 0:
             self.reacquire_delay -= dt
             return
+        if not self.player_visible:
+            self.set_state('idle')
+            return
         if self.state == 'windup':
             if self.timer <= 0:
                 self.set_state('attack', .12)
@@ -199,7 +253,7 @@ class Enemy:
                 if self.kind == 'ranged':
                     muzzle_x, muzzle_y = self.muzzle_position()
                     if not arena.blocked(self.x, muzzle_x, muzzle_y-5, muzzle_y+5):
-                        arena.projectiles.append([muzzle_x, muzzle_y, self.facing * 330])
+                        arena.projectiles.append([muzzle_x, muzzle_y, self.facing * SHOT_SPEED])
                     # The attack sheet already includes a correctly oriented flash.
             return
         if self.state == 'attack':
@@ -376,7 +430,9 @@ class CharacterSkills(GauntletSkills):
                 return None
         return moves
 
-    def find_wall_site(self):
+    def find_wall_site(self, facing=None):
+        if facing is None:
+            facing = self.attack_facing
         world = self.player.world
         terrain = [box for box in world.walls if box not in world.chain_walls]
         obstacles = terrain + [(l,b,r,b+s.CHAIN_WALL_HEIGHT) for l,b,r,_ in world.chain_walls]
@@ -384,7 +440,7 @@ class CharacterSkills(GauntletSkills):
             obstacles.append(world.gate)
         half = s.CHAIN_WALL_WIDTH / 2
         for distance in range(int(s.CHAIN_WALL_DISTANCE), -1, -1):
-            center = self.player.x + self.attack_facing * distance
+            center = self.player.x + facing * distance
             if not half <= center <= world.width-half:
                 continue
             floor = max([s.GROUND_Y] + [t for l,_,r,t in terrain
@@ -871,22 +927,21 @@ class Combat(CharacterSkills, VesselSkills):
             return True
         if self.state == 'shadow_step':
             return True
-        counter = self.state == 'counter_guard' and self.elapsed < .40
-        if counter or (self.state == 'parry' and self.elapsed < PARRY_WINDOW):
+        if self.state == 'parry' and self.elapsed < PARRY_WINDOW:
             self.state, self.elapsed = 'idle', 0.0
             self.parry_success_timer = PARRY_SUCCESS_DURATION
             if self.play_sound:
                 self.play_sound('parry')
             self.invulnerable = .15
             self.message = 'PARRY! Counterattack now.'
-            if not counter and not self.parry_rewarded:
+            if not self.parry_rewarded:
                 self.player.restore_stamina()
                 self.parry_rewarded = True
             if enemy:
                 if isinstance(enemy, CharacterSkills):
                     enemy.cancel_chain_skills()
                     enemy.cancel_gauntlet()
-                enemy.state, enemy.timer = 'stunned', 1.45 if counter else .9
+                enemy.state, enemy.timer = 'stunned', .9
                 self.spawn_effect(self.player.x, self.player.y + 70, 4, 140, .20)
             return True
         return False
@@ -1011,13 +1066,19 @@ class Combat(CharacterSkills, VesselSkills):
             elif shot[0] < 0 or shot[0] > (self.player.world.width if self.player.world else s.WIDTH):
                 self.projectiles.remove(shot)
 
-    def draw(self, font, camera_x=0, camera_y=0):
+    def draw(self, font, camera_x=0, camera_y=0, *, sight=None):
+        can_cue = (self.hp > 0 and self.state == 'idle' and self.player.stamina >= 1
+                   and self.player.dash_remaining <= 0 and self.throw_velocity is None)
         def rectangle(left, bottom, right, top, *args, **kwargs):
             p.draw_rectangle(left-camera_x, bottom-camera_y, right-camera_x, top-camera_y, *args, **kwargs)
         for enemy in self.enemies:
             if (enemy.x < camera_x-200 or enemy.x > camera_x+s.WIDTH+200
                     or enemy.y < camera_y-250 or enemy.y > camera_y+s.HEIGHT+60):
                 continue
+            if sight:
+                left, bottom, right, top = enemy.get_bb()
+                if not sight.visible((left+right)/2, (bottom+top)/2):
+                    continue
             if not enemy.hp:
                 if (enemy.kind in ('melee', 'ranged') and enemy.state == 'dead'
                         and enemy.animation_time < ENEMY_DEFEAT_DURATION):
@@ -1037,16 +1098,25 @@ class Combat(CharacterSkills, VesselSkills):
                 rectangle(left,y,left+56*enemy.hp_before_hit/maximum,y+4,255,213,151,filled=True)
             rectangle(left,y,left+56*enemy.hp/maximum,y+4,219,87,73,filled=True)
             font.draw(enemy.x-30-camera_x, enemy.y+158-camera_y, enemy.kind, (230, 230, 230))
+            if can_cue:
+                draw_parry_cue(enemy.x-camera_x + enemy.facing*32, enemy.y+112-camera_y,
+                               enemy.time_to_hit(self))
         self.draw_vessel_skills(camera_x, camera_y)
         for x, y, vx, *_ in self.projectiles:
+            if sight and not sight.visible(x, y):
+                continue
             tail = x - math.copysign(23, vx)
             rectangle(min(x,tail),y-2,max(x,tail),y+2,210,108,54,filled=True)
             rectangle(x-8,y-4,x+8,y+4,250,187,87,filled=True)
             rectangle(x-4,y-1,x+4,y+1,255,240,187,filled=True)
+            if can_cue:
+                draw_parry_cue(x-camera_x, y-camera_y, shot_delay(self, x, y, vx))
         if self.effects:
             if Combat._effects_image is None:
                 Combat._effects_image = p.load_image(str(s.IMAGE_PATH.parent / 'combat_effects.png'))
             for x, y, index, size, _ in self.effects:
+                if sight and not sight.visible(x, y):
+                    continue
                 frame = EFFECT_FRAMES[index]
                 width = frame[2] * size / EFFECT_REFERENCE_HEIGHT
                 height = frame[3] * size / EFFECT_REFERENCE_HEIGHT

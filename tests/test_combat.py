@@ -283,7 +283,7 @@ class CombatTests(unittest.TestCase):
     def test_skill_slots_are_character_data(self):
         self.assertTrue(all(all(character.skills) for character in CHARACTERS))
         self.press(p.SDLK_i)
-        self.assertEqual(self.combat.state, 'guard_thrust')
+        self.assertEqual(self.combat.state, 'blade_wave')
         self.equip(CHARACTERS[2])
         self.press(p.SDLK_j)
         self.assertEqual(self.combat.state, 'wire_spin')

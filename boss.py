@@ -1,9 +1,10 @@
 """Character bosses drive player bodies and shared combat actions through AI."""
 import pico2d as p
+import math
 import settings as s
 from characters import CHARACTERS
 from player import Player
-from combat import Enemy, CharacterSkills, HIT_STUN, ATTACK_DURATION, WEAPON
+from combat import Enemy, CharacterSkills, HIT_STUN, ATTACK_DURATION, WEAPON, contact_delay, overlaps
 
 
 class PlayerTarget:
@@ -110,6 +111,37 @@ class ChainBoss(CharacterBoss):
         self.cycles = 0
         self.target = self.pending = None
 
+    def warning_time(self):
+        if self.pending == 'slam' and self.chain_rise_target:
+            return s.CHAIN_BOSS_COMBO_WARNING
+        return s.CHAIN_BOSS_WARNING
+
+    def time_to_hit(self, arena):
+        warning = self.state == 'skill_warning'
+        skill = self.pending if warning else self.state
+        delay = self.warning_time()-self.elapsed if warning else 0.
+        if skill == 'slam':
+            left, bottom, right, _ = self.actor.get_bb()
+            floor = max((t for l, _, r, t in self.actor.world.walls
+                         if l < right and left < r and t <= bottom), default=s.GROUND_Y)
+            box = arena.player.get_bb()
+            if (arena.player.y > s.GROUND_Y and box[0] < self.x+50 and box[2] > self.x-50
+                    and box[3] > floor and box[1] < self.y+35):
+                return delay + max(0, self.y-150-box[3])/s.CHAIN_SLAM_SPEED
+            radius = s.CHAIN_SLAM_RADIUS
+            if overlaps((self.x-radius, floor, self.x+radius, floor+95), box):
+                return delay + (bottom-floor)/s.CHAIN_SLAM_SPEED
+        if warning and skill in ('chain_rise', 'chain_wall'):
+            reach = s.CHAIN_RISE_REACH if skill == 'chain_rise' else s.CHAIN_WALL_REACH
+            if skill == 'chain_wall' and self.find_wall_site(self.actor.facing) is None:
+                return math.inf
+            return delay + contact_delay(arena, self.x, self.actor.facing, reach, self.y+20, self.y+115)
+        if skill == 'chain_dash' and not self.chain_dash_targets:
+            travel = contact_delay(arena, self.x, self.actor.facing, 90, self.y+20, self.y+115, s.CHAIN_DASH_SPEED)
+            if travel <= s.CHAIN_DASH_DURATION - (0 if warning else self.elapsed):
+                return delay + travel
+        return math.inf
+
     def consider_skill(self, target):
         dx, dy = target.x-self.x, target.y-self.y
         if abs(dy) > 110:
@@ -138,7 +170,7 @@ class ChainBoss(CharacterBoss):
 
     @property
     def targets_player(self):
-        return self.hp > 0 and self.state != 'waiting'
+        return self.hp > 0 and self.player_visible and self.state != 'waiting'
 
     def choose_height(self):
         a = self.actor
@@ -158,6 +190,13 @@ class ChainBoss(CharacterBoss):
         a = self.actor
         a.keys.clear()
         self.elapsed += dt
+        self.player_visible = self.sees_player(arena.player)
+        if not self.player_visible and self.state in ('waiting', 'climb', 'windup', 'skill_warning'):
+            self.pending = self.chain_rise_target = None
+            self.phase('waiting')
+            a.update(dt)
+            self.x, self.y, self.facing = a.x, a.y, a.facing
+            return
         if self.state == 'waiting':
             a.update_animation(dt, 0)
             if abs(arena.player.x-self.x) < 650 and abs(arena.player.y-self.y) < 900:
@@ -170,9 +209,7 @@ class ChainBoss(CharacterBoss):
                 self.choose_height()
                 self.phase('climb')
         elif self.state == 'skill_warning':
-            warning = (s.CHAIN_BOSS_COMBO_WARNING if self.pending == 'slam' and self.chain_rise_target
-                       else s.CHAIN_BOSS_WARNING)
-            if self.elapsed >= warning:
+            if self.elapsed >= self.warning_time():
                 if self.pending == 'slam' and not a.is_grounded:
                     self.start_slam()
                 elif self.pending != 'slam' and self.start_chain_skill(a.character.skills.index(self.pending)):
@@ -215,9 +252,11 @@ class ChainBoss(CharacterBoss):
                 a.facing = 1 if arena.player.x > a.x else -1
                 self.phase('leap')
         elif self.state == 'leap':
-            direction = 1 if arena.player.x > a.x else -1
+            direction = a.facing
+            if self.player_visible:
+                direction = 1 if arena.player.x > a.x else -1
             a.keys.add(p.SDLK_d if direction > 0 else p.SDLK_a)
-            if .10 < self.elapsed < .14 and abs(arena.player.x-a.x) > 160:
+            if self.player_visible and .10 < self.elapsed < .14 and abs(arena.player.x-a.x) > 160:
                 a.dash_requested = True
             if self.elapsed > .42:
                 a.dash_remaining = 0
@@ -258,9 +297,30 @@ class GauntletBoss(CharacterBoss):
     def get_bb(self):
         return self.actor.get_bb()
 
+    def time_to_hit(self, arena):
+        warning = self.state == 'windup'
+        skill = self.pending if warning else self.state
+        attacks = {'attack': (self.weapon.windup, self.weapon.reach),
+                   'gauntlet_grab': (s.GAUNTLET_GRAB_WINDUP, self.grab_reach),
+                   'gauntlet_heavy': (s.GAUNTLET_HEAVY_WINDUP, s.GAUNTLET_HEAVY_REACH),
+                   'gauntlet_knee': (s.GAUNTLET_KNEE_WINDUP, s.GAUNTLET_KNEE_REACH)}
+        if skill not in attacks or (not warning and self.hit_targets):
+            return math.inf
+        windup, reach = attacks[skill]
+        elapsed = 0. if warning else self.elapsed
+        if skill == 'attack' and elapsed >= windup+self.weapon.active:
+            return math.inf
+        delay = s.GAUNTLET_BOSS_WARNING-self.elapsed if warning else 0.
+        knee = skill == 'gauntlet_knee'
+        travel = contact_delay(arena, self.x, self.actor.facing, reach, self.y+20, self.y+115,
+                               s.GAUNTLET_KNEE_SPEED if knee else 0)
+        if knee and elapsed+travel > windup+s.GAUNTLET_KNEE_ACTIVE:
+            return math.inf
+        return delay + max(windup-elapsed, travel)
+
     @property
     def targets_player(self):
-        return self.hp > 0 and self.state not in ('waiting', 'grabbed')
+        return self.hp > 0 and self.player_visible and self.state not in ('waiting', 'grabbed')
 
     def choose_action(self, distance):
         actor = self.actor
@@ -291,8 +351,12 @@ class GauntletBoss(CharacterBoss):
         self.next_decision -= dt
         actor = self.actor
         actor.keys.clear()
+        self.player_visible = self.sees_player(arena.player)
         dx = arena.player.x-actor.x
-        if self.state in ('waiting', 'idle'):
+        if not self.player_visible and self.state in ('waiting', 'idle', 'windup'):
+            self.pending = None
+            self.phase('waiting')
+        elif self.state in ('waiting', 'idle'):
             if abs(dx) > s.GAUNTLET_BOSS_AGGRO:
                 self.phase('waiting')
             else:

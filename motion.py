@@ -126,9 +126,9 @@ TRACKS.update({
 })
 # Peak poses give each skill a distinct silhouette at its contact or release.
 for name, peak, at in (
-    ('guard_thrust', (4,-3,9,13,-6), .32),
-    ('counter_guard', (-3,-5,-4,4,18), .23),
-    ('rush_slash', (6,-4,10,9,-22), .47),
+    ('blade_wave', (4,-3,9,13,-6), .32),
+    ('rising_slash', (-3,-5,-4,4,18), .23),
+    ('spinning_advance', (6,-4,10,9,-22), .47),
     ('wire_spin', (3,4,5,11,26), .40),
     ('piercing_dash', (6,-5,12,14,-7), .28),
     ('shadow_cloak', (-3,-7,-6,-5,8), .58),

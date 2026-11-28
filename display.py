@@ -9,6 +9,7 @@ from pico2d import pico2d as canvas
 import settings as s
 import ui_art as art
 from world import scenery_image
+from visibility import Sight
 
 
 def set_fullscreen(enabled):
@@ -132,13 +133,16 @@ def draw_scene(player, combat, font):
     p.SDL_SetRenderDrawColor(canvas.renderer, 0, 0, 0, 255)
     p.SDL_RenderClear(canvas.renderer)
     cx = cy = 0
+    sight = None
     if world:
         world.follow(player)
         world.draw()
         cx, cy = world.camera_x, world.camera_y
+        sight = Sight(player, world)
+        sight.draw_fog()
     else:
         p.draw_rectangle(0, 0, s.WIDTH-1, s.HEIGHT-1, *s.BACKGROUND_COLOR, filled=True)
         p.draw_rectangle(0, 0, s.WIDTH-1, s.GROUND_Y, *s.GROUND_COLOR, filled=True)
     player.draw(cx, cy, combat.animation_state, combat.animation_elapsed, combat.attack_facing,
                 opacity=108 if combat.cloak else 255)
-    combat.draw(font, cx, cy)
+    combat.draw(font, cx, cy, sight=sight)

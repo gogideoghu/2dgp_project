@@ -99,7 +99,8 @@ class BossTests(unittest.TestCase):
         boss.hurt(425)
         self.assertEqual((boss.hp, boss.state), (0, 'dead'))
 
-    def test_repeated_terrain_pattern(self):
+    @patch('boss.ChainBoss.sees_player', return_value=True)
+    def test_repeated_terrain_pattern_with_continuous_sight(self, _sight):
         with patch('player.p.load_image'):
             level = TutorialLevel()
         player, combat = level.player, level.combat

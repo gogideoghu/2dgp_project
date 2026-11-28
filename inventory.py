@@ -8,7 +8,7 @@ import ui_art as art
 
 # Stable display labels for the skill IDs stored by the combat system.
 SKILL_NAMES = {
-    'guard_thrust':'가드 브레이크 찌르기', 'counter_guard':'반격 자세', 'rush_slash':'돌진 베기',
+    'blade_wave':'관통 검기', 'rising_slash':'상승 올려베기', 'spinning_advance':'전진 회전베기',
     'chain_rise':'메이스 상승 공격', 'chain_wall':'지면 강타 · 벽 생성', 'chain_dash':'돌진 압박',
     'grapple':'갈고리 사슬', 'wire_spin':'와이어 스핀', 'piercing_dash':'관통 돌진',
     'gauntlet_grab':'적 붙잡기', 'gauntlet_knee':'대시 니킥', 'gauntlet_heavy':'강타',
