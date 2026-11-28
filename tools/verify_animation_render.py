@@ -91,6 +91,15 @@ def main():
                     samples.add(capture(lambda: combat.draw_vessel_skills(0, 0)))
                     count += 1
                 assert len(samples) >= 5, (name, facing, 'effect animation')
+        combat.state = 'idle'
+        wave_samples = []
+        for facing in (-1, 1):
+            combat.waves = [[s.WIDTH/2, 150, facing, .5, set()]]
+            rgba = capture(lambda: combat.draw_vessel_skills(0, 0))
+            assert any(b > r+40 and b > 100 for r, b in zip(rgba[::4], rgba[2::4])), 'blue blade wave'
+            wave_samples.append(rgba)
+            count += 1
+        assert wave_samples[0] != wave_samples[1], 'blade wave facing'
         for kind in ('melee', 'ranged'):
             enemy = Enemy(s.WIDTH/2, kind)
             for facing in (-1, 1):

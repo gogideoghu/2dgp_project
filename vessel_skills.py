@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 import math
 from controls import horizontal_direction
+from attack_geometry import effect_boxes, contact_distance, swept
 
 import pico2d as p
 import settings as s
@@ -81,15 +82,26 @@ class VesselSkills:
         speed = self.attack_facing * skill.speed * active/dt if dt else 0
         self.player.update(dt, forced_vx=speed)
 
-    def nearby(self, x, y, reach):
-        for enemy in self.enemies:
-            if not enemy.hp:
-                continue
-            l, b, r, t = enemy.get_bb()
-            dx = max(l-x, x-r, 0)
-            dy = max(b-y, y-t, 0)
-            if dx*dx+dy*dy <= reach*reach and not self.blocked(x, enemy.x, y-2, y+2):
-                yield enemy
+    def cast_effect(self):
+        name = self.state
+        skill = SKILLS[name]
+        phase = self.elapsed/skill.duration
+        size = max(136, skill.reach*2)
+        angle = 0.
+        if name == 'spinning_advance':
+            angle = -self.attack_facing * 4 * math.tau * phase
+        elif name == 'rising_slash':
+            angle = self.attack_facing * (phase-.25) * math.pi
+        return name, phase, self.player.x, self.player.y+58, size, size, self.attack_facing, angle
+
+    @staticmethod
+    def field_effect(name, field):
+        x, y, *rest = field
+        if name == 'blade_wave':
+            return name, .45, x, y, 84, 75, rest[0]
+        if name == 'charge_orb':
+            return name, (.85-rest[1])*4%1, x, y, 58, 58, rest[0]
+        return name, 1-rest[0]/.64, x, y, 85, 32
 
     def step_vessel_skill(self, old_x):
         name = self.state
@@ -120,12 +132,13 @@ class VesselSkills:
                 self.player.world.activate_power(x, y, skill.reach)
             if name in ('wire_spin', 'spinning_advance') and fresh:
                 self.hit_targets.clear()
-            if name in ('overload', 'wire_spin', 'spinning_advance'):
-                targets = self.nearby(x, y, skill.reach)
-            elif name in ('piercing_dash', 'lightning_run'):
-                targets = self.nearby((x+old_x)/2, y, skill.reach+abs(x-old_x)/2)
-            else:
-                targets = self.forward_targets(skill.reach)
+            targets = ()
+            if skill.damage and name not in ('charge_orb', 'blade_wave'):
+                _, *visual = self.cast_effect()
+                boxes = effect_boxes(ROWS[name], *visual) + self.melee_boxes()
+                if name in ('piercing_dash', 'lightning_run', 'spinning_advance'):
+                    boxes = swept(boxes, old_x-x)
+                targets = self.targets_in_boxes(boxes)
             if name == 'execution_cut':
                 target = min(targets, key=lambda enemy: abs(enemy.x-x), default=None)
                 targets = (target,) if fresh and target is not None else ()
@@ -157,48 +170,43 @@ class VesselSkills:
 
     def update_fields(self, dt):
         self.cloak = max(0., self.cloak-dt)
-        for wave in self.waves[:]:
-            x, y, facing, life, hit = wave
-            end = x + facing * 840 * min(dt, life)
-            for enemy in self.enemies:
-                left, bottom, right, top = enemy.get_bb()
-                if not enemy.hp or enemy in hit or top < y-18 or bottom > y+18:
-                    continue
-                if max(x, end) < left or min(x, end) > right:
-                    continue
-                contact = max(x, left) if facing > 0 else min(x, right)
-                if not self.blocked(x, contact, y-18, y+18):
-                    self.deal_damage(enemy, SKILLS['blade_wave'].damage, None)
-                    self.spawn_effect(enemy.x, y, 0, 80, .12)
-                    hit.add(enemy)
-            if life <= dt or self.blocked(x, end, y-18, y+18):
-                self.waves.remove(wave)
-            else:
-                wave[0], wave[3] = end, life-dt
-        for orb in self.orbs[:]:
-            x, y, facing, life = orb
-            end = x + facing * 630 * min(life, dt)
-            hits = sorted(self.enemies, key=lambda e: (e.x-x)*facing)
-            for enemy in hits:
-                l, b, r, t = enemy.get_bb()
-                if enemy.hp and b-8 < y < t+8 and l-8 <= max(x,end) and r+8 >= min(x,end):
-                    contact = max(min(x,end), min(max(x,end), l-8 if facing > 0 else r+8))
-                    if not self.blocked(x, contact, y-8, y+8):
-                        self.deal_damage(enemy, SKILLS['charge_orb'].damage, .55)
+        for name, fields, speed in (('blade_wave', self.waves, 840), ('charge_orb', self.orbs, 630)):
+            for field in fields[:]:
+                x, y, facing, life = field[:4]
+                dx = facing * speed * min(dt, life)
+                _, *visual = self.field_effect(name, field)
+                boxes = effect_boxes(ROWS[name], *visual)
+                walls = self.player.world.walls if self.player.world else ()
+                wall_distance = min((contact_distance(boxes, wall, facing) for wall in walls), default=math.inf)
+                travel = min(abs(dx), wall_distance)
+                contacts = sorted(((contact_distance(boxes, enemy.get_bb(), facing), i, enemy)
+                                   for i, enemy in enumerate(self.enemies) if enemy.hp), key=lambda item: item[:2])
+                spent = False
+                for distance, _, enemy in contacts:
+                    if distance > travel or distance >= wall_distance:
+                        break
+                    if name == 'blade_wave':
+                        if enemy in field[4]:
+                            continue
+                        field[4].add(enemy)
+                        self.deal_damage(enemy, SKILLS[name].damage, None)
+                        self.spawn_effect(enemy.x, y, 0, 80, .12)
+                    else:
+                        self.deal_damage(enemy, SKILLS[name].damage, .55)
                         self.spawn_effect(enemy.x, y, 4, 86, .15)
-                    self.orbs.remove(orb)
-                    break
-            else:
-                if life <= dt or self.blocked(x, end, y-8, y+8):
-                    self.orbs.remove(orb)
+                        spent = True
+                        break
+                if spent or wall_distance <= abs(dx) or life <= dt:
+                    fields.remove(field)
                 else:
-                    orb[0], orb[3] = end, life-dt
+                    field[0], field[3] = x+dx, life-dt
         for trail in self.trails[:]:
-            x, y, life, hit = trail
-            for enemy in self.nearby(x, y, 36):
-                if enemy not in hit:
+            x, y, life, struck = trail
+            _, *visual = self.field_effect('lightning_run', trail)
+            for enemy in self.targets_in_boxes(effect_boxes(ROWS['lightning_run'], *visual), origin=x):
+                if enemy not in struck:
                     self.deal_damage(enemy, 5, .12)
-                    hit.add(enemy)
+                    struck.add(enemy)
             trail[2] -= dt
             if trail[2] <= 0:
                 self.trails.remove(trail)
@@ -214,21 +222,9 @@ class VesselSkills:
 
         x, y = self.player.x, self.player.y+58
         if self.state in SKILLS:
-            skill = SKILLS[self.state]
-            size = max(136, skill.reach*2)
-            phase = self.elapsed/skill.duration
-            angle = 0.
-            if self.state == 'spinning_advance':
-                angle = -self.attack_facing * 4 * math.tau * phase
-            elif self.state == 'rising_slash':
-                angle = self.attack_facing * (phase-.25) * math.pi
-            draw(self.state, phase, x, y, size, size, self.attack_facing, angle)
+            draw(*self.cast_effect())
         elif self.cloak:
             draw('shadow_cloak', (2.5-self.cloak)%1., x, y, 136, 136)
-        for x, y, facing, life, _ in self.waves:
-            draw('blade_wave', .45, x, y, 84, 75, facing)
-        for x, y, facing, life in self.orbs:
-            draw('charge_orb', (.85-life)*4%1, x, y, 58, 58, facing)
-        for x, y, life, _ in self.trails:
-            draw('lightning_run', 1-life/.64, x, y, 85, 32)
-
+        for name, fields in (('blade_wave', self.waves), ('charge_orb', self.orbs), ('lightning_run', self.trails)):
+            for field in fields:
+                draw(*self.field_effect(name, field))

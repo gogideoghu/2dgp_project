@@ -7,11 +7,22 @@ import pico2d as p
 from pico2d import pico2d as canvas
 
 from motion import sample
+from attack_geometry import BANDS
+from characters import BODY_ANCHOR
 
 
 def ramp(value, start, end):
     t = min(1., max(0., (value-start)/(end-start)))
     return t*t*(3-2*t)
+
+
+def weighted_point(x, y):
+    hip = ramp(y, .02, .43)
+    chest = ramp(y, .24, .83)
+    arm = ramp(x, -.07, .40)*ramp(y, .06, .47)
+    # Rear cape and loose armour trail the shoulder in opposite phase.
+    drape = (1-ramp(x, -.48, -.09))*ramp(y, .06, .35)*(1-ramp(y, .67, .91))
+    return x,y,hip,chest,arm,drape
 
 
 @lru_cache(maxsize=512)
@@ -32,12 +43,7 @@ def lattice(frame, bounds, pivot, reference, texture_size):
         y = (sy-pivot[1])/reference
         for sx in xs:
             x = (sx-pivot[0])/reference
-            hip = ramp(y, .02, .43)
-            chest = ramp(y, .24, .83)
-            arm = ramp(x, -.07, .40)*ramp(y, .06, .47)
-            # Rear cape and loose armour trail the shoulder in opposite phase.
-            drape = (1-ramp(x, -.48, -.09))*ramp(y, .06, .35)*(1-ramp(y, .67, .91))
-            points.append((x,y,hip,chest,arm,drape,
+            points.append((*weighted_point(x,y),
                            (frame[0]+sx)/texture_size[0], 1-(frame[1]+sy)/texture_size[1]))
     indices = []
     for row in range(len(ys)-1):
@@ -86,3 +92,27 @@ def draw_pose(image, frame, reference, bounds, pivot, x, y, height, facing,
         vertex.color = white
     if p.SDL_RenderGeometry(canvas.renderer, image.texture, vertices, len(points), indices, len(indices)) < 0:
         raise RuntimeError(f'Could not render {character}/{action}: {p.SDL_GetError()!r}')
+
+@lru_cache(maxsize=512)
+def pose_band_points(name, frame, reference):
+    bands = BANDS[name][f'{frame[0]},{frame[1]}']
+    return [[weighted_point((sx-BODY_ANCHOR[0])/reference, (sy-BODY_ANCHOR[1])/reference)
+             for sx,sy in ((l,b),(l,t),(r,b),(r,t))] for l,b,r,t in bands]
+
+
+def pose_attack_boxes(actor, action, elapsed, facing):
+    character = actor.character
+    _, frame, reference = character.combat_pose(action, elapsed, actor.is_grounded, actor.vy)
+    pose = sample(character.name, action, elapsed, actor.is_grounded)
+    angle = math.radians(pose.arc)
+    cs, sn = math.cos(angle), math.sin(angle)
+    boxes = []
+    for band in pose_band_points(character.name, frame, reference):
+        corners = []
+        for point in band:
+            dx, dy = offsets(point, pose, cs, sn)
+            corners.append((actor.x+facing*actor.display_height*(point[0]+dx),
+                            actor.y+actor.display_height*(point[1]+dy)))
+        xs, ys = zip(*corners)
+        boxes.append((min(xs), min(ys), max(xs), max(ys)))
+    return boxes

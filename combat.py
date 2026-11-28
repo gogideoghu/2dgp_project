@@ -5,7 +5,8 @@ import pico2d as p
 import settings as s
 import ui_art as art
 from characters import atlas_frame, GROUND_SWINGS
-from sprite_motion import draw_pose
+from sprite_motion import draw_pose, pose_attack_boxes
+from attack_geometry import envelope, hit
 from controls import handle_combat, update_action_buffer, HORIZONTAL_KEYS, SKILL_KEYS
 from vessel_skills import VesselSkills, SKILLS
 from gauntlet import GauntletSkills, advance_throw
@@ -468,10 +469,8 @@ class CharacterSkills(GauntletSkills):
         self.player.world.walls = tuple(self.player.world.walls) + (bounds,)
         self.player.world.chain_walls.add(bounds)
         self.chain_walls.append({'world': self.player.world, 'bounds': bounds, 'timer': s.CHAIN_WALL_DURATION})
-        impact = forward_box(self.player.x, self.player.y, self.attack_facing, s.CHAIN_WALL_REACH)
-        for enemy in self.enemies:
-            if enemy.hp and overlaps(impact, enemy.get_bb()) and not self.blocked(self.player.x, enemy.x, self.player.y+20, self.player.y+115):
-                self.deal_damage(enemy, s.CHAIN_WALL_DAMAGE, .25)
+        for enemy in self.forward_targets(s.CHAIN_WALL_REACH):
+            self.deal_damage(enemy, s.CHAIN_WALL_DAMAGE, .25)
         return True
 
     def chain_wall_collision(self, enemy, old_x, new_x):
@@ -515,16 +514,13 @@ class CharacterSkills(GauntletSkills):
 
     def update_chain_rise(self):
         if self.chain_rise_target is None:
-            hitbox = forward_box(self.player.x, self.player.y, self.attack_facing, s.CHAIN_RISE_REACH)
-            for enemy in self.enemies:
-                if enemy.hp and overlaps(hitbox, enemy.get_bb()):
-                    if enemy in self.hit_targets or self.blocked(self.player.x, enemy.x, self.player.y+20,self.player.y+115):
-                        continue
-                    self.hit_targets.add(enemy)
-                    if self.deal_damage(enemy, s.CHAIN_RISE_DAMAGE, s.CHAIN_RISE_DURATION) is False or enemy.ignores_hit_stun:
-                        break
+            for enemy in self.forward_targets(s.CHAIN_RISE_REACH):
+                if enemy in self.hit_targets:
+                    continue
+                self.hit_targets.add(enemy)
+                if self.deal_damage(enemy, s.CHAIN_RISE_DAMAGE, s.CHAIN_RISE_DURATION) is not False and not enemy.ignores_hit_stun:
                     self.chain_rise_target = enemy
-                    break
+                break
         target = self.chain_rise_target
         if target and target.hp:
             if not self.carry(target, self.player.x+self.attack_facing*55, self.player.y):
@@ -556,9 +552,8 @@ class CharacterSkills(GauntletSkills):
             self.chain_slam_target = None
 
     def update_chain_dash(self, dt):
-        hitbox = forward_box(self.player.x, self.player.y, self.attack_facing, 90)
-        for enemy in self.enemies:
-            if enemy.hp and enemy not in self.chain_dash_targets and overlaps(hitbox, enemy.get_bb()) and not self.blocked(self.player.x, enemy.x, self.player.y+20, self.player.y+115):
+        for enemy in self.forward_targets(90):
+            if enemy not in self.chain_dash_targets:
                 self.chain_dash_targets.add(enemy)
                 if self.deal_damage(enemy, s.CHAIN_DASH_DAMAGE, .12) is False or enemy.ignores_hit_stun:
                     continue
@@ -791,8 +786,21 @@ class Combat(CharacterSkills, VesselSkills):
     def handle_event(self, event):
         handle_combat(event, self)
 
+    def melee_boxes(self):
+        return pose_attack_boxes(self.player, self.animation_state, self.elapsed, self.attack_facing)
+
+    def forward_targets(self, reach):
+        boxes = self.melee_boxes()
+        return self.targets_in_boxes(boxes)
+
+    def targets_in_boxes(self, boxes, origin=None):
+        if origin is None:
+            origin = self.player.x
+        return (enemy for enemy in self.enemies if enemy.hp and
+                hit(boxes, enemy.get_bb(), self.blocked, origin))
+
     def attack_box(self):
-        return forward_box(self.player.x, self.player.y, self.attack_facing, self.weapon.reach)
+        return envelope(self.melee_boxes())
 
     def spawn_effect(self, x, y, frame=0, size=110, duration=.16):
         self.effects.append([x, y, frame, size, duration])
@@ -891,16 +899,16 @@ class Combat(CharacterSkills, VesselSkills):
         world = self.player.world
         if self.state == 'gauntlet_heavy' and world and world.fragile_wall:
             wall = world.fragile_wall
-            box = forward_box(self.player.x, self.player.y, self.attack_facing, reach)
+            boxes = self.melee_boxes()
             edge = wall[0] if self.attack_facing > 0 else wall[2]
-            if overlaps(box, wall) and not self.blocked(self.player.x, edge, box[1], box[3]):
+            if hit(boxes, wall, self.blocked, self.player.x):
                 world.walls = tuple(w for w in world.walls if w != wall)
                 world.fragile_wall = None
                 self.spawn_effect(edge, self.player.y+58, 1, 136, .22)
 
     def spawn_chain_wall(self):
-        self.break_owned_walls(forward_box(self.player.x, self.player.y,
-                                           self.attack_facing, s.CHAIN_WALL_REACH))
+        for box in self.melee_boxes():
+            self.break_owned_walls(box)
         return super().spawn_chain_wall()
 
     def check_wall_impact(self, action):
@@ -914,9 +922,11 @@ class Combat(CharacterSkills, VesselSkills):
             # Collision resolution leaves the two faces touching exactly.
             self.break_owned_walls((edge-.001, bottom, edge+.001, top))
         if self.attack_active():
-            self.break_owned_walls(self.attack_box())
+            for box in self.melee_boxes():
+                self.break_owned_walls(box)
         elif action == 'chain_rise':
-            self.break_owned_walls(forward_box(x, y, self.attack_facing, s.CHAIN_RISE_REACH))
+            for box in self.melee_boxes():
+                self.break_owned_walls(box)
         elif action == 'slam':
             self.break_owned_walls((x-50, y-150, x+50, y+35))
             if self.player.is_grounded:
