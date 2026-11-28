@@ -4,6 +4,7 @@ import pico2d as p
 from dataclasses import dataclass, field
 from functools import lru_cache
 from world import World
+from controls import DOWN_KEYS, UP_KEYS
 from floorplan import PLANS, LINKS, open_rectangles
 import settings as s
 
@@ -210,7 +211,7 @@ class RegionWorld(World):
                      if ladder[0]-6 <= x <= ladder[2]+6 and ladder[1]-32 <= y <= ladder[3]+10), None)
 
     def climb(self, player, dt):
-        direction = int(p.SDLK_w in player.keys)-int(p.SDLK_s in player.keys)
+        direction = bool(player.keys & UP_KEYS) - bool(player.keys & DOWN_KEYS)
         if not direction:
             return
         x,y = player.x,player.y

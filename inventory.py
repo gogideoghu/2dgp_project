@@ -2,7 +2,7 @@
 import pico2d as p
 import settings as s
 from characters import CHARACTERS, FRAME_SIZE, BODY_ANCHOR
-from controls import clear_input
+from controls import clear_input, menu_key
 import ui_art as art
 
 
@@ -44,10 +44,11 @@ class Inventory:
         if self.is_open:
             selection = None
             if event.type == p.SDL_KEYDOWN and not getattr(event, 'repeat', False):
-                if event.key in (p.SDLK_UP, p.SDLK_DOWN):
+                key = menu_key(event.key)
+                if key in (p.SDLK_UP, p.SDLK_DOWN):
                     if len(self.characters) > 1:
                         current = self.characters.index(player.character)
-                        step = 1 if event.key == p.SDLK_DOWN else -1
+                        step = 1 if key == p.SDLK_DOWN else -1
                         selection = (current + step) % len(self.characters)
                 else:
                     number = event.key - p.SDLK_1

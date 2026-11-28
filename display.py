@@ -1,7 +1,7 @@
 """Shared SDL display for the development map and tutorial."""
 from contextlib import contextmanager
 from collections import OrderedDict
-from ctypes import c_float
+from ctypes import byref, c_float
 import warnings
 
 import pico2d as p
@@ -36,6 +36,7 @@ def game_canvas(windowed=False):
         # SDL fits the logical canvas and maps mouse events into those same units.
         if p.SDL_RenderSetLogicalSize(canvas.renderer, s.WIDTH, s.HEIGHT) < 0:
             raise RuntimeError(f'Could not set logical canvas size: {p.SDL_GetError()!r}')
+        p.SDL_SetRenderDrawBlendMode(canvas.renderer, p.SDL_BLENDMODE_BLEND)
         if not windowed:
             set_fullscreen(True)
         yield
@@ -96,14 +97,34 @@ class DisplayFont:
 
 
 def game_events(toggle_fullscreen=None):
-    for event in p.get_events():
-        if event.type == p.SDL_KEYDOWN and event.key == p.SDLK_F11:
-            if toggle_fullscreen:
-                toggle_fullscreen()
-            else:
-                set_fullscreen(not is_fullscreen())
-        else:
-            yield event
+    # pico2d.get_events drops window events, including focus loss while a key is held.
+    p.print_fps()
+    raw = p.SDL_Event()
+    while p.SDL_PollEvent(byref(raw)):
+        event = p.Event(raw.type)
+        if raw.type in (p.SDL_KEYDOWN, p.SDL_KEYUP):
+            if raw.key.repeat:
+                continue
+            event.key = raw.key.keysym.sym
+            if raw.type == p.SDL_KEYDOWN and event.key == p.SDLK_F11:
+                if toggle_fullscreen:
+                    toggle_fullscreen()
+                else:
+                    set_fullscreen(not is_fullscreen())
+                continue
+        elif raw.type == p.SDL_WINDOWEVENT:
+            if raw.window.event != p.SDL_WINDOWEVENT_FOCUS_LOST:
+                continue
+            event.event = raw.window.event
+        elif raw.type in (p.SDL_MOUSEBUTTONDOWN, p.SDL_MOUSEBUTTONUP):
+            event.button, event.x, event.y = raw.button.button, raw.button.x, raw.button.y
+        elif raw.type == p.SDL_MOUSEMOTION:
+            event.x, event.y = raw.motion.x, raw.motion.y
+        elif raw.type == p.SDL_MOUSEWHEEL:
+            event.x, event.y = raw.wheel.x, raw.wheel.y
+        elif raw.type != p.SDL_QUIT:
+            continue
+        yield event
 
 
 def draw_scene(player, combat, font, draw_landmarks=None, *, campaign=False):

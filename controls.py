@@ -5,10 +5,25 @@ import settings as s
 SKILL_KEYS = {p.SDLK_i: 0, p.SDLK_j: 1, p.SDLK_k: 2}
 ACTION_BUFFER_TIME = .12
 DASH_KEYS = (p.SDLK_LSHIFT, p.SDLK_RSHIFT)
+LEFT_KEYS = {p.SDLK_a, p.SDLK_LEFT}
+RIGHT_KEYS = {p.SDLK_d, p.SDLK_RIGHT}
+UP_KEYS = {p.SDLK_w, p.SDLK_UP}
+DOWN_KEYS = {p.SDLK_s, p.SDLK_DOWN}
+HORIZONTAL_KEYS = LEFT_KEYS | RIGHT_KEYS
+MENU_ARROWS = {p.SDLK_w: p.SDLK_UP, p.SDLK_s: p.SDLK_DOWN,
+               p.SDLK_a: p.SDLK_LEFT, p.SDLK_d: p.SDLK_RIGHT}
 GRAB_DIRECTIONS = {
     p.SDLK_w: 'jump', p.SDLK_UP: 'jump', p.SDLK_s: 'down', p.SDLK_DOWN: 'down',
     p.SDLK_a: -1, p.SDLK_LEFT: -1, p.SDLK_d: 1, p.SDLK_RIGHT: 1,
 }
+
+
+def horizontal_direction(keys):
+    return int(not RIGHT_KEYS.isdisjoint(keys)) - int(not LEFT_KEYS.isdisjoint(keys))
+
+
+def menu_key(key):
+    return MENU_ARROWS.get(key, key)
 
 
 def start_player_attack(combat):
@@ -97,19 +112,19 @@ def clear_input(player):
 
 def handle_movement(event, player):
     if event.type == p.SDL_KEYDOWN and event.key not in player.keys and not getattr(event, 'repeat', False):
-        player.keys.add(event.key)
-        if event.key == p.SDLK_w:
+        if event.key in UP_KEYS and UP_KEYS.isdisjoint(player.keys):
             player.jump_requested = True
-        if event.key == p.SDLK_s and not player.is_grounded:
+        if event.key in DOWN_KEYS and DOWN_KEYS.isdisjoint(player.keys) and not player.is_grounded:
             player.fast_fall_requested = True
+        player.keys.add(event.key)
         if event.key in DASH_KEYS:
             player.dash_requested = True
     elif event.type == p.SDL_KEYUP:
         player.keys.discard(event.key)
     elif event.type == p.SDL_WINDOWEVENT and event.event == p.SDL_WINDOWEVENT_FOCUS_LOST:
         clear_input(player)
-    if event.type in (p.SDL_KEYDOWN, p.SDL_KEYUP) and event.key in (p.SDLK_a, p.SDLK_d):
-        direction = int(p.SDLK_d in player.keys) - int(p.SDLK_a in player.keys)
+    if event.type in (p.SDL_KEYDOWN, p.SDL_KEYUP) and event.key in HORIZONTAL_KEYS:
+        direction = horizontal_direction(player.keys)
         if direction:
             player.facing = direction
 

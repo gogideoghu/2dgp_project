@@ -184,3 +184,5 @@ cython_debug/
 /vessel_world_save.tmp
 /vessel_world_save_2.json
 /vessel_world_save_2.tmp
+/vessel_world_save_[3-5].json
+/vessel_settings.json

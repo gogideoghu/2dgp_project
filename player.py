@@ -3,7 +3,7 @@ import math
 import settings as s
 from characters import CHARACTERS, BODY_ANCHOR, GROUND_SWINGS
 from sprite_motion import draw_pose
-from controls import handle_movement
+from controls import UP_KEYS, handle_movement, horizontal_direction
 
 
 LEDGE_JUMP_GRACE = .09
@@ -152,13 +152,13 @@ class Player:
 
     def update(self, dt, forced_vx=None):
         old_x, old_y = self.x, self.y
-        direction = int(p.SDLK_d in self.keys) - int(p.SDLK_a in self.keys)
+        direction = horizontal_direction(self.keys)
         if forced_vx is not None:
             self.stop_forced_motion()
             direction = 0
         if direction:
             self.facing = direction
-        if p.SDLK_w not in self.keys:
+        if UP_KEYS.isdisjoint(self.keys):
             self.jump_waiting = False
         if p.SDLK_LSHIFT not in self.keys and p.SDLK_RSHIFT not in self.keys:
             self.dash_waiting = False
@@ -181,7 +181,7 @@ class Player:
         self.update_stamina(dt)
         # A resource-starved held input is retried only until it performs one
         # action; successful actions clear the matching waiting flag.
-        if self.jump_waiting and p.SDLK_w in self.keys and not self.is_grounded:
+        if self.jump_waiting and not UP_KEYS.isdisjoint(self.keys) and not self.is_grounded:
             self._start_jump()
         if self.dash_waiting and (p.SDLK_LSHIFT in self.keys or p.SDLK_RSHIFT in self.keys):
             self._start_dash()

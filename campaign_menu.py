@@ -5,7 +5,7 @@ import pico2d as p
 
 from campaign import Campaign
 from campaign_rooms import ROOMS
-from controls import clear_input
+from controls import clear_input, menu_key
 from display import is_fullscreen, set_fullscreen
 from save_files import SAVE, SLOT_COUNT, read_save, slot_path, write_json
 import settings as s
@@ -199,6 +199,7 @@ class CampaignApp:
                 self.open('pause')
                 return True
             return self.game.event(event)
+        key = menu_key(key)
         if key == p.SDLK_ESCAPE:
             self.back()
         elif key in (p.SDLK_UP, p.SDLK_DOWN):
@@ -259,4 +260,4 @@ class CampaignApp:
                 font.draw(l+150,(b+t)/2,detail,art.CRYSTAL if selected else art.MUTED)
         if self.notice:
             font.draw(87,276,self.notice,art.IVORY)
-        font.draw(86,64,'↑ ↓   선택       Enter   확인' + ('' if brand else '       Esc   뒤로'),art.MUTED)
+        font.draw(86,64,'W / S · ↑ / ↓   선택       Enter   확인' + ('' if brand else '       Esc   뒤로'),art.MUTED)

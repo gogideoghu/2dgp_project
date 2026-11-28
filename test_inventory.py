@@ -59,14 +59,14 @@ class InventoryTests(unittest.TestCase):
         self.assertFalse(player.keys)
         ui.handle_event(event(p.SDLK_TAB), player)
         self.assertTrue(ui.is_open)
-        with patch('tutorial.p.get_events', return_value=[event(p.SDLK_u), event(p.SDLK_r)]):
+        with patch('tutorial.game_events', return_value=[event(p.SDLK_u), event(p.SDLK_r)]):
             self.assertTrue(handle_events(player, combat, ui))
         combat.handle_event.assert_not_called()
         player.handle_event.assert_not_called()
-        with patch('tutorial.p.get_events', return_value=[event(p.SDLK_ESCAPE)]):
+        with patch('tutorial.game_events', return_value=[event(p.SDLK_ESCAPE)]):
             self.assertTrue(handle_events(player, combat, ui))
         self.assertFalse(ui.is_open)
         ui.handle_event(event(p.SDLK_TAB, p.SDL_KEYUP), player)
         ui.handle_event(event(p.SDLK_TAB), player)
-        with patch('tutorial.p.get_events', return_value=[SimpleNamespace(type=p.SDL_QUIT)]):
+        with patch('tutorial.game_events', return_value=[SimpleNamespace(type=p.SDL_QUIT)]):
             self.assertFalse(handle_events(player, combat, ui))

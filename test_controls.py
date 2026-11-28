@@ -39,6 +39,39 @@ class ControlsTests(unittest.TestCase):
         self.send(p.SDLK_u)
         self.assertEqual(self.combat.attack_facing, -1)
 
+    def test_arrow_movement_and_overlapping_wasd_release(self):
+        self.send(p.SDLK_LEFT)
+        self.assertEqual(self.player.facing, -1)
+        self.send(p.SDLK_a)
+        self.send(p.SDLK_LEFT, p.SDL_KEYUP)
+        x = self.player.x
+        self.advance(1)
+        self.assertLess(self.player.x, x)
+        self.send(p.SDLK_a, p.SDL_KEYUP)
+        self.send(p.SDLK_RIGHT)
+        x = self.player.x
+        self.advance(1)
+        self.assertGreater(self.player.x, x)
+        self.send(p.SDLK_UP)
+        self.advance(1)
+        self.assertGreater(self.player.vy, 0)
+        self.send(p.SDLK_w)
+        self.advance(1)
+        self.assertTrue(self.player.air_jump_available)
+        self.send(p.SDLK_DOWN)
+        self.advance(1)
+        self.assertTrue(self.player.fast_falling)
+
+    def test_releasing_tab_over_the_map_allows_next_inventory_press(self):
+        with patch('player.p.load_image'):
+            game = Campaign(None)
+        for key, kind in [(p.SDLK_TAB, p.SDL_KEYDOWN), (p.SDLK_TAB, p.SDL_KEYUP),
+                          (p.SDLK_TAB, p.SDL_KEYDOWN), (p.SDLK_m, p.SDL_KEYDOWN),
+                          (p.SDLK_TAB, p.SDL_KEYUP), (p.SDLK_ESCAPE, p.SDL_KEYDOWN)]:
+            game.event(SimpleNamespace(type=kind, key=key))
+        game.event(SimpleNamespace(type=p.SDL_KEYDOWN, key=p.SDLK_TAB))
+        self.assertTrue(game.inventory.is_open)
+
     def test_campaign_ladder_uses_vertical_input_before_jump_or_fast_fall(self):
         with patch('player.p.load_image'):
             game = Campaign(None)

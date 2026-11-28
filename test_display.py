@@ -31,6 +31,22 @@ class DisplayTests(unittest.TestCase):
         event.key.keysym.sym = p.SDLK_F11
         self.assertFalse(any(e.type == p.SDL_KEYDOWN for e in self.push(event)))
 
+    def test_focus_loss_and_fresh_press_survive_the_sdl_queue_in_order(self):
+        with patch.dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy'), game_canvas(True):
+            list(game_events())
+            raw = p.SDL_Event()
+            raw.type, raw.key.keysym.sym = p.SDL_KEYDOWN, p.SDLK_d
+            p.SDL_PushEvent(ctypes.byref(raw))
+            raw.key.repeat = 1
+            p.SDL_PushEvent(ctypes.byref(raw))
+            focus = p.SDL_Event()
+            focus.type, focus.window.event = p.SDL_WINDOWEVENT, p.SDL_WINDOWEVENT_FOCUS_LOST
+            p.SDL_PushEvent(ctypes.byref(focus))
+            raw.key.repeat = 0
+            events = self.push(raw)
+            self.assertEqual([e.type for e in events], [p.SDL_KEYDOWN, p.SDL_WINDOWEVENT, p.SDL_KEYDOWN])
+            self.assertEqual(events[1].event, p.SDL_WINDOWEVENT_FOCUS_LOST)
+
     def test_fullscreen_toggle_and_inventory_mouse_mapping(self):
         with patch.dict(os.environ, SDL_VIDEODRIVER='dummy', SDL_AUDIODRIVER='dummy'), game_canvas():
             desktop = p.SDL_WINDOW_FULLSCREEN_DESKTOP

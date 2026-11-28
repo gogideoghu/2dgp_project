@@ -6,7 +6,7 @@ import settings as s
 import ui_art as art
 from characters import atlas_frame, GROUND_SWINGS
 from sprite_motion import draw_pose
-from controls import handle_combat, update_action_buffer, SKILL_KEYS
+from controls import handle_combat, update_action_buffer, HORIZONTAL_KEYS, SKILL_KEYS
 from vessel_skills import VesselSkills, SKILLS
 from gauntlet import GauntletSkills, advance_throw
 
@@ -959,7 +959,7 @@ class Combat(CharacterSkills, VesselSkills):
         keys = self.player.keys.copy()
         if self.state in ('parry', 'hurt', 'dead', 'slam', 'slam_recovery', 'grapple_cast', 'grapple_pull',
                           'chain_rise', 'chain_dash', 'chain_wall'):
-            self.player.keys.difference_update((p.SDLK_a, p.SDLK_d))
+            self.player.keys.difference_update(HORIZONTAL_KEYS)
             self.player.jump_requested = self.player.jump_waiting = False
             self.player.landing_jump_buffer = 0.
             self.player.fast_fall_requested = False

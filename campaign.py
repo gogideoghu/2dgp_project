@@ -4,7 +4,7 @@ from boss import ChainBoss, GauntletBoss
 from campaign_rooms import G, MEDKIT_HP, REGIONS, ROOMS, RegionWorld, checkpoint_position
 from characters import CHARACTERS
 from combat import Combat, Enemy, overlaps
-from controls import clear_input, handle_character_event
+from controls import clear_input, handle_character_event, menu_key
 from display import draw_scene
 from inventory import Inventory
 from player import Player
@@ -379,7 +379,7 @@ class Campaign:
             self.map_open = self.inventory.is_open = False
             self.respawn()
             return True
-        if not self.map_open and self.inventory.handle_event(event, self.player, self.combat):
+        if (not self.map_open or not down) and self.inventory.handle_event(event, self.player, self.combat):
             return True
         if self.map_open and event.type == p.SDL_MOUSEBUTTONDOWN and event.button == p.SDL_BUTTON_LEFT:
             x,y = event.x,s.HEIGHT-1-event.y
@@ -400,9 +400,10 @@ class Campaign:
                 return True
             if self.map_open:
                 directions = {p.SDLK_UP:(0,1),p.SDLK_DOWN:(0,-1),p.SDLK_LEFT:(-1,0),p.SDLK_RIGHT:(1,0)}
-                if event.key in directions:
-                    self.selected_room = nav.direction_room(self.selected_room,*directions[event.key])
-                elif event.key == p.SDLK_RETURN:
+                key = menu_key(event.key)
+                if key in directions:
+                    self.selected_room = nav.direction_room(self.selected_room,*directions[key])
+                elif key in (p.SDLK_RETURN, p.SDLK_KP_ENTER):
                     self.travel_selected()
                 return True
             if event.key == p.SDLK_e and not self.map_open:
@@ -498,7 +499,7 @@ class Campaign:
             if fighting:
                 hint = 'U  공격      Space  패링      Shift  회피'
             elif self.room_id == 'start':
-                hint = 'A / D  이동      W  점프 · 2단 점프      Shift  대시'
+                hint = 'A D / ← →  이동      W / ↑  점프      Shift  대시'
             else:
                 hint = 'U  공격      I / J / K  장착 캐릭터의 기술'
             art.panel(14,8,490,61,'hud')

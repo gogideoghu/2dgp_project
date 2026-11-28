@@ -4,6 +4,7 @@ from functools import lru_cache
 import pico2d as p
 import settings as s
 from terrain_render import StoneTerrain
+from controls import horizontal_direction
 
 WORLD_WIDTH = 3800
 SPAWN_X = 1900
@@ -128,7 +129,7 @@ class World:
         player.wall_side = 0
         if player.is_grounded or player.fast_falling or player.wall_release > 0 or player.vy > 0:
             return
-        direction = int(p.SDLK_d in player.keys) - int(p.SDLK_a in player.keys)
+        direction = horizontal_direction(player.keys)
         half = s.COLLISION_WIDTH / 2
         for left, bottom, right, top in self.walls:
             if player.y >= top or player.y + s.COLLISION_HEIGHT <= bottom:
