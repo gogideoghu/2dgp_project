@@ -2,7 +2,7 @@ import unittest
 from types import SimpleNamespace
 import pico2d as p
 from unittest.mock import patch, Mock
-from tutorial import create_session
+from training import create_session
 
 
 class TutorialTests(unittest.TestCase):
@@ -57,6 +57,10 @@ class TutorialTests(unittest.TestCase):
         left, bottom, right, top = self.world.hazards[0]
         self.player.x, self.player.y = (left+right)/2, bottom
         position = self.player.x, self.player.y
+        self.player.dash_remaining = .02
+        self.world.update(self.combat)
+        self.assertEqual((self.combat.shield, self.combat.hazard_cooldown), (100, 0))
+        self.player.dash_remaining = 0.
         self.world.update(self.combat)
         self.world.update(self.combat)
         self.assertEqual((self.combat.hp, self.combat.shield), (50, 85))

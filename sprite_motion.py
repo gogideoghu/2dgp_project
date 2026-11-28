@@ -59,7 +59,7 @@ def offsets(point, pose, cosine, sine):
 
 
 def draw_pose(image, frame, reference, bounds, pivot, x, y, height, facing,
-              character, action, elapsed, grounded=True):
+              character, action, elapsed, grounded=True, opacity=255):
     """x/y is the world-space body anchor after camera and wall alignment."""
     pose = sample(character, action, elapsed, grounded)
     angle = math.radians(pose.arc)
@@ -70,7 +70,7 @@ def draw_pose(image, frame, reference, bounds, pivot, x, y, height, facing,
     wall_edge = (bounds[0]+bounds[2]-pivot[0])/reference
     hold = action in ('grapple_cast', 'grapple_pull', 'gauntlet_hold')
     vertices = (p.SDL_Vertex * len(points))()
-    white = p.SDL_Color(255, 255, 255, 255)
+    white = p.SDL_Color(255, 255, 255, opacity)
     for vertex, point in zip(vertices, points):
         px, py = point[:2]
         dx, dy = offsets(point, pose, cs, sn)

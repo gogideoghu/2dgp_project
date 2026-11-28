@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from typing import NamedTuple
 
 import settings as s
+from vessel_skills import SKILLS
 
 
 class Pose(NamedTuple):
@@ -123,6 +124,23 @@ TRACKS.update({
     'gauntlet_forward': track(s.GAUNTLET_FINISH_WINDUP, (0, (-4,-4,-8,-3,9)), (1, (5,1,10,9,14))),
     'gauntlet_back': track(s.GAUNTLET_FINISH_WINDUP, (0, (3,-5,7,2,-8)), (.5, (-2,3,-5,-2,18)), (1, (-5,-4,-12,-7,27))),
 })
+# Peak poses give each skill a distinct silhouette at its contact or release.
+for name, peak, at in (
+    ('guard_thrust', (4,-3,9,13,-6), .32),
+    ('counter_guard', (-3,-5,-4,4,18), .23),
+    ('rush_slash', (6,-4,10,9,-22), .47),
+    ('wire_spin', (3,4,5,11,26), .40),
+    ('piercing_dash', (6,-5,12,14,-7), .28),
+    ('shadow_cloak', (-3,-7,-6,-5,8), .58),
+    ('shadow_step', (5,-6,11,-4,13), .46),
+    ('execution_cut', (5,-4,9,12,-28), .60),
+    ('charge_orb', (2,2,5,11,-8), .36),
+    ('lightning_run', (6,-3,12,4,-14), .30),
+    ('overload', (0,5,-4,8,18), .64),
+):
+    TRACKS[name] = track(SKILLS[name].duration, (0, REST), (at*.6, (-2,-3,-4,-3,5)),
+                         (at, peak), (1, REST))
+
 for name in ('down', 'jump', 'forward', 'back'):
     end = TRACKS['gauntlet_' + name].keys[-1][1]
     TRACKS['gauntlet_' + name + '_end'] = track(s.GAUNTLET_FINISH_RECOVERY, (0, end), (.25, end), (1, REST))

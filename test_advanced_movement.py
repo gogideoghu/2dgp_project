@@ -107,6 +107,43 @@ class AdvancedMovementTests(unittest.TestCase):
             self.assertLess(player.vy, s.JUMP_SPEED - s.GRAVITY / 120, character.name)
             self.assertGreater(second_y, first_y, character.name)
 
+    def test_late_ledge_jump_preserves_the_air_jump_until_grace_expires(self):
+        for delay, free in ((.05, True), (.15, False)):
+            with self.subTest(delay=delay):
+                player = self.make()
+                player.world = World()
+                player.x, player.y = 1403, s.GROUND_Y + 140
+                self.press(player, p.SDLK_d)
+                self.advance(player, delay)
+                self.assertFalse(player.is_grounded)
+                self.press(player, p.SDLK_w)
+                self.advance(player, 1/120)
+                self.assertGreater(player.vy, 0)
+                self.assertEqual(player.air_jump_available, free)
+                self.assertEqual(player.stamina, player.max_stamina - int(not free))
+                if free:
+                    self.press(player, p.SDLK_w)
+                    self.advance(player, 1/120)
+                    self.assertFalse(player.air_jump_available)
+
+    def test_jump_tap_before_landing_is_consumed_once_or_expires(self):
+        for clearance, should_jump in ((16, True), (160, False)):
+            for surface in (s.GROUND_Y, s.GROUND_Y + 140):
+                with self.subTest(clearance=clearance, surface=surface):
+                    player = self.make()
+                    player.world = World()
+                    player.x = 1315 if surface > s.GROUND_Y else 550
+                    player.y, player.vy = surface + clearance, -300
+                    player.is_grounded = player.air_jump_available = False
+                    self.press(player, p.SDLK_w)
+                    player.handle_event(SimpleNamespace(type=p.SDL_KEYUP, key=p.SDLK_w))
+                    self.advance(player, .35)
+                    self.assertEqual(player.y > surface, should_jump)
+                    self.assertEqual(player.stamina, player.max_stamina)
+                    self.advance(player, 1.3)
+                    self.assertTrue(player.is_grounded)
+                    self.assertEqual(player.y, surface)
+
     def test_s_fast_falls_each_character_from_air_or_wall(self):
         for character in CHARACTERS:
             player = self.make()

@@ -32,10 +32,18 @@ class PlayerTarget:
         return self.body.get_bb()
 
     def hurt(self, damage, stun=HIT_STUN):
-        followup = ((damage == s.CHAIN_DASH_WALL_DAMAGE and self.boss.state == 'chain_dash')
-                    or (damage == s.CHAIN_SLAM_GRAB_DAMAGE and self.boss.chain_rise_target is self)
-                    or (self.boss.chain_slam_target is self and self.boss.state == 'slam'))
-        return bool(self.arena.receive_hit(self.boss, damage, stun, followup))
+        boss = self.boss
+        wall_impact = boss.state == 'chain_dash' and damage == s.CHAIN_DASH_WALL_DAMAGE
+        followup = (wall_impact or
+                    (damage == s.CHAIN_SLAM_GRAB_DAMAGE and boss.chain_rise_target is self) or
+                    (boss.chain_slam_target is self and boss.state == 'slam'))
+        # Skill data also drives the unlocked character. Tune only hits on the player.
+        finishing_hit = boss.state == 'gauntlet_finish' or followup
+        scale = s.BOSS_FOLLOWUP_DAMAGE_SCALE if finishing_hit else s.BOSS_SKILL_DAMAGE_SCALE
+        damage = max(1, round(damage * scale))
+        if wall_impact:
+            stun = min(stun, s.CHAIN_BOSS_WALL_STUN)
+        return bool(self.arena.receive_hit(boss, damage, stun, followup))
 
 
 class BossBody(Player):
@@ -43,7 +51,9 @@ class BossBody(Player):
         return True
 
 
-class CharacterBoss(Enemy, CharacterSkills):
+class BossEnemy(Enemy):
+    ignores_hit_stun = True
+
     def __init__(self, world, x, y, character):
         super().__init__(x, character + '_boss')
         self.hp = self.max_hp
@@ -52,6 +62,11 @@ class CharacterBoss(Enemy, CharacterSkills):
         self.actor.x, self.actor.y = x, y
         self.actor.is_grounded = True
         self.y = y
+
+
+class CharacterBoss(BossEnemy, CharacterSkills):
+    def __init__(self, world, x, y, character):
+        super().__init__(world, x, y, character)
         self.state = 'waiting'
         self.elapsed = 0.0
         self.player = self.actor
@@ -66,9 +81,11 @@ class CharacterBoss(Enemy, CharacterSkills):
         super().hurt(damage, stun)
         if not self.hp:
             self.cancel_chain_skills(clear_walls=True)
+            self.cancel_gauntlet()
 
-    def record_combat_action(self):
-        self.arena.record_combat_action()
+    def deal_damage(self, target, damage, *stun):
+        # The player's receive_hit path handles defenses and records shield or HP loss.
+        return target.hurt(damage, *stun)
 
     def spawn_effect(self, *args):
         self.arena.spawn_effect(*args)
@@ -86,7 +103,6 @@ class CharacterBoss(Enemy, CharacterSkills):
 
 
 class ChainBoss(CharacterBoss):
-    ignores_hit_stun = True
     max_hp = 450
 
     def __init__(self, world, x, y):
@@ -154,21 +170,25 @@ class ChainBoss(CharacterBoss):
                 self.choose_height()
                 self.phase('climb')
         elif self.state == 'skill_warning':
-            if self.elapsed >= s.CHAIN_BOSS_WARNING:
+            warning = (s.CHAIN_BOSS_COMBO_WARNING if self.pending == 'slam' and self.chain_rise_target
+                       else s.CHAIN_BOSS_WARNING)
+            if self.elapsed >= warning:
                 if self.pending == 'slam' and not a.is_grounded:
                     self.start_slam()
                 elif self.pending != 'slam' and self.start_chain_skill(a.character.skills.index(self.pending)):
                     pass
                 else:
+                    self.chain_rise_target = None
                     self.phase('skill_recovery')
         elif self.state in a.character.skills:
             duration = {'chain_rise': s.CHAIN_RISE_DURATION, 'chain_wall': s.CHAIN_WALL_CAST_DURATION,
                         'chain_dash': s.CHAIN_DASH_DURATION}[self.state]
             if self.elapsed >= duration:
-                if self.state == 'chain_rise' and self.chain_rise_target and self.skill_turn % 3:
+                if self.state == 'chain_rise' and self.chain_rise_target and self.skill_turn % 3 == 1:
                     self.pending = 'slam'
                     self.phase('skill_warning')
                 else:
+                    self.chain_rise_target = None
                     self.phase('skill_recovery')
         elif self.state == 'skill_recovery':
             if self.elapsed >= s.CHAIN_BOSS_RECOVERY:
@@ -190,7 +210,7 @@ class ChainBoss(CharacterBoss):
             if abs(center-a.x) > 240 and a.is_grounded and a.cooldown <= 0:
                 a.dash_requested = True
         elif self.state == 'windup':
-            if self.elapsed >= .65:
+            if self.elapsed >= .85:
                 a.jump_requested = True
                 a.facing = 1 if arena.player.x > a.x else -1
                 self.phase('leap')
@@ -208,7 +228,7 @@ class ChainBoss(CharacterBoss):
         elif self.state == 'slam':
             a.vy = -s.CHAIN_SLAM_SPEED
             a.wall_side = 0
-        elif self.state == 'slam_recovery' and self.elapsed > .8:
+        elif self.state == 'slam_recovery' and self.elapsed > 1.15:
             self.cycles += 1
             self.choose_height()
             self.phase('climb')
@@ -228,10 +248,12 @@ class ChainBoss(CharacterBoss):
 class GauntletBoss(CharacterBoss):
     max_hp = s.GAUNTLET_BOSS_HP
     weapon = WEAPON
+    grab_reach = s.GAUNTLET_BOSS_GRAB_REACH
 
     def __init__(self, world, x, y):
         super().__init__(world, x, y, 'gauntlet')
         self.finish_turn = 0
+        self.pending = None
 
     def get_bb(self):
         return self.actor.get_bb()
@@ -240,15 +262,10 @@ class GauntletBoss(CharacterBoss):
     def targets_player(self):
         return self.hp > 0 and self.state not in ('waiting', 'grabbed')
 
-    def hurt(self, damage, stun=0):
-        super().hurt(damage, stun)
-        if self.state in ('dead', 'stunned', 'hurt'):
-            self.cancel_gauntlet()
-
     def choose_action(self, distance):
         actor = self.actor
         actions = s.GAUNTLET_BOSS_ACTIONS
-        reach = {'attack': WEAPON.reach, 'gauntlet_grab': s.GAUNTLET_GRAB_REACH,
+        reach = {'attack': WEAPON.reach, 'gauntlet_grab': self.grab_reach,
                  'gauntlet_heavy': s.GAUNTLET_HEAVY_REACH,
                  'gauntlet_knee': s.GAUNTLET_KNEE_REACH+s.GAUNTLET_KNEE_SPEED*s.GAUNTLET_KNEE_WINDUP}
         for offset in range(len(actions)):
@@ -256,10 +273,10 @@ class GauntletBoss(CharacterBoss):
             skill = actions[index]
             if distance > reach[skill]:
                 continue
-            if skill == 'attack':
-                self.start_basic_attack()
-            elif not self.start_gauntlet(actor.character.skills.index(skill)):
+            if skill != 'attack' and self.skill_cooldowns[actor.character.skills.index(skill)] > 0:
                 continue
+            self.pending = skill
+            self.phase('windup')
             self.skill_turn = (index+1) % len(actions)
             return True
         return False
@@ -285,12 +302,20 @@ class GauntletBoss(CharacterBoss):
                     self.choose_action(abs(dx))
                 if self.state == 'idle' and abs(dx) > WEAPON.reach*.8:
                     actor.keys.add(p.SDLK_d if dx > 0 else p.SDLK_a)
+        elif self.state == 'windup' and self.elapsed >= s.GAUNTLET_BOSS_WARNING:
+            self.phase('idle')
+            if self.pending == 'attack':
+                self.start_basic_attack()
+            else:
+                self.start_gauntlet(actor.character.skills.index(self.pending))
         if self.state.startswith('gauntlet_'):
             if self.state == 'gauntlet_hold' and self.elapsed >= s.GAUNTLET_BOSS_HOLD:
                 finishes = s.GAUNTLET_BOSS_FINISHES
                 self.start_finish(finishes[self.finish_turn % len(finishes)])
                 self.finish_turn += 1
             self.step_gauntlet(dt)
+            if self.state == 'gauntlet_recovery' and self.grab_target:
+                self.release_grab()
             if self.state == 'idle':
                 self.next_decision = s.GAUNTLET_BOSS_PAUSE
         else:
@@ -307,4 +332,11 @@ class GauntletBoss(CharacterBoss):
         self.x, self.y, self.facing = actor.x, actor.y, actor.facing
 
     def draw_sprite(self, camera_x, camera_y):
+        if self.state == 'windup':
+            self.actor.draw(camera_x, camera_y, self.pending, 0., self.facing)
+            x, y = self.x-camera_x, self.y-camera_y+160
+            color = (255,106,88) if self.pending == 'gauntlet_grab' else (255,182,73)
+            p.draw_rectangle(x-4,y,x+4,y+17,*color,filled=True)
+            p.draw_rectangle(x-4,y-8,x+4,y-3,*color,filled=True)
+            return
         self.actor.draw(camera_x, camera_y, self.gauntlet_motion(), self.elapsed, self.facing)

@@ -3,9 +3,11 @@ from dataclasses import dataclass
 import math
 import pico2d as p
 import settings as s
+import ui_art as art
 from characters import atlas_frame, GROUND_SWINGS
 from sprite_motion import draw_pose
-from controls import handle_combat, SKILL_KEYS
+from controls import handle_combat, update_action_buffer, SKILL_KEYS
+from vessel_skills import VesselSkills, SKILLS
 from gauntlet import GauntletSkills, advance_throw
 
 
@@ -23,11 +25,11 @@ class Weapon:
 
 WEAPON = Weapon()
 ATTACK_DURATION = s.ATTACK_ANIMATION_DURATION
+OUT_OF_COMBAT_DELAY = 4.0
 MAX_HP = 50
 PARRY_WINDOW, PARRY_RECOVERY = s.PARRY_WINDOW, s.PARRY_RECOVERY
 PARRY_SUCCESS_DURATION = .24
 HIT_STUN, HIT_INVULNERABILITY = .18, .55
-DASH_INVULNERABILITY = .10
 ENEMY_DAMAGE, ENEMY_HP = 15, 75
 MELEE_DISPLAY_HEIGHT = 150
 # Bottom-left crops include the planted foot throughout the walk cycle.
@@ -73,11 +75,13 @@ class Enemy:
     def __init__(self, x, kind):
         self.x, self.y, self.kind = x, s.GROUND_Y, kind
         self.hp = ENEMY_HP
+        self.hit_flash, self.hp_before_hit = 0., self.hp
         self.state, self.timer = 'idle', 0.0
         self.facing = -1
         self.hit = False
         self.fall_speed = None
         self.animation_time = 0.0
+        self.reacquire_delay = 0.
         self.grabbed_by = self.throw_velocity = None
 
     @property
@@ -88,6 +92,8 @@ class Enemy:
         return self.x - 23, self.y, self.x + 23, self.y + 110
 
     def hurt(self, damage, stun=0.0):
+        if self.hp > 0 and damage > 0:
+            self.hit_flash, self.hp_before_hit = .32, self.hp
         self.hp = max(0, self.hp - damage)
         if self.hp == 0:
             self.state, self.timer = 'dead', 0.0
@@ -179,13 +185,21 @@ class Enemy:
             if self.timer <= 0:
                 self.set_state('idle')
             return
+        if arena.cloak > 0 or arena.state == 'shadow_step':
+            self.reacquire_delay = .42
+            self.set_state('idle')
+            return
+        if self.reacquire_delay > 0:
+            self.reacquire_delay -= dt
+            return
         if self.state == 'windup':
             if self.timer <= 0:
                 self.set_state('attack', .12)
                 self.hit = False
                 if self.kind == 'ranged':
                     muzzle_x, muzzle_y = self.muzzle_position()
-                    arena.projectiles.append([muzzle_x, muzzle_y, self.facing * 330])
+                    if not arena.blocked(self.x, muzzle_x, muzzle_y-5, muzzle_y+5):
+                        arena.projectiles.append([muzzle_x, muzzle_y, self.facing * 330])
                     # The attack sheet already includes a correctly oriented flash.
             return
         if self.state == 'attack':
@@ -196,6 +210,9 @@ class Enemy:
             if self.state == 'attack' and self.timer <= 0:
                 self.set_state('recover', .65)
             return
+        self.choose_action(dt, arena)
+
+    def choose_action(self, dt, arena):
         distance = arena.player.x - self.x
         self.facing = 1 if distance >= 0 else -1
         reach = 380 if self.kind == 'ranged' else 75
@@ -233,14 +250,13 @@ class CharacterSkills(GauntletSkills):
         if self.player.character.name == 'gauntlet':
             self.next_offhand = not self.next_offhand
         self.hit_targets.clear()
-        self.record_combat_action()
 
     def attack_active(self):
         return self.state == 'attack' and self.weapon.windup <= self.elapsed < self.weapon.windup + self.weapon.active
 
     def step_basic_attack(self):
         if self.attack_active():
-            self.strike(self.weapon.reach, self.weapon.damage)
+            self.strike(self.weapon.reach, self.weapon.damage + 18 * getattr(self, 'ambush', False))
 
     def forward_targets(self, reach):
         x, y = self.player.x, self.player.y
@@ -252,7 +268,7 @@ class CharacterSkills(GauntletSkills):
         for enemy in self.forward_targets(reach):
             if enemy not in self.hit_targets:
                 self.hit_targets.add(enemy)
-                enemy.hurt(damage)
+                self.deal_damage(enemy, damage)
                 self.spawn_effect(enemy.x, enemy.y+60, 0, 120, .18)
 
     def start_chain_skill(self, slot):
@@ -282,14 +298,12 @@ class CharacterSkills(GauntletSkills):
             self.skill_cooldowns[slot] = s.CHAIN_WALL_COOLDOWN
         else:
             return False
-        self.record_combat_action()
         self.message = {'chain_rise': 'CHAIN RISE!', 'chain_dash': 'CHAIN DASH!',
                         'chain_wall': 'CHAIN WALL!'}[skill]
         return True
 
 
     def start_slam(self):
-        self.record_combat_action()
         self.hit_targets.clear()
         self.state, self.elapsed = 'slam', 0.0
         self.player.wall_side = self.player.air_boost = 0
@@ -317,7 +331,7 @@ class CharacterSkills(GauntletSkills):
         self.impact_timer = .25
         for enemy in self.enemies:
             if enemy.hp and overlaps(self.impact_box, enemy.get_bb()) and not self.blocked(x, enemy.x, y+1, y+95):
-                enemy.hurt(s.CHAIN_SLAM_DAMAGE)
+                self.deal_damage(enemy, s.CHAIN_SLAM_DAMAGE)
                 self.spawn_effect(enemy.x, enemy.y + 55, 1, 150, .22)
         if self.state == 'slam':
             self.state, self.elapsed = 'slam_recovery', 0.0
@@ -401,7 +415,7 @@ class CharacterSkills(GauntletSkills):
         impact = forward_box(self.player.x, self.player.y, self.attack_facing, s.CHAIN_WALL_REACH)
         for enemy in self.enemies:
             if enemy.hp and overlaps(impact, enemy.get_bb()) and not self.blocked(self.player.x, enemy.x, self.player.y+20, self.player.y+115):
-                enemy.hurt(s.CHAIN_WALL_DAMAGE, .25)
+                self.deal_damage(enemy, s.CHAIN_WALL_DAMAGE, .25)
         return True
 
     def chain_wall_collision(self, enemy, old_x, new_x):
@@ -451,7 +465,7 @@ class CharacterSkills(GauntletSkills):
                     if enemy in self.hit_targets or self.blocked(self.player.x, enemy.x, self.player.y+20,self.player.y+115):
                         continue
                     self.hit_targets.add(enemy)
-                    if enemy.hurt(s.CHAIN_RISE_DAMAGE, s.CHAIN_RISE_DURATION) is False or enemy.ignores_hit_stun:
+                    if self.deal_damage(enemy, s.CHAIN_RISE_DAMAGE, s.CHAIN_RISE_DURATION) is False or enemy.ignores_hit_stun:
                         break
                     self.chain_rise_target = enemy
                     break
@@ -472,7 +486,7 @@ class CharacterSkills(GauntletSkills):
                     if enemy in self.hit_targets:
                         continue
                     self.hit_targets.add(enemy)
-                    if enemy.hurt(s.CHAIN_SLAM_GRAB_DAMAGE, .1) is False or enemy.ignores_hit_stun:
+                    if self.deal_damage(enemy, s.CHAIN_SLAM_GRAB_DAMAGE, .1) is False or enemy.ignores_hit_stun:
                         break
                     self.chain_slam_target = enemy
                     break
@@ -490,7 +504,7 @@ class CharacterSkills(GauntletSkills):
         for enemy in self.enemies:
             if enemy.hp and enemy not in self.chain_dash_targets and overlaps(hitbox, enemy.get_bb()) and not self.blocked(self.player.x, enemy.x, self.player.y+20, self.player.y+115):
                 self.chain_dash_targets.add(enemy)
-                if enemy.hurt(s.CHAIN_DASH_DAMAGE, .12) is False or enemy.ignores_hit_stun:
+                if self.deal_damage(enemy, s.CHAIN_DASH_DAMAGE, .12) is False or enemy.ignores_hit_stun:
                     continue
                 self.chain_pushes.append({'enemy': enemy, 'direction': self.attack_facing, 'wall_hit': False})
         for push in self.chain_pushes[:]:
@@ -501,7 +515,7 @@ class CharacterSkills(GauntletSkills):
             old_x = enemy.x
             enemy.x += push['direction'] * s.CHAIN_DASH_PUSH_SPEED * dt
             if self.chain_wall_collision(enemy, old_x, enemy.x):
-                enemy.hurt(s.CHAIN_DASH_WALL_DAMAGE, s.CHAIN_DASH_WALL_STUN)
+                self.deal_damage(enemy, s.CHAIN_DASH_WALL_DAMAGE, s.CHAIN_DASH_WALL_STUN)
                 push['wall_hit'] = True
                 self.spawn_effect(enemy.x, enemy.y + 55, 1, 155, .22)
             else:
@@ -536,20 +550,22 @@ class CharacterSkills(GauntletSkills):
             wall['bounds'] = new
 
 
-class Combat(CharacterSkills):
+class Combat(CharacterSkills, VesselSkills):
     _effects_image = None
     _grapple_hook_image = None
     _chain_wall_image = None
 
-    def __init__(self, player):
+    def __init__(self, player, play_sound=None):
         self.player = player
+        self.play_sound = play_sound
         self.weapon = WEAPON
         self.swing_indices = {}
         self.ground_swing = None
         self.hp = self.max_hp
         self.shield = float(self.max_shield)
         self.hazard_cooldown = 0.0
-        self.record_combat_action()
+        self.quiet_time = OUT_OF_COMBAT_DELAY
+        self.recovery_time = 0.0
         self.state, self.elapsed = 'idle', 0.0
         self.invulnerable = 0.0
         self.parry_success_timer = 0.0
@@ -558,7 +574,7 @@ class Combat(CharacterSkills):
         self.attack_facing = 1
         self.hit_targets = set()
         self.enemies = [Enemy(930, 'melee'), Enemy(240, 'ranged')]
-        self.projectiles = []
+        self.projectiles = []  # Enemy shots: [x, y, vx] with optional attack-specific damage.
         self.effects = []
         self.impact_box = None
         self.impact_timer = 0.0
@@ -568,6 +584,7 @@ class Combat(CharacterSkills):
         self.grapple = None
         self.grabbed_by = self.throw_velocity = None
         self.init_skills()
+        self.reset_vessel_skills()
         self.message = 'U: attack   I/J/K: skills   SPACE: parry   SHIFT: dash   R: restart'
 
     @property
@@ -577,7 +594,10 @@ class Combat(CharacterSkills):
         return 'parry_success' if self.state == 'idle' and self.parry_success_timer > 0 else self.gauntlet_motion()
 
     def start_basic_attack(self):
+        self.begin_shadow_attack()
         super().start_basic_attack()
+        if self.play_sound:
+            self.play_sound('swing')
         name = self.player.character.name
         self.ground_swing = None
         if self.player.is_grounded and name in GROUND_SWINGS:
@@ -596,29 +616,40 @@ class Combat(CharacterSkills):
     def max_shield(self):
         return self.player.character.max_shield
 
-    def record_combat_action(self):
+    def deal_damage(self, target, damage, *stun):
+        hp_before = target.hp
+        result = target.hurt(damage, *stun)
+        if target.hp < hp_before:
+            self.record_damage()
+            if self.play_sound:
+                self.play_sound('hit' if target.hp else 'defeat')
+        return result
+
+    def record_damage(self):
         self.quiet_time = 0.0
         self.recovery_time = 0.0
 
     def is_out_of_combat(self):
-        return self.quiet_time >= 4.0 and not any(enemy.targets_player for enemy in self.enemies)
+        return self.quiet_time >= OUT_OF_COMBAT_DELAY and not any(enemy.targets_player for enemy in self.enemies)
 
     def take_damage(self, amount):
-        if amount <= 0 or self.hp <= 0:
-            return
+        if amount <= 0 or self.hp <= 0 or self.player.dash_remaining > 0:
+            return False
         absorbed = min(self.shield, amount)
         self.shield -= absorbed
         self.hp = max(0, self.hp - (amount - absorbed))
-        self.record_combat_action()
+        self.record_damage()
         if self.hp == 0:
+            self.reset_vessel_skills()
             self.state, self.elapsed = 'dead', 0.0
             self.clear_gauntlet_control()
             self.cancel_grapple()
             self.cancel_chain_skills(clear_walls=True)
+        return True
 
     def update_recovery(self, dt):
         self.quiet_time += dt
-        active = min(dt, self.quiet_time - 4.0)
+        active = min(dt, self.quiet_time - OUT_OF_COMBAT_DELAY)
         if active <= 0 or not self.hp or self.shield >= self.max_shield:
             return
         if not self.is_out_of_combat():
@@ -631,6 +662,7 @@ class Combat(CharacterSkills):
             active -= span
 
     def equip_character(self, character):
+        self.reset_vessel_skills()
         self.clear_gauntlet_control()
         self.cancel_grapple()
         self.cancel_chain_skills(clear_walls=True)
@@ -655,7 +687,6 @@ class Combat(CharacterSkills):
         if not self.player.spend_stamina():
             self.parry_waiting = True
             return False
-        self.record_combat_action()
         self.state, self.elapsed = 'parry', 0.0
         self.attack_facing = self.player.facing
         self.parry_waiting = self.parry_rewarded = False
@@ -683,6 +714,8 @@ class Combat(CharacterSkills):
         skill = self.player.character.skills[slot]
         if skill is None or self.skill_cooldowns[slot] > 0:
             return False
+        if skill in SKILLS:
+            return self.start_vessel_skill(skill, slot)
         if skill == 'grapple':
             self.attack_facing = self.player.facing
             source_x, source_y = self.grapple_source(self.attack_facing)
@@ -691,7 +724,6 @@ class Combat(CharacterSkills):
                 'direction': self.attack_facing, 'distance': 0.0,
                 'timer': s.TAIL_GRAPPLE_DURATION, 'target': None,
             }
-            self.record_combat_action()
             self.skill_cooldowns[slot] = s.TAIL_GRAPPLE_COOLDOWN
             self.state, self.elapsed = 'grapple_cast', 0.0
             self.message = 'GRAPPLE: attach to an enemy or wall. I: cancel'
@@ -736,12 +768,18 @@ class Combat(CharacterSkills):
             # can be used as the anchor point.
             for enemy in self.enemies:
                 if enemy.hp and abs(enemy.x - grapple['x']) <= s.TAIL_GRAPPLE_HIT_RADIUS and abs(enemy.y + 55 - grapple['y']) <= 90:
-                    enemy.hurt(s.TAIL_GRAPPLE_DAMAGE, s.TAIL_GRAPPLE_STUN)
+                    self.deal_damage(enemy, s.TAIL_GRAPPLE_DAMAGE, s.TAIL_GRAPPLE_STUN)
                     self.spawn_effect(enemy.x, enemy.y + 55, 4, 105, .16)
                     self.message = 'GRAPPLE HIT!'
                     self.attach_grapple(enemy.x, enemy.y + 55, enemy)
                     return
             if self.player.world:
+                for ax, ay in self.player.world.anchors:
+                    if (min(previous_x, grapple['x'])-8 <= ax <= max(previous_x, grapple['x'])+8
+                            and abs(ay-grapple['y']) <= 22
+                            and not self.blocked(previous_x, ax, ay-2, ay+2)):
+                        self.attach_grapple(ax, ay)
+                        return
                 for left, bottom, right, top in self.player.world.walls:
                     hit_x = left if grapple['direction'] > 0 else right
                     crossed = ((previous_x <= hit_x <= grapple['x']) if grapple['direction'] > 0
@@ -792,6 +830,18 @@ class Combat(CharacterSkills):
             self.remove_chain_wall(wall)
             self.spawn_effect(edge, max(bottom, min(y+55, top)), 1, 120, .2)
 
+    def strike(self, reach, damage):
+        super().strike(reach, damage)
+        world = self.player.world
+        if self.state == 'gauntlet_heavy' and world and world.fragile_wall:
+            wall = world.fragile_wall
+            box = forward_box(self.player.x, self.player.y, self.attack_facing, reach)
+            edge = wall[0] if self.attack_facing > 0 else wall[2]
+            if overlaps(box, wall) and not self.blocked(self.player.x, edge, box[1], box[3]):
+                world.walls = tuple(w for w in world.walls if w != wall)
+                world.fragile_wall = None
+                self.spawn_effect(edge, self.player.y+58, 1, 136, .22)
+
     def spawn_chain_wall(self):
         self.break_owned_walls(forward_box(self.player.x, self.player.y,
                                            self.attack_facing, s.CHAIN_WALL_REACH))
@@ -817,24 +867,29 @@ class Combat(CharacterSkills):
                 self.break_owned_walls(self.impact_box)
 
     def deflect_hit(self, enemy=None, followup=False):
-        if self.hp == 0 or (self.invulnerable > 0 and not followup):
+        if self.hp == 0 or self.player.dash_remaining > 0 or (self.invulnerable > 0 and not followup):
             return True
-        if self.state == 'parry' and self.elapsed < PARRY_WINDOW:
+        if self.state == 'shadow_step':
+            return True
+        counter = self.state == 'counter_guard' and self.elapsed < .40
+        if counter or (self.state == 'parry' and self.elapsed < PARRY_WINDOW):
             self.state, self.elapsed = 'idle', 0.0
             self.parry_success_timer = PARRY_SUCCESS_DURATION
+            if self.play_sound:
+                self.play_sound('parry')
             self.invulnerable = .15
             self.message = 'PARRY! Counterattack now.'
-            if not self.parry_rewarded:
+            if not counter and not self.parry_rewarded:
                 self.player.restore_stamina()
                 self.parry_rewarded = True
             if enemy:
                 if isinstance(enemy, CharacterSkills):
                     enemy.cancel_chain_skills()
                     enemy.cancel_gauntlet()
-                enemy.state, enemy.timer = 'stunned', .9
+                enemy.state, enemy.timer = 'stunned', 1.45 if counter else .9
                 self.spawn_effect(self.player.x, self.player.y + 70, 4, 140, .20)
             return True
-        return self.player.dash_remaining > s.DASH_DURATION - DASH_INVULNERABILITY
+        return False
 
     def receive_hit(self, enemy=None, damage=ENEMY_DAMAGE, stun=HIT_STUN, followup=False):
         if self.deflect_hit(enemy, followup):
@@ -843,6 +898,7 @@ class Combat(CharacterSkills):
             self.grabbed_by.cancel_gauntlet()
         self.cancel_gauntlet()
         self.cancel_chain_skills()
+        self.cloak = 0.
         self.take_damage(max(1, damage - self.weapon.defense))
         self.state, self.elapsed = ('dead' if self.hp == 0 else 'hurt'), 0.0
         if self.grabbed_by:
@@ -858,6 +914,7 @@ class Combat(CharacterSkills):
 
     def update(self, dt):
         if self.skill_world is not self.player.world:
+            self.reset_vessel_skills()
             if self.grab_world is not self.player.world:
                 self.cancel_gauntlet()
             self.throw_velocity = None
@@ -870,6 +927,9 @@ class Combat(CharacterSkills):
                                 or not self.grabbed_by.state.startswith('gauntlet_')):
             self.grabbed_by.cancel_gauntlet()
         self.update_recovery(dt)
+        self.update_fields(dt)
+        if self.player.world:
+            self.player.world.update_sensor(self.cloak > 0, self.player.get_bb())
         self.update_chain_walls(dt)
         self.hazard_cooldown = max(0, self.hazard_cooldown - dt)
         self.elapsed += dt
@@ -890,16 +950,18 @@ class Combat(CharacterSkills):
                     'chain_wall': s.CHAIN_WALL_CAST_DURATION}
         if self.state in duration and self.elapsed >= duration[self.state]:
             self.state, self.elapsed = 'idle', 0.0
+        update_action_buffer(self, dt)
         if p.SDLK_SPACE not in self.player.keys:
             self.parry_waiting = False
         if self.state != 'idle':
-            self.player.dash_requested = False
+            self.player.dash_requested = self.player.dash_waiting = False
         original_x, original_y = self.player.x, self.player.y
         keys = self.player.keys.copy()
         if self.state in ('parry', 'hurt', 'dead', 'slam', 'slam_recovery', 'grapple_cast', 'grapple_pull',
                           'chain_rise', 'chain_dash', 'chain_wall'):
             self.player.keys.difference_update((p.SDLK_a, p.SDLK_d))
-            self.player.jump_requested = False
+            self.player.jump_requested = self.player.jump_waiting = False
+            self.player.landing_jump_buffer = 0.
             self.player.fast_fall_requested = False
         if self.state == 'slam':
             self.player.vy = min(self.player.vy, -s.CHAIN_SLAM_SPEED)
@@ -909,6 +971,9 @@ class Combat(CharacterSkills):
             self.player.cooldown = max(0., self.player.cooldown-dt)
             if self.throw_velocity is not None:
                 advance_throw(self.player, self, self.player.world, dt)
+        elif self.state in SKILLS:
+            self.skill_movement(dt)
+            self.step_vessel_skill(original_x)
         elif self.state.startswith('gauntlet_'):
             self.step_gauntlet(dt)
         else:
@@ -925,6 +990,7 @@ class Combat(CharacterSkills):
         self.step_basic_attack()
         self.check_wall_impact(wall_action)
         for enemy in self.enemies:
+            enemy.hit_flash = max(0., enemy.hit_flash-dt)
             if enemy.grabbed_by:
                 enemy.animation_time += dt
                 continue
@@ -940,15 +1006,18 @@ class Combat(CharacterSkills):
                 self.projectiles.remove(shot)
                 continue
             if overlaps((shot[0]-8, shot[1]-5, shot[0]+8, shot[1]+5), self.player.get_bb()):
-                self.receive_hit()
+                self.receive_hit(damage=shot[3] if len(shot) > 3 else ENEMY_DAMAGE)
                 self.projectiles.remove(shot)
             elif shot[0] < 0 or shot[0] > (self.player.world.width if self.player.world else s.WIDTH):
                 self.projectiles.remove(shot)
 
-    def draw(self, font, camera_x=0, camera_y=0):
+    def draw(self, font, camera_x=0, camera_y=0, *, campaign=False):
         def rectangle(left, bottom, right, top, *args, **kwargs):
             p.draw_rectangle(left-camera_x, bottom-camera_y, right-camera_x, top-camera_y, *args, **kwargs)
         for enemy in self.enemies:
+            if (enemy.x < camera_x-200 or enemy.x > camera_x+s.WIDTH+200
+                    or enemy.y < camera_y-250 or enemy.y > camera_y+s.HEIGHT+60):
+                continue
             if not enemy.hp:
                 if (enemy.kind in ('melee', 'ranged') and enemy.state == 'dead'
                         and enemy.animation_time < ENEMY_DEFEAT_DURATION):
@@ -957,14 +1026,25 @@ class Combat(CharacterSkills):
             color = (240, 170, 60) if enemy.state == 'windup' else (155, 65, 70)
             if enemy.state in ('hurt', 'stunned'):
                 color = (160, 180, 240)
-            if enemy.kind in ('melee', 'ranged', 'chain_boss', 'gauntlet_boss'):
+            if enemy.kind in ('melee', 'ranged') or enemy.kind.endswith('_boss'):
                 enemy.draw_sprite(camera_x, camera_y)
             else:
                 rectangle(*enemy.get_bb(), *color, filled=True)
-            rectangle(enemy.x-25, enemy.y+125, enemy.x-25+50*enemy.hp/getattr(enemy, 'max_hp', ENEMY_HP), enemy.y+131, 220, 70, 70, filled=True)
-            font.draw(enemy.x-30-camera_x, enemy.y+148-camera_y, enemy.kind, (230, 230, 230))
-        for x, y, _ in self.projectiles:
-            rectangle(x-8, y-5, x+8, y+5, 240, 180, 60, filled=True)
+            if not campaign or (not enemy.kind.endswith('_boss') and enemy.hp < ENEMY_HP):
+                left, y = enemy.x-28, enemy.y+139
+                maximum = getattr(enemy, 'max_hp', ENEMY_HP)
+                rectangle(left-1,y-1,left+57,y+5,25,22,27,filled=True)
+                if enemy.hit_flash:
+                    rectangle(left,y,left+56*enemy.hp_before_hit/maximum,y+4,255,213,151,filled=True)
+                rectangle(left,y,left+56*enemy.hp/maximum,y+4,219,87,73,filled=True)
+            if not campaign:
+                font.draw(enemy.x-30-camera_x, enemy.y+158-camera_y, enemy.kind, (230, 230, 230))
+        self.draw_vessel_skills(camera_x, camera_y)
+        for x, y, vx, *_ in self.projectiles:
+            tail = x - math.copysign(23, vx)
+            rectangle(min(x,tail),y-2,max(x,tail),y+2,210,108,54,filled=True)
+            rectangle(x-8,y-4,x+8,y+4,250,187,87,filled=True)
+            rectangle(x-4,y-1,x+4,y+1,255,240,187,filled=True)
         if self.effects:
             if Combat._effects_image is None:
                 Combat._effects_image = p.load_image(str(s.IMAGE_PATH.parent / 'combat_effects.png'))
@@ -998,11 +1078,19 @@ class Combat(CharacterSkills):
         gauge_width = self.player.max_stamina * 15 - 2
         self.player.draw_stamina_gauge(self.player.x-camera_x-gauge_width/2,
                                        self.player.y-camera_y-14, 13, 5)
-        for y, value, maximum, color in ((85, self.hp, self.max_hp, (210, 55, 55)),
-                                         (73, self.shield, self.max_shield, (65, 150, 235))):
+        offset = 578 if campaign else 0
+        art.panel(6,43+offset,383,130+offset,'hud')
+        for y, value, maximum, color in ((106, self.hp, self.max_hp, (210, 55, 55)),
+                                         (83, self.shield, self.max_shield, (65, 150, 235))):
+            y += offset
             p.draw_rectangle(20, y, 220, y+8, 55, 55, 60, filled=True)
             if value > 0:
                 p.draw_rectangle(20, y, 20+200*value/maximum, y+8, *color, filled=True)
-        self.player.draw_stamina_gauge(20, 61, 18, 7)
-        font.draw(20, 45, f'HP {self.hp:.0f}/{self.max_hp}   Shield {self.shield:.0f}/{self.max_shield}   Stamina {self.player.stamina}/{self.player.max_stamina}   {self.state.upper()}', (240, 240, 240))
-        font.draw(20, 20, self.message, (230, 230, 230))
+        self.player.draw_stamina_gauge(20, 61+offset, 18, 7)
+        font.draw(232,110+offset,f'HP   {self.hp:.0f}/{self.max_hp}',art.IVORY)
+        font.draw(232,87+offset,f'실드   {self.shield:.0f}/{self.max_shield}',art.IVORY)
+        font.draw(232,64+offset,f'스태미나  {self.player.stamina}/{self.player.max_stamina}',art.MUTED)
+        if self.state != 'idle' and not campaign:
+            font.draw(22,146,self.state.replace('_',' ').upper(),art.BRASS)
+        if self.message and not campaign:
+            font.draw(20,19,self.message,art.IVORY)

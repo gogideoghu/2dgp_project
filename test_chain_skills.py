@@ -34,11 +34,11 @@ class ChainSkillTests(unittest.TestCase):
         boss = ChainBoss(self.player.world, self.player.x-110, self.player.y)
         self.combat.enemies = [boss]
         self.boss_cast(boss, 'chain_wall')
-        self.assertEqual(self.combat.shield, 75-s.CHAIN_WALL_DAMAGE)
+        self.assertEqual(self.combat.shield, 75-16)
         self.advance(.65)
         self.boss_cast(boss, 'chain_dash')
         self.advance(.24)
-        self.assertLess(self.combat.hp, 50)
+        self.assertEqual((self.combat.hp, self.combat.shield), (50, 75-16-13-16))
         self.assertEqual(self.combat.state, 'hurt')
         boss.hurt(boss.hp)
         self.assertFalse(self.player.world.chain_walls)

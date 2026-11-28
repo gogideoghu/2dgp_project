@@ -3,6 +3,23 @@ import pico2d as p
 import settings as s
 from characters import CHARACTERS, FRAME_SIZE, BODY_ANCHOR
 from controls import clear_input
+import ui_art as art
+
+
+# Stable display labels for the skill IDs stored by the combat system.
+SKILL_NAMES = {
+    'guard_thrust':'가드 브레이크 찌르기', 'counter_guard':'반격 자세', 'rush_slash':'돌진 베기',
+    'chain_rise':'메이스 상승 공격', 'chain_wall':'지면 강타 · 벽 생성', 'chain_dash':'돌진 압박',
+    'grapple':'갈고리 사슬', 'wire_spin':'와이어 스핀', 'piercing_dash':'관통 돌진',
+    'gauntlet_grab':'적 붙잡기', 'gauntlet_knee':'대시 니킥', 'gauntlet_heavy':'강타',
+    'charge_orb':'전기 구체', 'lightning_run':'번개 질주', 'overload':'전력 폭주',
+    'shadow_cloak':'그림자 은신', 'shadow_step':'섀도우 스텝', 'execution_cut':'처형 베기',
+}
+
+
+def row_bounds(index):
+    bottom = 430-index*54
+    return 810,bottom,1170,bottom+52
 
 
 class Inventory:
@@ -27,11 +44,20 @@ class Inventory:
         if self.is_open:
             selection = None
             if event.type == p.SDL_KEYDOWN and not getattr(event, 'repeat', False):
-                selection = {p.SDLK_1 + index: index for index in range(len(self.characters))}.get(event.key)
+                if event.key in (p.SDLK_UP, p.SDLK_DOWN):
+                    if len(self.characters) > 1:
+                        current = self.characters.index(player.character)
+                        step = 1 if event.key == p.SDLK_DOWN else -1
+                        selection = (current + step) % len(self.characters)
+                else:
+                    number = event.key - p.SDLK_1
+                    if 0 <= number < len(self.characters):
+                        selection = number
             if event.type == p.SDL_MOUSEBUTTONDOWN and event.button == p.SDL_BUTTON_LEFT:
                 y = s.HEIGHT - 1 - event.y
                 for index in range(len(self.characters)):
-                    if 810 <= event.x <= 1170 and 430-index*54 <= y <= 482-index*54:
+                    l,b,r,t = row_bounds(index)
+                    if l <= event.x <= r and b <= y <= t:
                         selection = index
             if selection is not None and combat is not None:
                 combat.try_equip_character(self.characters[selection])
@@ -40,48 +66,61 @@ class Inventory:
             return True
         return False
 
-    def draw(self, player, combat, font):
+    def draw(self, player, combat, font, title_font=None):
         if not self.is_open:
-            font.draw(1030, 27, '[TAB] Inventory', (230, 230, 230))
+            art.panel(1042,10,1267,46)
+            font.draw(1070,28,'Tab    캐릭터 교체',art.IVORY)
             return
-        def box(x1, y1, x2, y2, color):
-            p.draw_rectangle(x1, y1, x2, y2, *color, filled=True)
-        def text(x, y, value, color=(220, 226, 235)):
-            font.draw(x, y, value, color)
 
-        box(65, 75, 1215, 650, (20, 26, 36))
-        p.draw_rectangle(65, 75, 1215, 650, 126, 146, 165)
-        text(90, 618, 'VESSEL / INVENTORY', (235, 203, 133))
-        text(875, 618, 'TAB / ESC : Close')
-        text(90, 584, f'Game paused - click a character or press 1-{len(self.characters)}', (149, 163, 182))
-        for left, right in ((90, 360), (380, 770), (790, 1190)):
-            box(left, 145, right, 555, (30, 39, 52))
-        text(110, 526, 'CHARACTER')
-        height = 240
-        _, frame, reference = player.character.sprite('idle')
-        scale = height / reference
-        size = FRAME_SIZE * scale
-        center_y = 245 + (FRAME_SIZE / 2 - BODY_ANCHOR[1]) * scale
-        player.images['idle'].clip_composite_draw(*frame, 0, '', 225, center_y, size, size)
-        text(110, 205, 'Current appearance')
-        text(400, 526, 'EQUIPPED')
-        text(400, 482, 'ARMOR', (235, 203, 133))
-        text(400, 450, f'{player.character.name}   HP {combat.hp:.0f}/{combat.max_hp}   Shield {combat.shield:.0f}/{combat.max_shield}   Stamina {player.stamina}/{player.max_stamina}')
-        text(400, 418, f'Move speed {player.character.speed:g} px/s', (149, 163, 182))
-        text(400, 368, 'WEAPON', (235, 203, 133))
+        title = title_font or font
+        art.texture('armory').draw(s.WIDTH/2,s.HEIGHT/2,s.WIDTH,s.HEIGHT)
+        character = player.character
+        _,frame,reference = character.sprite('idle')
+        _,_,width,height = character.content_bounds(frame)
+        scale = min(307/reference,350/width,354/height)
+        size = FRAME_SIZE*scale
+        center_y = 199+(FRAME_SIZE/2-BODY_ANCHOR[1])*scale
+        player.images['idle'].clip_composite_draw(*frame,0,'',238,center_y,size,size)
+        art.panel(75,60,384,120,'hud')
+        title.draw(102,90,character.name.upper(),art.IVORY)
+        font.draw(296,89,'장착 중',art.CRYSTAL)
+
+        title.draw(454,625,'캐릭터 교체',art.IVORY)
+        font.draw(1020,625,'Tab / Esc    닫기',art.MUTED)
+        art.divider(441,1180,582)
+        font.draw(454,536,'장착 능력치',art.BRASS)
+        rows = (('체력',f'{combat.hp:.0f} / {combat.max_hp}'),
+                ('실드',f'{combat.shield:.0f} / {combat.max_shield}'),
+                ('스태미나',f'{player.stamina} / {player.max_stamina}'),
+                ('이동 속도',f'{character.speed:g}'))
+        for i,(label,value) in enumerate(rows):
+            y = 489-i*34
+            font.draw(454,y,label,art.MUTED)
+            font.draw(650,y,value,art.IVORY)
+        art.divider(449,766,353)
+        font.draw(454,320,'전투 스킬',art.BRASS)
+        for i,(key,skill) in enumerate(zip('IJK',character.skills)):
+            y = 272-i*43
+            art.panel(453,y-16,495,y+16)
+            font.draw(470,y,key,art.BRASS)
+            font.draw(510,y,SKILL_NAMES.get(skill,skill or '미등록'),art.IVORY)
+
+        font.draw(815,536,f'보유 캐릭터    {len(self.characters)} / {len(CHARACTERS)}',art.BRASS)
+        locked = [c for c in CHARACTERS if c not in self.characters]
+        for i,c in enumerate((*self.characters,*locked)):
+            l,b,r,t = row_bounds(i)
+            active = c == character
+            available = i < len(self.characters)
+            art.panel(l,b,r,t,'selected' if active else 'iron')
+            if available:
+                art.portrait(CHARACTERS.index(c),l+40,b+26,43)
+            font.draw(l+80,b+26,c.name.upper(),art.IVORY if available else art.MUTED)
+            tag = '장착' if active else str(i+1) if available else '미해금'
+            font.draw(r-66,b+26,tag,art.CRYSTAL if active else art.MUTED)
         weapon = combat.weapon
-        text(400, 336, weapon.name)
-        text(400, 304, f'Attack {weapon.damage}   Defense {weapon.defense}')
-        text(400, 272, f'Speed  {weapon.attacks_per_second:g} attacks/s')
-        text(400, 240, f'Range  {weapon.reach:g} px')
-        for key, skill, y in zip('IJK', player.character.skills, (210, 186, 162)):
-            text(400, y, f'{key}: {skill or "Empty"}', (149, 163, 182))
-        text(810, 526, 'STORAGE')
-        text(810, 491, 'SELECT CHARACTER', (149, 163, 182))
-        for index, character in enumerate(self.characters):
-            y = 430 - index * 54
-            selected = character == player.character
-            box(810, y, 1170, y + 52, (57, 67, 78) if selected else (21, 29, 40))
-            text(825, y + 32, f'{index+1}  {character.name}' + ('  [ON]' if selected else ''))
-            text(825, y + 11, f'Shield {character.max_shield} / Stamina {character.max_stamina} / Speed {character.speed:g}')
-        text(90, 109, 'Switching needs ground + no combat; it keeps HP/shield ratio and refills stamina.', (149, 163, 182))
+        font.draw(454,145,f'{weapon.name}   ·   공격 {weapon.damage}    방어 {weapon.defense}    '
+                  f'사거리 {weapon.reach:g}    초당 {weapon.attacks_per_second:g}회',art.MUTED)
+        art.divider(441,1180,123)
+        hint = ('↑ / ↓   교체     숫자 키 / 클릭   직접 선택' if combat.can_switch_character()
+                else '교체하려면 전투를 벗어나 지상에 서세요')
+        font.draw(454,84,hint,art.IVORY)

@@ -7,7 +7,7 @@
 ## 1. 실행과 목표
 
 ```powershell
-python tutorial.py
+python training.py
 ```
 
 - DUMMY로 시작한다. CHAIN을 처치하면 해당 튜토리얼 세션에서 CHAIN이 해금된다.
@@ -78,7 +78,7 @@ python tutorial.py
 
 ```powershell
 python -m unittest test_tutorial -v
-python tutorial.py --smoke-test
+python training.py --smoke-test
 ```
 
 - [ ] 함정 첫 피해 15, 실드 우선 소모
@@ -91,5 +91,5 @@ python tutorial.py --smoke-test
 ## 7. 구조 개선
 
 - 배치 좌표·적·보스·문·함정은 튜토리얼 데이터로 분리하되 기존 동작을 유지한다.
-- `tutorial.py`와 `main.py`에서 입력/이동/전투/피해를 중복 구현하지 않고 공통 모듈을 재사용한다.
+- `training.py`와 `main.py`에서 입력/이동/전투/피해를 중복 구현하지 않고 공통 모듈을 재사용한다.
 - 튜토리얼 세부 애니메이션과 월드 출력 크기는 실제 아틀라스 피벗과 독립적으로 관리한다.

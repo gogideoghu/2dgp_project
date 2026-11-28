@@ -20,12 +20,51 @@ class CombatTests(unittest.TestCase):
         enemy.set_state('idle')
         self.combat.update_recovery(.5)
         self.assertAlmostEqual(self.combat.shield, 5)
+        self.combat.skill_cooldowns[1] = 1.0
         self.assertFalse(self.combat.use_skill(1))
         self.combat.update_recovery(.5)
         self.assertAlmostEqual(self.combat.shield, 10)
         self.combat.handle_event(SimpleNamespace(type=p.SDL_KEYDOWN, key=p.SDLK_SPACE))
-        self.combat.update_recovery(4)
-        self.assertAlmostEqual(self.combat.shield, 10)
+        self.combat.update_recovery(.5)
+        self.assertAlmostEqual(self.combat.shield, 20)
+
+    def test_miss_parry_and_shield_damage_clock(self):
+        c = self.combat
+        self.assertTrue(c.is_out_of_combat())
+        self.press(p.SDLK_u)
+        self.advance(.6)
+        self.assertTrue(c.is_out_of_combat())
+        self.assertTrue(c.try_parry())
+        c.receive_hit()
+        self.assertEqual(c.shield, c.max_shield)
+        self.assertTrue(c.is_out_of_combat())
+        self.advance(1)
+        c.receive_hit()
+        self.assertEqual(c.hp, c.max_hp)
+        self.assertLess(c.shield, c.max_shield)
+        self.assertEqual(c.quiet_time, 0)
+        c.update_recovery(.1)
+        c.receive_hit()  # Invulnerability after the previous hit.
+        self.assertEqual(c.quiet_time, .1)
+
+    def test_projectile_resets_clock_on_impact_and_trail_on_new_damage(self):
+        self.equip(next(ch for ch in CHARACTERS if ch.name == 'shock'))
+        c = self.combat
+        self.assertTrue(c.use_skill(0))
+        self.advance(.25)
+        self.assertTrue(c.is_out_of_combat())
+        enemy = Enemy(c.orbs[0][0]+18, 'melee')
+        c.enemies = [enemy]
+        self.advance(.04)
+        self.assertLess(enemy.hp, ENEMY_HP)
+        self.assertLess(c.quiet_time, .04)
+        c.trails.append([enemy.x, enemy.y+12, .6, set()])
+        c.update_recovery(.3)
+        c.update_fields(.01)
+        self.assertEqual(c.quiet_time, 0)
+        c.update_recovery(.2)
+        c.update_fields(.01)
+        self.assertEqual(c.quiet_time, .2)
 
     def test_shield_overflow_and_recovery(self):
         self.combat.enemies.clear()
@@ -170,6 +209,10 @@ class CombatTests(unittest.TestCase):
         self.combat.receive_hit()
         self.assertEqual(self.combat.shield, 100)
         self.advance(.1)
+        self.combat.receive_hit(followup=True)
+        self.assertEqual((self.combat.shield, self.combat.state), (100, 'idle'))
+        self.advance(.05)
+        self.assertEqual(self.player.dash_remaining, 0)
         self.combat.receive_hit()
         self.assertEqual(self.combat.shield, 85)
         self.combat.shield = 0
@@ -237,16 +280,13 @@ class CombatTests(unittest.TestCase):
         self.assertEqual(MELEE_FRAMES[12][3], 180)
         self.assertEqual(RANGED_FRAMES[12][3], 180)
 
-    def test_skill_slots_are_character_data_and_unassigned_slots_do_nothing(self):
-        self.assertEqual(CHARACTERS[0].skills, (None, None, None))
-        self.assertEqual(CHARACTERS[1].skills, ('chain_rise', 'chain_wall', 'chain_dash'))
-        self.assertEqual(CHARACTERS[2].skills, ('grapple', None, None))
+    def test_skill_slots_are_character_data(self):
+        self.assertTrue(all(all(character.skills) for character in CHARACTERS))
         self.press(p.SDLK_i)
-        self.assertEqual(self.combat.state, 'idle')
+        self.assertEqual(self.combat.state, 'guard_thrust')
         self.equip(CHARACTERS[2])
-        self.player.keys.clear()
         self.press(p.SDLK_j)
-        self.assertEqual(self.combat.state, 'idle')
+        self.assertEqual(self.combat.state, 'wire_spin')
 
     def test_tail_grapple_attaches_to_wall_and_pulls_then_cancels(self):
         self.equip(CHARACTERS[2])

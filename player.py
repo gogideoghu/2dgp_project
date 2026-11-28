@@ -6,6 +6,10 @@ from sprite_motion import draw_pose
 from controls import handle_movement
 
 
+LEDGE_JUMP_GRACE = .09
+LANDING_JUMP_BUFFER = .10
+
+
 class Player:
     def __init__(self, character=CHARACTERS[0]):
         self.x, self.y = s.PLAYER_START_X, s.PLAYER_START_Y
@@ -15,6 +19,9 @@ class Player:
         self.keys = set()
         self.jump_requested = self.dash_requested = False
         self.jump_waiting = self.dash_waiting = False
+        self.ledge_grace = self.landing_jump_buffer = 0.
+        self.buffered_action = None
+        self.action_buffer_time = 0.
         self.dash_remaining = self.cooldown = 0.0
         self.dash_direction = 1
         self.animation = 'idle'
@@ -91,9 +98,10 @@ class Player:
             self.stamina_recovery_time = 0.0
 
     def _start_jump(self):
-        if not (self.is_grounded or self.wall_side or self.air_jump_available):
+        ground_jump = self.is_grounded or self.ledge_grace > 0
+        if not (ground_jump or self.wall_side or self.air_jump_available):
             return False
-        air_jump = not self.is_grounded and not self.wall_side
+        air_jump = not ground_jump and not self.wall_side
         if air_jump and not self.spend_stamina():
             self.jump_waiting = True
             return False
@@ -108,6 +116,7 @@ class Player:
             self.air_boost = self.dash_direction * s.DASH_JUMP_BOOST
             self.dash_remaining = 0.0
         self.dash_jump_timer = 0.0
+        self.ledge_grace = self.landing_jump_buffer = 0.
         self.fast_falling = False
         self.is_grounded = False
         self.jump_waiting = False
@@ -139,6 +148,7 @@ class Player:
         self.fast_falling = False
         self.jump_requested = self.fast_fall_requested = self.dash_requested = False
         self.jump_waiting = self.dash_waiting = False
+        self.ledge_grace = self.landing_jump_buffer = 0.
 
     def update(self, dt, forced_vx=None):
         old_x, old_y = self.x, self.y
@@ -153,6 +163,9 @@ class Player:
         if p.SDLK_LSHIFT not in self.keys and p.SDLK_RSHIFT not in self.keys:
             self.dash_waiting = False
         if self.jump_requested:
+            if not self._start_jump():
+                self.landing_jump_buffer = LANDING_JUMP_BUFFER
+        elif self.is_grounded and self.landing_jump_buffer > 0:
             self._start_jump()
         if self.dash_requested:
             self._start_dash()
@@ -191,6 +204,7 @@ class Player:
         # Moving away releases the wall; jump/dash/fast fall already release it above.
         if self.wall_side and direction == -self.wall_side:
             self.wall_side = 0
+        grounded_before_motion = self.is_grounded
         if not self.is_grounded and self.wall_side:
             self.vy = -s.WALL_SLIDE_SPEED
             self.y += self.vy * dt
@@ -212,6 +226,12 @@ class Player:
             self.air_jump_available = True
             self.fast_falling = False
             self.wall_side = 0
+            self.jump_waiting = False
+        if grounded_before_motion and not self.is_grounded and forced_vx is None:
+            self.ledge_grace = LEDGE_JUMP_GRACE
+        else:
+            self.ledge_grace = max(0., self.ledge_grace - dt)
+        self.landing_jump_buffer = max(0., self.landing_jump_buffer - dt)
         self.wall_release = max(0.0, self.wall_release - dt)
         self.dash_jump_timer = max(0.0, self.dash_jump_timer - dt)
         self.update_animation(dt, direction)
@@ -245,11 +265,11 @@ class Player:
         elif animation == 'jump':
             self.frame_index = 0 if self.animation_time < .05 else (1 if self.vy > 120 else 2)
 
-    def draw(self, camera_x=0, camera_y=0, combat_state='idle', combat_elapsed=0.0, combat_facing=None):
+    def draw(self, camera_x=0, camera_y=0, combat_state='idle', combat_elapsed=0.0, combat_facing=None, opacity=255):
         pose = self.character.combat_pose(combat_state, combat_elapsed, self.is_grounded, self.vy)
         sheet, frame, reference = pose or self.character.sprite(self.animation, self.frame_index)
         facing = self.dash_direction if self.animation == 'dash' else self.facing
-        locked_pose = (combat_state in GROUND_SWINGS.get(self.character.name, ()) or combat_state.startswith('gauntlet_') or combat_state in
+        locked_pose = (combat_state in self.character.skills or combat_state in GROUND_SWINGS.get(self.character.name, ()) or combat_state.startswith('gauntlet_') or combat_state in
                        ('attack', 'parry', 'parry_success', 'grapple_cast', 'grapple_pull',
                         'chain_rise', 'chain_wall', 'chain_dash'))
         if locked_pose and combat_facing is not None:
@@ -264,7 +284,7 @@ class Player:
             x += self.wall_side * (s.COLLISION_WIDTH / 2 - hand_edge)
         draw_pose(self.images[sheet], frame, reference, bounds, BODY_ANCHOR, x, self.y-camera_y,
                   self.display_height, facing, self.character.name, combat_state if pose else self.animation,
-                  combat_elapsed if pose else self.animation_time, self.is_grounded)
+                  combat_elapsed if pose else self.animation_time, self.is_grounded, opacity)
 
     def draw_stamina_gauge(self, x, y, cell_width=18, cell_height=7):
         """Draw cells from the one shared stamina value (HUD or world)."""

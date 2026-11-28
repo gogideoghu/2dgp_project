@@ -179,3 +179,8 @@ cython_debug/
 #  refer to https://docs.cursor.com/context/ignore-files
 .cursorignore
 .cursorindexingignore
+
+/vessel_world_save.json
+/vessel_world_save.tmp
+/vessel_world_save_2.json
+/vessel_world_save_2.tmp

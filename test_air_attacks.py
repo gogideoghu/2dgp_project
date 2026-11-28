@@ -7,7 +7,7 @@ from player import Player
 from combat import Combat, Enemy, ENEMY_HP
 from characters import CHARACTERS
 from world import World
-from main import setup_map
+from tutorial import setup_map
 
 
 class AirAttackTests(unittest.TestCase):

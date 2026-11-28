@@ -2,6 +2,7 @@
 from dataclasses import dataclass
 import json
 import settings as s
+from vessel_skills import SKILLS
 
 FRAME_SIZE = 512
 REFERENCE_HEIGHT = 128
@@ -121,6 +122,15 @@ class Character:
     def combat_pose(self, state, elapsed, grounded, vy):
         """Select the action overlay. None lets movement supply the pose."""
         elapsed = max(0.0, elapsed)
+        if state in SKILLS:
+            skill = SKILLS[state]
+            # Put the impact drawing on the same tick as the hit.
+            if skill.impact and elapsed < skill.impact:
+                index = min(1, int(2 * elapsed / skill.impact))
+            else:
+                phase = (elapsed-skill.impact)/(skill.duration-skill.impact)
+                index = min(3, 2+int(2*phase)) if skill.impact else min(3, int(4*phase))
+            return self.combat_sprite(skill.poses[index])
         if self.name == 'dummy' and state in DUMMY_SWINGS:
             return self.skill_sprite(state, strike_frame(elapsed))
         if state != 'attack' and state in GROUND_SWINGS.get(self.name, ()):
@@ -202,10 +212,10 @@ def character(name, max_shield, max_stamina, speed, skills):
 
 
 CHARACTERS = tuple(character(*values) for values in (
-    ('dummy', 100, 3, 300, (None, None, None)),
+    ('dummy', 100, 3, 300, ('guard_thrust', 'counter_guard', 'rush_slash')),
     ('chain', 75, 3, 360, ('chain_rise', 'chain_wall', 'chain_dash')),
-    ('tail', 50, 4, 430, ('grapple', None, None)),
+    ('tail', 50, 4, 430, ('grapple', 'wire_spin', 'piercing_dash')),
     ('gauntlet', 125, 2, 330, ('gauntlet_grab', 'gauntlet_knee', 'gauntlet_heavy')),
-    ('shock', 80, 4, 400, (None, None, None)),
-    ('shadow', 65, 4, 410, (None, None, None)),
+    ('shock', 80, 4, 400, ('charge_orb', 'lightning_run', 'overload')),
+    ('shadow', 65, 4, 410, ('shadow_cloak', 'shadow_step', 'execution_cut')),
 ))

@@ -7,12 +7,20 @@ import warnings
 import pico2d as p
 from pico2d import pico2d as canvas
 import settings as s
+import ui_art as art
+from world import scenery_image
 
 
 def set_fullscreen(enabled):
     flags = p.SDL_WINDOW_FULLSCREEN_DESKTOP if enabled else 0
     if p.SDL_SetWindowFullscreen(canvas.window, flags) < 0:
         warnings.warn(f'Could not change display mode: {p.SDL_GetError()!r}')
+        return False
+    return True
+
+
+def is_fullscreen():
+    return bool(p.SDL_GetWindowFlags(canvas.window) & p.SDL_WINDOW_FULLSCREEN)
 
 
 @contextmanager
@@ -32,6 +40,8 @@ def game_canvas(windowed=False):
             set_fullscreen(True)
         yield
     finally:
+        art.texture.cache_clear()
+        scenery_image.cache_clear()
         p.close_canvas()
 
 
@@ -85,26 +95,33 @@ class DisplayFont:
         p.SDL_RenderCopyF(canvas.renderer, image.texture, None, dest)
 
 
-def game_events():
+def game_events(toggle_fullscreen=None):
     for event in p.get_events():
         if event.type == p.SDL_KEYDOWN and event.key == p.SDLK_F11:
-            set_fullscreen(not (p.SDL_GetWindowFlags(canvas.window) & p.SDL_WINDOW_FULLSCREEN))
+            if toggle_fullscreen:
+                toggle_fullscreen()
+            else:
+                set_fullscreen(not is_fullscreen())
         else:
             yield event
 
 
-def draw_scene(player, combat, font):
+def draw_scene(player, combat, font, draw_landmarks=None, *, campaign=False):
     world = player.world
     # RenderClear covers the letterbox bars as well as the logical viewport.
     p.SDL_SetRenderDrawColor(canvas.renderer, 0, 0, 0, 255)
     p.SDL_RenderClear(canvas.renderer)
     cx = cy = 0
     if world:
-        world.follow(player)
+        if not campaign:
+            world.follow(player)
         world.draw()
         cx, cy = world.camera_x, world.camera_y
     else:
         p.draw_rectangle(0, 0, s.WIDTH-1, s.HEIGHT-1, *s.BACKGROUND_COLOR, filled=True)
         p.draw_rectangle(0, 0, s.WIDTH-1, s.GROUND_Y, *s.GROUND_COLOR, filled=True)
-    player.draw(cx, cy, combat.animation_state, combat.animation_elapsed, combat.attack_facing)
-    combat.draw(font, cx, cy)
+    if draw_landmarks:
+        draw_landmarks(cx, cy)
+    player.draw(cx, cy, combat.animation_state, combat.animation_elapsed, combat.attack_facing,
+                opacity=108 if combat.cloak else 255)
+    combat.draw(font, cx, cy, campaign=campaign)

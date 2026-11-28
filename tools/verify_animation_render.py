@@ -6,7 +6,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pico2d as p
 from pico2d import pico2d as canvas
 from characters import CHARACTERS, GROUND_SWINGS
-from combat import Enemy
+from vessel_skills import SKILLS
+from combat import Combat, Enemy
 from player import Player
 from display import game_canvas
 import settings as s
@@ -50,6 +51,7 @@ def main():
                         capture(player.draw)
                         count += 1
                 states = ['attack', 'hurt', 'dead', 'grabbed', 'parry', 'parry_success']
+                states.extend(skill for skill in character.skills if skill in SKILLS)
                 states.extend(state for state in GROUND_SWINGS.get(character.name, ()) if state != 'attack')
                 if character.name == 'chain':
                     states.extend((*character.skills, 'slam', 'slam_recovery'))
@@ -78,6 +80,17 @@ def main():
                         assert abs(contact_edge(first, facing) - contact_edge(second, facing)) <= 1, (character.name, facing)
                 corpse = lambda t: capture(lambda: player.draw(combat_state='dead', combat_elapsed=t))
                 assert corpse(.5) == corpse(2), (character.name, 'dead', facing)
+        combat = Combat(player)
+        for name, skill in SKILLS.items():
+            combat.state = name
+            for facing in (-1, 1):
+                combat.attack_facing = facing
+                samples = set()
+                for frame in range(6):
+                    combat.elapsed = skill.duration*(frame+.1)/6
+                    samples.add(capture(lambda: combat.draw_vessel_skills(0, 0)))
+                    count += 1
+                assert len(samples) >= 5, (name, facing, 'effect animation')
         for kind in ('melee', 'ranged'):
             enemy = Enemy(s.WIDTH/2, kind)
             for facing in (-1, 1):

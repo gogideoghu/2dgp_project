@@ -174,6 +174,8 @@ class GauntletTests(unittest.TestCase):
             boss = self.boss()
             boss.skill_turn = turn
             self.advance(1/120)
+            self.assertEqual((boss.state, boss.pending), ('windup', action))
+            self.advance(s.GAUNTLET_BOSS_WARNING + 1/120)
             self.assertEqual(boss.state, action)
             if action != 'gauntlet_grab':
                 self.advance(.65)
@@ -182,40 +184,46 @@ class GauntletTests(unittest.TestCase):
             self.session()
             boss = self.boss()
             boss.skill_turn, boss.finish_turn = 1, turn
-            self.advance(.4)
+            self.advance(s.GAUNTLET_BOSS_WARNING + .17)
             self.assertIs(self.combat.grabbed_by, boss)
             for key in (p.SDLK_u, p.SDLK_i, p.SDLK_w, p.SDLK_LSHIFT, p.SDLK_SPACE):
                 self.press(key)
             self.advance(.05)
             self.assertEqual((self.combat.state, self.actor.stamina), ('grabbed', 2))
-            self.advance(.23)
+            self.advance(s.GAUNTLET_LIFT_TIME + s.GAUNTLET_BOSS_HOLD)
             self.assertEqual(boss.finish, finish)
             for _ in range(180):
                 self.advance(1/120)
                 if not self.combat.grabbed_by and not self.combat.throw_velocity:
                     break
             self.assertIsNone(self.combat.grabbed_by)
-            self.assertEqual(self.combat.shield, 125-s.GAUNTLET_IMPACT_DAMAGE.get(finish, 0))
+            self.assertEqual(self.combat.shield, 125-{'down':13, 'back':14, 'jump':16, 'forward':0}[finish])
+            if finish != 'forward':
+                self.assertEqual(boss.state, 'gauntlet_recovery')
             self.press(p.SDLK_u)
             self.assertEqual(self.combat.state, 'attack')
 
     def test_boss_grab_can_be_parried_and_boss_death_releases_player(self):
         boss = self.boss()
         boss.skill_turn = 1
+        self.advance(s.GAUNTLET_BOSS_WARNING)
         self.press(p.SDLK_SPACE)
         self.advance(.2)
         self.assertEqual((boss.state, self.actor.stamina, self.combat.shield), ('stunned', 2, 125))
         self.session()
         boss = self.boss()
         boss.skill_turn = 1
-        self.advance(.4)
+        self.advance(s.GAUNTLET_BOSS_WARNING + .17)
         boss.hurt(boss.hp)
         self.assertEqual((self.combat.state, self.combat.grabbed_by), ('idle', None))
 
     def test_boss_grab_misses_dash_and_detaches_on_room_change(self):
         boss = self.boss()
         boss.skill_turn = 1
-        self.advance(.10)
+        # Dash into a wall so the late grab still overlaps the player's body.
+        right = self.actor.get_bb()[2]
+        self.actor.world.walls = ((right, self.actor.y, right+40, self.actor.y+200),)
+        self.advance(s.GAUNTLET_BOSS_WARNING)
         self.press(p.SDLK_LSHIFT)
         self.advance(.18)
         self.assertIsNone(self.combat.grabbed_by)
@@ -223,7 +231,7 @@ class GauntletTests(unittest.TestCase):
         self.session()
         boss = self.boss()
         boss.skill_turn = 1
-        self.advance(.4)
+        self.advance(s.GAUNTLET_BOSS_WARNING + .17)
         self.assertIs(self.combat.grabbed_by, boss)
         self.actor.world = World()
         self.combat.enemies.clear()

@@ -31,6 +31,8 @@ def advance_throw(target, controller, world, dt):
 
 
 class GauntletSkills:
+    grab_reach = s.GAUNTLET_GRAB_REACH
+
     def init_gauntlet(self):
         self.grab_target = None
         self.grab_facing = 1
@@ -50,7 +52,6 @@ class GauntletSkills:
         self.player.stop_forced_motion()
         self.skill_cooldowns[slot] = (s.GAUNTLET_GRAB_COOLDOWN, s.GAUNTLET_KNEE_COOLDOWN,
                                      s.GAUNTLET_HEAVY_COOLDOWN)[slot]
-        self.record_combat_action()
         return True
 
     def release_grab(self):
@@ -75,7 +76,7 @@ class GauntletSkills:
             self.state, self.elapsed = 'idle', 0.
 
     def try_capture(self):
-        for target in self.forward_targets(s.GAUNTLET_GRAB_REACH):
+        for target in self.forward_targets(self.grab_reach):
             victim = target.controller
             if victim.grabbed_by or (hasattr(target, 'actor') and not s.GAUNTLET_GRAB_BOSSES):
                 continue
@@ -104,7 +105,6 @@ class GauntletSkills:
             return False
         self.finish = finish
         self.state, self.elapsed = 'gauntlet_finish', 0.
-        self.record_combat_action()
         if finish == 'jump':
             self.player.vy = s.GAUNTLET_JUMP_SPEED
             self.player.is_grounded = False
@@ -142,7 +142,7 @@ class GauntletSkills:
             _, _, landed = move_target(target, self.player.world, dx, -s.GAUNTLET_SLAM_SPEED*dt)
             if not landed:
                 return
-            target.hurt(s.GAUNTLET_IMPACT_DAMAGE[self.finish])
+            self.deal_damage(target, s.GAUNTLET_IMPACT_DAMAGE[self.finish])
             self.spawn_effect(target.x, target.y+12, 1, 140, .18)
             if self.grab_target is None:  # Lethal damage already ended the grab.
                 return

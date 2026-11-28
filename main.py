@@ -1,80 +1,42 @@
+"""VESSEL world campaign entry point."""
+import argparse
+
 import pico2d as p
-import settings as s
-from player import Player
-from combat import Combat, Enemy
-from inventory import Inventory
-from world import World, SPAWN_X
-from controls import handle_character_event
-from boss import GauntletBoss
-from display import DisplayFont, game_canvas, game_events, draw_scene
+from campaign import Campaign, SAVE
+from combat_audio import combat_audio
+from display import DisplayFont, game_canvas, game_events
 
 
-def setup_map(player, combat, world, gauntlet_boss=False):
-    combat.clear_gauntlet_control()
-    player.world = world
-    player.x = SPAWN_X
-    combat.enemies = [Enemy(x, kind) for x, kind in
-                      ((1050, 'melee'), (1670, 'melee'), (2160, 'melee'),
-                       (2390, 'ranged'), (2870, 'ranged'), (3440, 'melee'))]
-    if gauntlet_boss:
-        combat.enemies.append(GauntletBoss(world, SPAWN_X+300, s.GROUND_Y))
-    world.follow(player)
-
-
-def handle_events(player, combat, inventory, gauntlet_boss=False):
-    running = True
-    for event in game_events():
-        if event.type == p.SDL_QUIT:
-            running = False
-            continue
-        if inventory.handle_event(event, player, combat):
-            continue
-        if event.type == p.SDL_KEYDOWN and event.key == p.SDLK_ESCAPE:
-            running = False
-        if event.type == p.SDL_KEYDOWN and event.key == p.SDLK_r:
-            combat.clear_gauntlet_control()
-            combat.cancel_chain_skills(clear_walls=True)
-            world = player.world
-            player.__init__()
-            combat.__init__(player)
-            if world:
-                setup_map(player, combat, world, gauntlet_boss)
-        handle_character_event(event, player, combat)
-    return running
-
-
-def draw(player, combat, font, inventory):
-    draw_scene(player, combat, font)
-    inventory.draw(player, combat, font)
-    p.update_canvas()
-
-
-def main(smoke_test=False, gauntlet_boss=False, windowed=False):
-    with game_canvas(windowed), DisplayFont('C:/Windows/Fonts/consola.ttf', 18) as font:
-        player = Player()
-        combat = Combat(player)
-        setup_map(player, combat, World(), gauntlet_boss)
-        inventory = Inventory()
-        previous = p.get_time()
-        accumulator = 0.0
-        frames = 0
-        while handle_events(player, combat, inventory, gauntlet_boss):
+def main(smoke_test=False, windowed=False, slot=1):
+    save = SAVE if slot == 1 else SAVE.with_name('vessel_world_save_2.json')
+    with (game_canvas(windowed), DisplayFont('C:/Windows/Fonts/malgun.ttf', 18) as font,
+          DisplayFont('C:/Windows/Fonts/malgunbd.ttf', 29) as title_font,
+          combat_audio() as play_sound):
+        game = Campaign(None if smoke_test else save, title_font, play_sound=play_sound)
+        previous, accumulator, frames = p.get_time(), 0., 0
+        while True:
+            for event in game_events():
+                if not game.event(event):
+                    return
             now = p.get_time()
-            dt, previous = now - previous, now
-            if inventory.is_open:
-                accumulator = 0.0
-            else:
-                accumulator += min(dt, .25)
-            while accumulator >= 1 / 120:
-                combat.update(1 / 120)
-                accumulator -= 1 / 120
-            draw(player, combat, font, inventory)
-            p.delay(0.001)
+            accumulator += min(.25, now-previous)
+            previous = now
+            while accumulator >= 1/120:
+                if not game.map_open and not game.inventory.is_open:
+                    game.update(1/120)
+                accumulator -= 1/120
+            game.draw(font)
+            p.update_canvas()
+            p.delay(.001)
             frames += 1
             if smoke_test and frames >= 5:
-                break
+                return
+
 
 
 if __name__ == '__main__':
-    import sys
-    main('--smoke-test' in sys.argv, '--gauntlet-boss' in sys.argv, '--windowed' in sys.argv)
+    parser = argparse.ArgumentParser(description='VESSEL 월드 캠페인')
+    parser.add_argument('--windowed', action='store_true')
+    parser.add_argument('--smoke-test', action='store_true')
+    parser.add_argument('--slot', type=int, choices=(1, 2), default=1, help='사용할 저장 슬롯')
+    main(**vars(parser.parse_args()))
