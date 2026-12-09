@@ -1,0 +1,317 @@
+{
+  "version": "1.1",
+  "title": "VESSEL 본편 월드 맵",
+  "layout_units": "diagram grid only; not gameplay coordinates",
+  "rooms": [
+    {
+      "id": "A00",
+      "name": "CHAIN TUTORIAL",
+      "grid_x": 0,
+      "grid_y": 4
+    },
+    {
+      "id": "C01",
+      "name": "압착 수거로",
+      "grid_x": 1,
+      "grid_y": 4
+    },
+    {
+      "id": "C02",
+      "name": "붕괴 압축실",
+      "grid_x": 2,
+      "grid_y": 4
+    },
+    {
+      "id": "X01",
+      "name": "폐기물 운반통",
+      "grid_x": 3,
+      "grid_y": 4
+    },
+    {
+      "id": "T01",
+      "name": "현수 운반선",
+      "grid_x": 4,
+      "grid_y": 4
+    },
+    {
+      "id": "T02",
+      "name": "TAIL 보스",
+      "grid_x": 5,
+      "grid_y": 4
+    },
+    {
+      "id": "T03",
+      "name": "폐선 인양 시험대",
+      "grid_x": 6,
+      "grid_y": 4
+    },
+    {
+      "id": "X02",
+      "name": "앵커 분기교",
+      "grid_x": 7,
+      "grid_y": 4
+    },
+    {
+      "id": "G01",
+      "name": "굴착 갱도",
+      "grid_x": 8,
+      "grid_y": 5
+    },
+    {
+      "id": "G02",
+      "name": "GAUNTLET 보스",
+      "grid_x": 9,
+      "grid_y": 5
+    },
+    {
+      "id": "G03",
+      "name": "균열 보관동",
+      "grid_x": 10,
+      "grid_y": 5
+    },
+    {
+      "id": "S01",
+      "name": "감시실 하부",
+      "grid_x": 8,
+      "grid_y": 3
+    },
+    {
+      "id": "S02",
+      "name": "SHADOW 보스",
+      "grid_x": 9,
+      "grid_y": 3
+    },
+    {
+      "id": "S03",
+      "name": "광학 보안 복도",
+      "grid_x": 10,
+      "grid_y": 3
+    },
+    {
+      "id": "X04",
+      "name": "검문 교차로",
+      "grid_x": 11,
+      "grid_y": 4
+    },
+    {
+      "id": "E01",
+      "name": "정지 설비",
+      "grid_x": 12,
+      "grid_y": 4
+    },
+    {
+      "id": "E02",
+      "name": "SHOCK 보스",
+      "grid_x": 13,
+      "grid_y": 4
+    },
+    {
+      "id": "E03",
+      "name": "비상 전력 복구",
+      "grid_x": 14,
+      "grid_y": 4
+    },
+    {
+      "id": "X05",
+      "name": "비상 복귀 승강로",
+      "grid_x": 15,
+      "grid_y": 4
+    },
+    {
+      "id": "F01",
+      "name": "상층 복합 시험",
+      "grid_x": 16,
+      "grid_y": 4
+    },
+    {
+      "id": "F02",
+      "name": "최종 준비실",
+      "grid_x": 17,
+      "grid_y": 4
+    },
+    {
+      "id": "F03",
+      "name": "최종 아레나",
+      "grid_x": 18,
+      "grid_y": 4
+    },
+    {
+      "id": "X03",
+      "name": "파쇄 환류로",
+      "grid_x": 2,
+      "grid_y": 1
+    },
+    {
+      "id": "B01",
+      "name": "초반 균열 저장고",
+      "grid_x": 1,
+      "grid_y": 6
+    },
+    {
+      "id": "B02",
+      "name": "인양 보급대",
+      "grid_x": 6,
+      "grid_y": 6
+    },
+    {
+      "id": "B03",
+      "name": "감시 기록 보관소",
+      "grid_x": 10,
+      "grid_y": 1
+    },
+    {
+      "id": "B04",
+      "name": "전력 복구 창고",
+      "grid_x": 14,
+      "grid_y": 6
+    }
+  ],
+  "connections": [
+    {
+      "from": "A00",
+      "to": "C01",
+      "type": "main"
+    },
+    {
+      "from": "C01",
+      "to": "C02",
+      "type": "main"
+    },
+    {
+      "from": "C02",
+      "to": "X01",
+      "type": "main"
+    },
+    {
+      "from": "X01",
+      "to": "T01",
+      "type": "main"
+    },
+    {
+      "from": "T01",
+      "to": "T02",
+      "type": "main"
+    },
+    {
+      "from": "T02",
+      "to": "T03",
+      "type": "main"
+    },
+    {
+      "from": "T03",
+      "to": "X02",
+      "type": "main"
+    },
+    {
+      "from": "X02",
+      "to": "G01",
+      "type": "branch"
+    },
+    {
+      "from": "G01",
+      "to": "G02",
+      "type": "main"
+    },
+    {
+      "from": "G02",
+      "to": "G03",
+      "type": "main"
+    },
+    {
+      "from": "X02",
+      "to": "S01",
+      "type": "branch"
+    },
+    {
+      "from": "S01",
+      "to": "S02",
+      "type": "main"
+    },
+    {
+      "from": "S02",
+      "to": "S03",
+      "type": "main"
+    },
+    {
+      "from": "G03",
+      "to": "X04",
+      "type": "gate"
+    },
+    {
+      "from": "S03",
+      "to": "X04",
+      "type": "gate"
+    },
+    {
+      "from": "X04",
+      "to": "E01",
+      "type": "main"
+    },
+    {
+      "from": "E01",
+      "to": "E02",
+      "type": "main"
+    },
+    {
+      "from": "E02",
+      "to": "E03",
+      "type": "main"
+    },
+    {
+      "from": "E03",
+      "to": "X05",
+      "type": "main"
+    },
+    {
+      "from": "X05",
+      "to": "F01",
+      "type": "main"
+    },
+    {
+      "from": "F01",
+      "to": "F02",
+      "type": "main"
+    },
+    {
+      "from": "F02",
+      "to": "F03",
+      "type": "final"
+    },
+    {
+      "from": "G03",
+      "to": "X03",
+      "type": "shortcut"
+    },
+    {
+      "from": "X03",
+      "to": "C01",
+      "type": "shortcut"
+    },
+    {
+      "from": "C01",
+      "to": "B01",
+      "type": "bonus"
+    },
+    {
+      "from": "T03",
+      "to": "B02",
+      "type": "bonus"
+    },
+    {
+      "from": "S03",
+      "to": "B03",
+      "type": "bonus"
+    },
+    {
+      "from": "E03",
+      "to": "B04",
+      "type": "bonus"
+    }
+  ],
+  "rules": [
+    "G/S branch order is free; both routes must be completed before X04→E01.",
+    "G03→X03→C01 is a bidirectional shortcut after G03 completion.",
+    "B01-B04 are optional ability-gated bonus rooms; waypoint registers only on COMPLETE.",
+    "A00 confirmed tutorial geometry must be preserved."
+  ]
+}
