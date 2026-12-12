@@ -5,9 +5,9 @@ import settings as s
 import ui_art as art
 from controls import handle_character_event, menu_key
 from levels.campaign import CampaignLevel
+from levels.drydock_art import DrydockArt
 from levels.sandbox import SandboxLevel
 from levels.tutorial import TutorialLevel
-from world import scenery_image
 
 
 def legacy_campaign(play_sound=None):
@@ -28,6 +28,7 @@ class Game:
     def __init__(self, play_sound=None):
         self.play_sound = play_sound
         self.cursor = 0
+        self.menu_art = DrydockArt()
         self.confirm_new = False
         self.save_error = False
         self.level = None
@@ -38,9 +39,14 @@ class Game:
             self.level.close()
         self.factory = factory
         self.level = factory(play_sound=self.play_sound)
+        if isinstance(self.level, CampaignLevel):
+            self.level.world.art.images.update(self.menu_art.images)
+        self.menu_art.images.clear()
+        self.menu_art.used.clear()
 
     def event(self, event):
         if event.type == p.SDL_QUIT:
+            self.menu_art.images.clear()
             if isinstance(self.level, CampaignLevel):
                 self.level.close()
             return False
@@ -88,6 +94,7 @@ class Game:
             self.confirm_new = True
             return True
         if key == p.SDLK_ESCAPE:
+            self.menu_art.images.clear()
             return False
         if key in (p.SDLK_UP, p.SDLK_DOWN):
             step = 1 if key == p.SDLK_DOWN else -1
@@ -118,20 +125,23 @@ class Game:
                 level.inventory.draw(level.player, level.combat, font)
             return
         p.clear_canvas()
-        backdrop = scenery_image('vessel_vaults.png')
+        backdrop = self.menu_art.texture('deck')
         p.SDL_SetTextureColorMod(backdrop.texture, *s.BACKGROUND_TINT)
         backdrop.draw(s.WIDTH/2, s.HEIGHT/2, s.WIDTH, s.HEIGHT)
         p.draw_rectangle(0, 0, s.WIDTH, s.HEIGHT, 8, 15, 20, 118, filled=True)
         heading_font.draw(83, 425, 'VESSEL', art.IVORY)
         art.divider(85, 515, 370)
-        font.draw(87, 335, '메인 메뉴', art.BRASS)
+        font.draw(87, 326, '7번 건선거', art.BRASS)
+        self.menu_art.sprite('bonus', 300, 370, 32)
         from levels.campaign import SAVE
         for index, (label, factory) in enumerate(CHOICES):
             left, bottom, right, top = button_bounds(index)
             art.panel(left, bottom, right, top, 'selected' if index == self.cursor else 'iron')
             if factory is CampaignLevel:
                 label += '    이어하기' if SAVE.exists() else '    새 게임'
-            font.draw(left + 35, (bottom + top)/2, label, art.IVORY)
+            icon = ('grapple', 'swap', 'parry', 'book')[index]
+            self.menu_art.sprite(icon, left+48, (bottom+top)/2, 35, 36)
+            font.draw(left+88, (bottom+top)/2, label, art.IVORY)
         if self.confirm_new:
             art.panel(208, 268, 1072, 452, 'selected')
             font.draw(265, 399, '기존 진행을 백업하고 새 게임을 시작할까요?', art.IVORY)

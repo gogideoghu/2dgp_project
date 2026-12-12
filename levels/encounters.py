@@ -114,82 +114,76 @@ class Warden(Enemy):
         return 165 if self.name == 'SHOCK' else 88
 
     def draw_core(self, x, y, warning):
-        # Independently rotating brass rotor, suspension legs and a charged lens.
-        rim = (212, 163, 87)
-        glow = (255, 104, 66) if warning else (104, 235, 225)
-        center = y + 85 + 3 * math.sin(self.animation_time * 6)
-        for side in (-1, 1):
-            foot = x + side * 45
-            knee = foot + side * 13
-            for offset in range(-4, 5):
-                color = rim if offset in (-4, 4) else (35, 46, 52)
-                p.draw_line(x + offset, center, knee + offset, y + 41, *color)
-                p.draw_line(knee + offset, y + 41, foot + offset, y + 4, *color)
-            p.draw_rectangle(foot - 13, y, foot + 13, y + 6, *rim, filled=True)
-            p.draw_rectangle(knee - 5, y + 36, knee + 5, y + 46, *glow, filled=True)
-        for radius, color in [
-            (49, rim),
-            (46, (26, 34, 40)),
-            (38, (67, 81, 84)),
-            (31, (17, 29, 33)),
-            (19, rim),
-            (16, glow),
-        ]:
-            for dy in range(-radius, radius + 1, 2):
-                dx = round(math.sqrt(radius**2 - dy**2))
-                p.draw_rectangle(x - dx, center + dy, x + dx, center + dy + 2, *color, filled=True)
-        for i in range(12):
-            a = math.tau * i / 12 + self.animation_time * (2 if warning else 0.6)
-            px, py = x + math.cos(a) * 42, center + math.sin(a) * 42
-            p.draw_rectangle(px - 2, py - 2, px + 2, py + 2, *(glow if i % 3 == 0 else rim), filled=True)
-        pupil = x + self.facing * 6
-        p.draw_rectangle(pupil - 4, center - 10, pupil + 4, center + 10, 23, 33, 36, filled=True)
+        if warning:
+            pose = {'pull': 'grab', 'rush': 'brace', 'arc': 'charge'}[self.move]
+        elif self.state == 'attack':
+            pose = self.move
+        elif self.state == 'recover':
+            pose = 'brace'
+        else:
+            pose = 'rise' if self.animation_time % 0.9 > 0.45 else 'idle'
+        self.art.core(x, y, pose, self.facing)
 
     def draw_sprite(self, cx, cy):
         x, y = self.x - cx, self.y - cy
         warning = self.state == 'windup'
-        if warning:
+        active = self.state == 'attack'
+        if warning or active:
+            phase = self.animation_time
             if self.move == 'arc':
-                p.draw_rectangle(
-                    self.aim - cx - self.arc_width,
-                    y,
-                    self.aim - cx + self.arc_width,
-                    y + 110,
-                    252,
-                    171,
-                    66,
-                )
+                center = self.aim - cx
+                width = self.arc_width
+                if warning:
+                    self.art.sprite(
+                        'sparks',
+                        center,
+                        y + 38,
+                        width * 1.9,
+                        78,
+                        alpha=145 + round(95 * math.sin(phase * 25)),
+                    )
+                    p.draw_rectangle(center - width, y, center + width, y + 4, 237, 169, 84, filled=True)
+                    if self.name == 'SHOCK':
+                        self.art.sprite('power', x - self.facing * 123, y + 31, 26)
+                else:
+                    flipped = phase > 0.13
+                    self.art.sprite('bolt', center, y + 121, 178, 262, flip=flipped)
+                    # Localize the upper discharge at a flickering point of light.
+                    tip = center + (-11 if flipped else 11)
+                    glow = 74 + 10 * math.sin(phase * 48)
+                    self.art.sprite('burst', tip, y + 235, glow, tint=(66, 207, 255))
+                    self.art.sprite('sparks', tip, y + 236, 122, 53, flip=flipped)
+                    self.art.sprite('blast', center, y + 65, width * 2, 145)
             elif self.move == 'slash':
-                for i in range(5):
-                    trail = self.start - cx + (self.x - self.start) * i / 5
-                    p.draw_rectangle(trail, y, trail + 15, y + 5, 203, 156, 247, filled=True)
-            else:
-                p.draw_line(
-                    x,
-                    y + 60,
-                    x + self.facing * (530 if self.move == 'pull' else 260),
-                    y + 60,
-                    245,
-                    128,
-                    73,
+                if warning:
+                    for i in range(4):
+                        trail = self.start - cx + (self.x - self.start) * i / 4
+                        self.art.sprite(
+                            'mist', trail, y + 43, 89, 77, alpha=100 + i * 28, flip=self.facing < 0
+                        )
+                self.art.sprite(
+                    'cut' if warning else 'talons',
+                    x + self.facing * 43,
+                    y + 77,
+                    148 if warning else 214,
+                    158,
+                    alpha=142 if warning else 230,
+                    flip=self.facing < 0,
                 )
-        if self.move == 'arc' and self.state == 'attack':
-            p.draw_rectangle(
-                self.aim - cx - self.arc_width,
-                y,
-                self.aim - cx + self.arc_width,
-                y + 110,
-                112,
-                231,
-                247,
-                150,
-                filled=True,
-            )
-        if self.name == 'SHOCK' and (warning or self.state == 'attack'):
-            earth = x - self.facing * 123
-            p.draw_rectangle(earth - 62, y, earth + 62, y + 10, 111, 253, 187, filled=True)
-            for width, height in ((18, 18), (12, 13), (6, 8)):
-                p.draw_line(earth - width, y + height, earth + width, y + height, 111, 253, 187)
+            else:
+                reach = {'pull': 530, 'push': 125, 'rush': 282}[self.move]
+                edge = x + self.facing * reach
+                if warning:
+                    p.draw_line(x, y + 60, edge, y + 60, 245, 159, 82)
+                    self.art.sprite(
+                        'sigil', x + self.facing * 48, y + 66, 83, alpha=185, angle=phase * 3
+                    )
+                elif self.move == 'pull':
+                    for n in range(0, reach, 24):
+                        self.art.sprite('ring', x + self.facing * n, y + 60, 20, 29, angle=math.pi / 2)
+                    self.art.sprite('burst', edge, y + 60, 76)
+                else:
+                    self.art.sprite('wake', x + self.facing * 65, y + 68, 196, 123, flip=self.facing < 0)
         if self.name == 'CORE':
             self.draw_core(x, y, warning)
             return
@@ -197,7 +191,7 @@ class Warden(Enemy):
         self.actor.draw(
             cx,
             cy,
-            self.state,
+            'hurt' if self.hit_flash > 0.24 and self.state == 'recover' else self.state,
             self.animation_time,
             self.facing,
             opacity=50 if warning and self.move == 'slash' else 255,
@@ -217,6 +211,7 @@ def spawn(record, world):
             enemy = GauntletBoss(world, x, y)
         else:
             enemy = Warden(name, x, y)
+            enemy.art = world.art
     else:
         enemy = Patrol(x, kind)
         enemy.y = y
@@ -353,6 +348,8 @@ class Encounters:
                     actor.enemies.clear()
                 self.combat.hit_targets.discard(actor)
                 self.combat.lifted.pop(actor, None)
+                if uid == 'F1.CORE':
+                    self.world.art.wreck = (actor.x, actor.y)
                 dead.append(uid)
                 view.retire(uid)
                 del self.live[uid]

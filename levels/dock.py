@@ -4,9 +4,8 @@ import json
 import math
 
 import pico2d as p
-from pico2d import pico2d as canvas
 
-import settings as s
+from levels.drydock_art import NATURAL, ROOT, TEAL, DrydockArt, join_spans
 from levels.stream import BASE, View, landing, touches
 from terrain_render import CHUNK
 from world import World
@@ -104,6 +103,8 @@ class Dock(World):
     def __init__(self, flags):
         super().__init__()
         self.view = View()
+        self.art = DrydockArt()
+        self.terrain = None
         self.flags = flags
         self.skip = None
         self.hook = None
@@ -225,101 +226,92 @@ class Dock(World):
                 continue
             self.flags.add(uid)
 
-    def load_textures(self):
-        # Scale and tint the shared panorama once, not every software frame.
-        from terrain_render import StoneTerrain, surface
-
-        source = p.IMG_Load(
-            str(s.IMAGE_PATH.parent / 'assets' / 'environment' / self.background_file).encode()
-        )
-        if not source:
-            raise OSError(self.background_file)
-        width = 1536
-        height = max(800, round(width * source.contents.h / source.contents.w))
-        dest = surface(width, height)
-        try:
-            p.SDL_SetSurfaceColorMod(source, *s.BACKGROUND_TINT)
-            if p.SDL_BlitScaled(source, None, dest, None):
-                raise RuntimeError(p.SDL_GetError())
-            texture = p.SDL_CreateTextureFromSurface(canvas.renderer, dest)
-            if not texture:
-                raise RuntimeError(p.SDL_GetError())
-            p.SDL_SetTextureBlendMode(texture, p.SDL_BLENDMODE_NONE)
-            self.textures = {'background': p.Image(texture)}
-        finally:
-            p.SDL_FreeSurface(source)
-            p.SDL_FreeSurface(dest)
-        self.terrain = StoneTerrain(self.terrain_color)
-
-    def draw_background(self):
-        image = self.textures['background']
-        x = round((image.w - 1280) * self.camera_x / (self.width - 1280))
-        y = round((image.h - 720) * self.camera_y / (self.height - 720))
-        image.clip_draw(x, y, 1280, 720, 640, 360)
-
     def draw_terrain(self):
-        if self.terrain.blocks is None:
+        from terrain_render import StoneTerrain
+
+        if self.terrain is None:
+            self.terrain = StoneTerrain(self.terrain_color, wall=ROOT / 'hull.png')
             self.terrain.set_blocks(self.fixed)
+            self.ledges = join_spans(self.terrain.outline.faces)
         x, y = round(self.camera_x), round(self.camera_y)
         for key in list(self.terrain.chunks):
             a, b = key
             if not touches((a, b, a + CHUNK, b + CHUNK), (x, y, x + 1280, y + 720)):
                 del self.terrain.chunks[key]
         self.terrain.draw(x, y)
+        self.art.cladding(self.ledges, x, y)
 
     def draw(self):
-        super().draw()
-        cx, cy = self.camera_x, self.camera_y
-
-        def panel(bounds, color):
-            l, b, r, t = bounds
-            p.draw_rectangle(l - cx, b - cy, r - cx, t - cy, *color, filled=True)
-
-        for obj in self.view.active.values():
+        cx, cy = round(self.camera_x), round(self.camera_y)
+        art = self.art
+        art.backdrop(cx, cy)
+        art.fittings(cx, cy)
+        self.draw_terrain()
+        for uid, obj in self.view.active.items():
             l, b, r, t = obj['box']
+            x = (l + r) / 2 - cx
+            y = b - cy
+            solved = uid in self.flags
             if obj['kind'] == 'oneway':
-                panel((l, t - 16, r, t), (54, 64, 70))
-                panel((l, t - 11, r, t - 3), (111, 124, 132))
-                panel((l, t - 3, r, t), INK)
-                for point in range(max(l + 5, round(cx) // 52 * 52), min(r - 4, round(cx) + 1280), 52):
-                    panel((point, t - 10, point + 4, t - 6), (47, 58, 63))
-                for end in (l, r - 11):
-                    panel((end, t - 16, end + 11, t - 3), (171, 143, 92))
-            if obj['kind'] == 'sensor':
-                active = obj['id'] in self.flags
-                beam = CYAN if active else (237, 139, 119)
-                mid = (l + r) // 2
-                for y in range(b, t + 30, 15):
-                    panel((mid - 2, y, mid + 2, y + 8), beam)
-                panel((l, b, r, b + 9), beam)
-            if obj['kind'] == 'hazard' and obj['zone'] not in self.safe:
+                art.beam('bridge', l - cx, r - cx, t - cy, 29, 380)
+            elif obj['kind'] == 'hazard' and obj['zone'] not in self.safe:
                 self.draw_spikes([(l, b, r, t)])
+            elif obj['kind'] == 'sensor':
+                for dy in range(0, 153, 14):
+                    p.draw_rectangle(
+                        x - 1,
+                        y + dy,
+                        x + 1,
+                        y + dy + 9,
+                        *(CYAN if solved else (247, 98, 66)),
+                        filled=True,
+                    )
+                art.sprite('sensor', x, y + 59, 48, 118, tint=TEAL if solved else NATURAL)
+            elif uid == 'W0.BELL':
+                art.sprite('bell', x, y + 77, 79, 151, tint=TEAL if solved else NATURAL)
+            elif uid in ('W1.TAG', 'W1.TAG2', 'B1.LEDGER', 'B2.LOG', 'B3.SAFE', 'S1.HANDLE'):
+                name = {'B2.LOG': 'book', 'B3.SAFE': 'record', 'S1.HANDLE': 'open'}.get(uid, 'cargo')
+                art.sprite(
+                    name, x, y + 58 + 3 * math.sin(art.time * 2), 74, alpha=120 if solved else 255
+                )
+
+        for uid, ((ax, ay), (px, py)) in RULES['pins'].items():
+            if uid not in self.flags:
+                art.sprite(
+                    'position', ax - cx, ay - cy + 8, 14, 17, angle=-math.copysign(math.pi / 2, px - ax)
+                )
+            art.sprite(
+                'ring', px - cx, py - cy + 11, 54, 72, tint=TEAL if uid in self.flags else NATURAL
+            )
         for uid, (x, y) in PLATES.items():
-            if touches((x - 310, y, x + 50, y + 35), self.eye):
-                panel((x - 48, y, x + 48, y + 10), CYAN if uid in self.flags else INK)
-                if uid not in self.flags:
-                    for dx in (-16, 4):
-                        panel((x - 270 + dx, y, x - 258 + dx, y + 6), CYAN)
+            solved = uid in self.flags
+            h = 16 if solved else 32
+            art.sprite('plate', x - cx, y - cy + h / 2, 110, h, tint=TEAL if solved else NATURAL)
+            if not solved:
+                art.sprite('position', x - cx - 270, y - cy + 7, 13, 16, angle=-math.pi / 2)
         for uid, (x, y) in ELECTRODES.items():
-            if touches((x - 22, y - 60, x + 22, y + 25), self.eye):
-                color = CYAN if uid in self.flags else (239, 174, 80)
-                panel((x - 6, y - 58, x + 6, y), (65, 57, 52))
-                panel((x - 17, y - 17, x + 17, y + 17), color)
-                panel((x - 12, y - 12, x + 12, y + 12), (25, 37, 41))
-                panel((x - 5, y - 5, x + 5, y + 5), color)
-        for uid, bounds in self.closed.items():
-            if not touches(bounds, self.eye):
+            art.sprite(
+                'terminal',
+                x - cx,
+                y - cy + 1,
+                70,
+                118,
+                tint=NATURAL if uid in self.flags else (239, 172, 118),
+            )
+        for uid, (l, b, r, t) in self.closed.items():
+            if not touches((l, b, r, t), self.eye):
                 continue
-            l, b, r, t = bounds
-            panel(bounds, (65, 53, 45))
-            color = CYAN if uid in HATCHES and HATCHES[uid] in self.flags else (222, 133, 66)
-            if uid in HATCHES:
-                if HATCHES[uid] not in self.flags:
-                    color = (195, 136, 232)
-                for xpos in range(l + 18, r - 22, 32):
-                    panel((xpos, b + 12, xpos + 12, t - 12), (101, 93, 98))
-            panel((l, b, r, b + 5), color)
-            panel((l, t - 6, r, t), color)
-            panel((l, b, l + 4, t), color)
+            art.bulkhead(
+                (l - cx, b - cy, r - cx, t - cy), uid, uid in HATCHES and HATCHES[uid] in self.flags
+            )
+            if uid == 'P23.LOCK':
+                art.sprite('sensor', (l + r) / 2 - cx, b - cy + 67, 54, 134)
         if not self.view.entry and touches(self.view.mask, self.eye):
-            panel(self.view.mask, (9, 15, 19))
+            l, b, r, t = self.view.mask
+            p.draw_rectangle(l - cx, b - cy, r - cx, t - cy, 11, 17, 21, filled=True)
+            for y in range(t, b, -110):
+                art.beam('iron', l - cx, r - cx, y - cy, min(110, y - b), 705, tint=(95, 103, 122))
+            art.sprite('door', (l + r) / 2 - cx, t - cy - 135, 169, 205, tint=(162, 170, 181))
+        if art.wreck:
+            x, y = art.wreck
+            art.core(x - cx, y - cy, 'halt', -1)

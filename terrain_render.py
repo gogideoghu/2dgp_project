@@ -126,7 +126,8 @@ def round_corners(dest, corners, ox, oy):
 
 
 class StoneTerrain:
-    def __init__(self, color):
+    def __init__(self, color, *, wall=None):
+        self.wall = Material(wall) if wall else None
         self.tint = tuple(215+c*40//255 for c in color)
         self.body_color = tuple(base + c//18 for base,c in zip((39,43,44),color))
         self.blocks = None
@@ -147,9 +148,11 @@ class StoneTerrain:
         try:
             p.SDL_FillRect(dest, None, 0)
             stone, cap = materials()
+            if self.wall:
+                stone = self.wall
             for material in (stone, cap):
                 p.SDL_SetSurfaceColorMod(material.tile, *self.tint)
-            p.SDL_SetSurfaceAlphaMod(stone.tile, 80)
+            p.SDL_SetSurfaceAlphaMod(stone.tile, 235 if self.wall else 80)
             matte = p.SDL_MapRGBA(dest.contents.format, *self.body_color, 255)
             for l,b,r,t,edge in faces:
                 # The matte base shows through a light, world-aligned grain.
