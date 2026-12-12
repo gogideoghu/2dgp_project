@@ -15,8 +15,8 @@ import settings as s
 
 class MenuTests(unittest.TestCase):
     def test_main_renders_both_levels_and_returns_to_the_same_menu(self):
-        self.assertEqual([label for label, _ in CHOICES], ['튜토리얼 레벨', '기본 테스트맵'])
-        route = [('menu', p.SDLK_RETURN), ('tutorial', p.SDLK_ESCAPE),
+        self.assertEqual([label for label, _ in CHOICES], ['본편 · 7번 건선거', '기본 테스트맵', '튜토리얼 레벨', 'VESSEL 월드 V2'])
+        route = [('menu', p.SDLK_DOWN), ('menu', p.SDLK_DOWN), ('menu', p.SDLK_RETURN), ('tutorial', p.SDLK_ESCAPE),
                  ('menu', 'click sandbox'), ('sandbox', p.SDLK_TAB),
                  ('inventory', p.SDLK_ESCAPE), ('sandbox', p.SDLK_ESCAPE),
                  ('menu', p.SDLK_ESCAPE)]
@@ -68,7 +68,7 @@ class MenuTests(unittest.TestCase):
         self.assertFalse(game.level.world.powered)
         self.assertIsNot(game.level, sandbox)
         press(p.SDLK_ESCAPE)
-        press(p.SDLK_w)
+        press(p.SDLK_s)
         press(p.SDLK_SPACE)
         tutorial = game.level
         self.assertIsInstance(tutorial, TutorialLevel)

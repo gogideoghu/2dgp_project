@@ -174,6 +174,11 @@ class ChainBoss(CharacterBoss):
 
     def choose_height(self):
         a = self.actor
+        if hasattr(a.world, 'arena_bounds'):
+            left, floor, right, top = a.world.arena_bounds
+            center = min(right-70, max(left+70, a.x))
+            self.target = (center-32, floor, center+32, floor)
+            return
         pillars = [w for w in a.world.walls if 80 <= w[2]-w[0] <= 180
                    and w[1] == s.GROUND_Y and w[3] > s.GROUND_Y+250
                    and w[0] > 2100]

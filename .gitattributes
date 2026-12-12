@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+# V4 index offsets address the packed byte stream directly.
+assets/v4/payload.bin binary
+assets/v4/*.json text eol=lf

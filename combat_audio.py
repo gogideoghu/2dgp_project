@@ -5,7 +5,7 @@ from pathlib import Path
 import pico2d as p
 
 
-CUES = ('swing', 'hit', 'defeat', 'parry')
+CUES = ('swing', 'hit', 'defeat', 'parry', 'hatch', 'drop', 'plate', 'save', 'ready', 'power')
 AUDIO_DIR = Path(__file__).parent / 'assets' / 'audio'
 
 
@@ -15,6 +15,7 @@ def combat_audio():
     chunks = {}
     try:
         if p.Mix_QuerySpec(None, None, None) > 0:
+            p.Mix_AllocateChannels(len(CUES))
             for channel, cue in enumerate(CUES):
                 chunk = p.Mix_LoadWAV(str(AUDIO_DIR / f'{cue}.wav').encode('utf-8'))
                 if chunk:

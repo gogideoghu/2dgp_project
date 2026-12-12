@@ -42,8 +42,15 @@ def game_canvas(windowed=False):
             set_fullscreen(True)
         yield
     finally:
+        from combat import Combat, Enemy
+        from vessel_skills import VesselSkills
+        Enemy._melee_image = Enemy._ranged_image = None
+        Combat._effects_image = Combat._chain_wall_image = None
+        VesselSkills.skill_image = None
         art.texture.cache_clear()
         scenery_image.cache_clear()
+        import gc
+        gc.collect()
         p.close_canvas()
 
 

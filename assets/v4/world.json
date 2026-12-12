@@ -1,0 +1,6007 @@
+{
+  "schema_version": 4,
+  "source_commit": "df2740d80d70373c9b2490eb3f51235f4db62c2c",
+  "world_px": [
+    23200,
+    12760
+  ],
+  "viewport": [
+    1280,
+    720
+  ],
+  "H": 145,
+  "axis": "global px, Y up, LBRT half-open AABB. Spawn xy is at feet.",
+  "zones": {
+    "A0": {
+      "name": "낙하 정비대",
+      "kind": "MAIN",
+      "focus": [
+        6960,
+        8555
+      ],
+      "objective": "첫 근접과 아래층 세 명 처치",
+      "play": "턱을 넘고 오른쪽으로 낙하한 뒤 왼쪽으로 돌며 패링을 익힌다. 턱 뒤의 사수 앞에서 점프한다.",
+      "return_value": "시작대 위 배선과 바닥 왼쪽의 검은 창을 보여 준다. 후반에 그 창으로 돌아온다.",
+      "reward": "",
+      "entities": [
+        "A.W01",
+        "A.W02",
+        "A.W03",
+        "A.W04",
+        "A.W05",
+        "A.W06",
+        "A.W07",
+        "A.W08",
+        "A.W12",
+        "A.R01",
+        "A.R02",
+        "A.R03",
+        "P18.BACK",
+        "A0.N01",
+        "A0.N02",
+        "A0.N03",
+        "A0.N04",
+        "P19.CAP",
+        "A0.oneway058",
+        "A0.oneway059",
+        "A0.oneway060",
+        "A0.oneway061",
+        "A0.oneway062",
+        "A0.vent",
+        "A0.ventE"
+      ]
+    },
+    "A1": {
+      "name": "반전 계단",
+      "kind": "MAIN",
+      "focus": [
+        9280,
+        7540
+      ],
+      "objective": "중앙 두 단과 회색 다리의 여덟 명 처치",
+      "play": "근접 3명을 1+2로 깨우고 위의 사수 둘은 교대로 쏜다. 뒤로 뛰어 회색 다리에 올라가면 나머지 셋이 반응한다.",
+      "return_value": "아래 키로 직전 층을 찾아갈 수 있다. 다시 뛸 곳은 회색 테두리로 보인다.",
+      "reward": "",
+      "entities": [
+        "A.W09",
+        "A.W10",
+        "A.P01",
+        "A.R04",
+        "A.R05",
+        "A.H01",
+        "A.H02",
+        "A1.N05",
+        "A1.N06",
+        "A1.N07",
+        "A1.N08",
+        "A1.N09",
+        "A1.N10",
+        "A1.N11",
+        "A1.N12"
+      ]
+    },
+    "A2": {
+      "name": "갑문 회랑",
+      "kind": "MAIN",
+      "focus": [
+        10730,
+        8700
+      ],
+      "objective": "회랑의 다섯 명 처치",
+      "play": "가시 한 줄에서 점프, 두 줄에서 대시를 가르친다. 고립된 근접 한 명 다음에 1+2명, 마지막 사수 순으로 반응한다.",
+      "return_value": "17명 처치 후에도 밟고 설 수 있는 해치다. 아래 입력으로 진입하고 실패하면 해치 왼쪽에서 재도전한다.",
+      "reward": "",
+      "entities": [
+        "A.W11",
+        "A.W13",
+        "A.W14",
+        "A.W15",
+        "A.W18",
+        "A.P02",
+        "A.HATCH01",
+        "A.H03",
+        "A.H04",
+        "A.H05",
+        "A2.N13",
+        "A2.N14",
+        "A2.N15",
+        "A2.N16",
+        "A2.N17"
+      ]
+    },
+    "A3": {
+      "name": "사슬 우물",
+      "kind": "MAIN",
+      "focus": [
+        11890,
+        7395
+      ],
+      "objective": "CHAIN 격파",
+      "play": "발판 두 쌍과 중앙 발판으로 돌진을 피한다. 보스가 J 벽에 부딪힌 뒤 멈추는 틈에 반격한다.",
+      "return_value": "하부 해치가 보스가 쓰던 사슬과 같은 축으로 이어진다. 사망해도 저장된 앞선 웨이브는 유지한다.",
+      "reward": "CHAIN",
+      "entities": [
+        "A.W16",
+        "A.W17",
+        "A.P03",
+        "A.P04",
+        "A.P05",
+        "A.P06",
+        "A.P07",
+        "A.R06",
+        "A.HATCH02",
+        "A3.CHAIN"
+      ]
+    },
+    "H0": {
+      "name": "하역구",
+      "kind": "MAIN",
+      "focus": [
+        11890,
+        5655
+      ],
+      "objective": "CHAIN J의 벽으로 누름쇠 접촉",
+      "play": "교체 전의 4초를 안전한 하강에 쓴다. 바닥의 한 쌍의 발자국에 서서 오른쪽으로 벽을 세운다.",
+      "return_value": "갑판 틈으로 화물칸을 먼저 본다. 돌아올 때는 같은 곳에서 동쪽 고리에 갈고리를 건다.",
+      "reward": "",
+      "entities": [
+        "H0.oneway068",
+        "H0.oneway069",
+        "H0.oneway070",
+        "H0.oneway071",
+        "H0.deck072",
+        "H0.hatch073",
+        "H0.deck074",
+        "H0.CHAIN_STOP",
+        "H0.oneway076",
+        "H0.oneway077",
+        "H0.oneway078",
+        "H0.oneway079",
+        "H0.oneway080",
+        "H0.oneway081",
+        "H0.shaftL",
+        "H0.shaftR",
+        "H0.J_BED",
+        "H0.J_ROOF",
+        "P10.LOCK"
+      ]
+    },
+    "W0": {
+      "name": "들린 갑판",
+      "kind": "MAIN",
+      "focus": [
+        7830,
+        4930
+      ],
+      "objective": "선미 종 당기기",
+      "play": "상부의 부분 엄폐, 중간의 짧은 가시와 포대 그림자를 따라간다. 사수 아래로 뛰어내리면 W1이다.",
+      "return_value": "복귀할 때는 멀리서 보던 화물칸의 천장을 그대로 밟는다.",
+      "reward": "",
+      "entities": [
+        "W0.deck082",
+        "W0.deck083",
+        "W0.deck084",
+        "W0.oneway085",
+        "W0.oneway086",
+        "W0.oneway087",
+        "W0.oneway088",
+        "W0.oneway089",
+        "W0.oneway090",
+        "W0.oneway091",
+        "W0.BELL",
+        "W0.hazard113",
+        "W0.melee306",
+        "W0.melee307",
+        "W0.ranged308"
+      ]
+    },
+    "W1": {
+      "name": "화물칸",
+      "kind": "MAIN",
+      "focus": [
+        7540,
+        3770
+      ],
+      "objective": "양 끝 화물표 중 하나 회수",
+      "play": "아래는 근접전, 위는 사선에 노출된 빠른 길이다. 어느 쪽에서든 같은 틈으로 환승한다.",
+      "return_value": "실패한 점프가 다른 경로의 시작이 된다. 상부 종을 울리지 않아도 서쪽으로 나갈 수 있다.",
+      "reward": "",
+      "entities": [
+        "W1.deck092",
+        "W1.oneway093",
+        "W1.deck094",
+        "W1.oneway095",
+        "W1.oneway096",
+        "W1.oneway097",
+        "W1.oneway098",
+        "W1.oneway099",
+        "W1.oneway100",
+        "W1.oneway101",
+        "W1.oneway102",
+        "W1.oneway103",
+        "W1.oneway104",
+        "W1.oneway105",
+        "W1.oneway106",
+        "W1.oneway107",
+        "W1.oneway108",
+        "W1.oneway109",
+        "W1.TAG",
+        "W1.TAG2",
+        "W1.hazard114",
+        "W1.melee309",
+        "W1.melee310",
+        "W1.melee311",
+        "W1.westBay",
+        "W1.eastBay",
+        "W1.bilge"
+      ]
+    },
+    "T0": {
+      "name": "선미 윈치",
+      "kind": "MAIN",
+      "focus": [
+        3335,
+        4930
+      ],
+      "objective": "TAIL 격파",
+      "play": "갈고리 높이를 두 번 예고한다. 첫 견인은 위로, 두 번째는 회색판 아래로 피한다.",
+      "return_value": "교체 후 오른쪽의 안전 고리를 시험한다. 왔던 층과 다른 층으로 돌아갈 수 있다.",
+      "reward": "TAIL",
+      "entities": [
+        "T0.deck115",
+        "T0.oneway116",
+        "T0.oneway117",
+        "T0.oneway118",
+        "T0.TAIL",
+        "T0.anchor139",
+        "P25.LOCK"
+      ]
+    },
+    "D0": {
+      "name": "갈라진 갑판",
+      "kind": "MAIN",
+      "focus": [
+        15225,
+        4930
+      ],
+      "objective": "TAIL I 고리 체결 후 반대쪽 발판 착지",
+      "play": "낮은 망 위에서 수평으로 건넌다. 떨어지면 출발 턱으로 복귀한다. 상부의 광원과 하부의 균열을 동시에 본다.",
+      "return_value": "먼저 끝낸 경로에서 옆쪽으로 합류한다. 두 번째 보스는 이후에도 선택할 수 있다.",
+      "reward": "",
+      "entities": [
+        "D0.deck128",
+        "D0.oneway129",
+        "D0.oneway130",
+        "D0.deck131",
+        "D0.deck132",
+        "D0.oneway133",
+        "D0.oneway134",
+        "D0.oneway135",
+        "D0.oneway136",
+        "D0.oneway137",
+        "D0.anchor138",
+        "D0.hazard143",
+        "D0.melee312",
+        "D0.melee313",
+        "D0.ranged314",
+        "D0.bulkhead",
+        "P12.LOCK",
+        "P10.EXIT"
+      ]
+    },
+    "G0": {
+      "name": "늑골 작업장",
+      "kind": "MAIN",
+      "focus": [
+        16675,
+        2755
+      ],
+      "objective": "GAUNTLET 격파",
+      "play": "아래 사다리의 낮은 엄폐물 사이에서 접근한다. 잡기와 무거운 일격을 번갈아 피한다.",
+      "return_value": "승리 후 몸의 돌출부와 같은 형태의 금 간 격벽에 K를 시험한다.",
+      "reward": "GAUNTLET",
+      "entities": [
+        "G0.oneway144",
+        "G0.oneway145",
+        "G0.oneway146",
+        "G0.oneway147",
+        "G0.oneway148",
+        "G0.oneway149",
+        "G0.oneway150",
+        "G0.oneway151",
+        "G0.oneway152",
+        "G0.deck153",
+        "G0.oneway154",
+        "G0.oneway155",
+        "G0.oneway156",
+        "G0.GAUNTLET",
+        "G0.melee317",
+        "G0.hull",
+        "P13.LOCK"
+      ]
+    },
+    "G1": {
+      "name": "용골 균열",
+      "kind": "MAIN",
+      "focus": [
+        13630,
+        1450
+      ],
+      "objective": "GAUNTLET K로 균열의 약점 타격",
+      "play": "등 뒤는 벽, 앞은 평지다. 80px 앞에서 모으기를 익히고 첫 타격 뒤에만 적이 접근한다.",
+      "return_value": "기관실 오른편이 열린다. 재방문 때는 전투 없이 들어갈 수 있다.",
+      "reward": "",
+      "entities": [
+        "G1.deck158",
+        "G1.oneway159",
+        "G1.oneway160",
+        "G1.oneway161",
+        "G1.oneway162",
+        "G1.oneway163",
+        "G1.oneway164",
+        "G1.oneway165",
+        "G1.oneway166",
+        "G1.K_SEAM",
+        "G1.melee318",
+        "G1.tunnel",
+        "P14.LOCK"
+      ]
+    },
+    "S0": {
+      "name": "신호탑",
+      "kind": "BONUS",
+      "focus": [
+        19430,
+        8120
+      ],
+      "objective": "SHADOW 격파",
+      "play": "감시등을 따라 오르며 그림자로 숨은 문을 찾는다. 먼지의 움직임으로 실체를 읽는다.",
+      "return_value": "같은 탑을 거슬러 내려가는 대신 옆의 케이블 보행로를 탄다.",
+      "reward": "SHADOW",
+      "waypoint": [
+        18850,
+        8120
+      ],
+      "revive": [
+        18995,
+        7685
+      ],
+      "entities": [
+        "S0.anchor140",
+        "S0.oneway178",
+        "S0.deck179",
+        "S0.oneway180",
+        "S0.oneway181",
+        "S0.oneway182",
+        "S0.oneway183",
+        "S0.oneway184",
+        "S0.oneway185",
+        "S0.oneway186",
+        "S0.oneway187",
+        "S0.oneway188",
+        "S0.oneway189",
+        "S0.oneway190",
+        "S0.oneway191",
+        "S0.oneway192",
+        "S0.oneway193",
+        "S0.oneway194",
+        "S0.oneway195",
+        "S0.oneway196",
+        "S0.oneway197",
+        "S0.oneway198",
+        "S0.oneway199",
+        "S0.oneway200",
+        "S0.oneway201",
+        "S0.SHADOW",
+        "S0.melee315",
+        "S0.ranged316"
+      ]
+    },
+    "S1": {
+      "name": "검사 통로",
+      "kind": "MAIN",
+      "focus": [
+        13340,
+        3480
+      ],
+      "objective": "SHADOW I로 감지대 통과 후 해제 손잡이 당기기",
+      "play": "탑에서 본 빛을 따라 서쪽 덕트로 내려온다. 감지선 두 개를 한 번의 은신으로 통과한다.",
+      "return_value": "선체 안의 기관실 위쪽으로 이어진다. 해제 뒤 은신이 풀려도 갇히지 않는다.",
+      "reward": "",
+      "entities": [
+        "S1.oneway203",
+        "S1.deck204",
+        "S1.oneway205",
+        "S1.oneway206",
+        "S1.deck207",
+        "S1.oneway208",
+        "S1.oneway209",
+        "S1.oneway210",
+        "S1.oneway211",
+        "S1.oneway212",
+        "S1.oneway213",
+        "S1.oneway214",
+        "S1.oneway215",
+        "S1.oneway216",
+        "S1.oneway217",
+        "S1.oneway218",
+        "S1.oneway219",
+        "S1.oneway220",
+        "S1.oneway221",
+        "S1.oneway222",
+        "S1.oneway223",
+        "S1.oneway224",
+        "S1.oneway225",
+        "S1.oneway226",
+        "S1.oneway227",
+        "S1.oneway228",
+        "S1.oneway229",
+        "S1.oneway230",
+        "S1.oneway231",
+        "S1.oneway232",
+        "S1.oneway233",
+        "S1.oneway234",
+        "S1.oneway235",
+        "S1.oneway236",
+        "S1.SCAN_91",
+        "S1.SCAN_88.5",
+        "S1.HANDLE",
+        "S1.melee319",
+        "S1.ranged320",
+        "S1.duct",
+        "P24.LOCK",
+        "P15.LOCK",
+        "P16.LOCK",
+        "P24.UNDER"
+      ]
+    },
+    "E0": {
+      "name": "마른 기관실",
+      "kind": "MAIN",
+      "focus": [
+        10295,
+        1450
+      ],
+      "objective": "SHOCK 격파",
+      "play": "오른쪽 격벽과 천장 덕트가 한 교전장으로 만난다. 접지대는 밝아지는 바닥이 끝나는 곳에 둔다.",
+      "return_value": "선미로 돌아가는 배선에 전류를 넣는다. 기계음이 첫 화면의 창에서 들린 소리로 바뀐다.",
+      "reward": "SHOCK",
+      "entities": [
+        "E0.deck250",
+        "E0.oneway251",
+        "E0.oneway252",
+        "E0.oneway253",
+        "E0.SHOCK",
+        "E0.base",
+        "P17.LOCK"
+      ]
+    },
+    "R0": {
+      "name": "외판 점검로",
+      "kind": "MAIN",
+      "focus": [
+        2175,
+        4640
+      ],
+      "objective": "SHOCK K로 두 중계기 순차 점등",
+      "play": "선체 아래쪽에서 출발하고 초반에 지나온 TAIL의 방을 유리 너머로 본다. 수직로 중간마다 대피 발판이 있다.",
+      "return_value": "왼쪽 창을 통과하면 A0의 첫 사수가 서 있던 위치다. 다음 목표는 출발할 때 보았던 머리 위 문이다.",
+      "reward": "",
+      "entities": [
+        "R0.deck255",
+        "R0.oneway256",
+        "R0.oneway257",
+        "R0.oneway258",
+        "R0.oneway259",
+        "R0.oneway260",
+        "R0.deck261",
+        "R0.oneway262",
+        "R0.oneway263",
+        "R0.oneway264",
+        "R0.oneway265",
+        "R0.oneway266",
+        "R0.oneway267",
+        "R0.oneway268",
+        "R0.oneway269",
+        "R0.oneway270",
+        "R0.oneway271",
+        "R0.oneway272",
+        "R0.oneway273",
+        "R0.oneway274",
+        "R0.oneway275",
+        "R0.oneway276",
+        "R0.oneway277",
+        "R0.oneway278",
+        "R0.oneway279",
+        "R0.oneway280",
+        "R0.oneway281",
+        "R0.oneway282",
+        "R0.oneway283",
+        "R0.oneway284",
+        "R0.oneway285",
+        "R0.oneway286",
+        "R0.oneway287",
+        "R0.oneway288",
+        "R0.RELAY_W",
+        "R0.RELAY_N",
+        "R0.melee321",
+        "R0.melee322",
+        "R0.ranged323",
+        "R0.glass",
+        "R0.glassUpper"
+      ]
+    },
+    "F0": {
+      "name": "지붕 위 레일",
+      "kind": "MAIN",
+      "focus": [
+        10440,
+        10875
+      ],
+      "objective": "하역·견인·전원 표식 세 곳 작동",
+      "play": "이미 배운 벽, 갈고리, 방전을 짧게 잇는다. 교체마다 평지를 주고 회랑의 틈으로 출발대를 내려다본다.",
+      "return_value": "마지막 평지는 전투 재시작 지점이다. 이곳에서 적을 상대했던 구간으로도 돌아갈 수 있다.",
+      "reward": "",
+      "entities": [
+        "F0.oneway063",
+        "F0.oneway064",
+        "F0.oneway065",
+        "F0.oneway066",
+        "F0.oneway067",
+        "F0.anchor142",
+        "F0.oneway291",
+        "F0.deck292",
+        "F0.deck293",
+        "F0.deck294",
+        "F0.deck295",
+        "F0.oneway296",
+        "F0.oneway297",
+        "F0.oneway298",
+        "F0.LOCK_J",
+        "F0.FINAL_K",
+        "F0.melee324",
+        "F0.ranged325"
+      ]
+    },
+    "F1": {
+      "name": "조선소 관제대",
+      "kind": "MAIN",
+      "focus": [
+        16240,
+        11020
+      ],
+      "objective": "관제기 정지",
+      "play": "먼저 견인 경고와 돌진, 절반 이하에서 직전 바닥에만 방전이 남는다. 아레나 안에서는 교체를 요구하지 않는다.",
+      "return_value": "클리어 후의 같은 저장 슬롯에서 놓친 신호탑 또는 작업장을 탐험한다.",
+      "reward": "ENDING",
+      "entities": [
+        "F1.deck301",
+        "F1.oneway302",
+        "F1.oneway303",
+        "F1.oneway304",
+        "F1.CORE",
+        "P20.LOCK"
+      ]
+    },
+    "B1": {
+      "name": "낙하물 보관대",
+      "kind": "BONUS",
+      "focus": [
+        8120,
+        2610
+      ],
+      "objective": "인양 기록 읽기",
+      "play": "화물칸에서 보이는 표식 아래로 내려가 J 벽으로 측면 누름쇠를 누른다.",
+      "return_value": "화물칸 위와 아래 환승 위치를 지도에 기입한다.",
+      "reward": "CHART",
+      "waypoint": [
+        7830,
+        2610
+      ],
+      "revive": [
+        8265,
+        3045
+      ],
+      "entities": [
+        "B1.deck120",
+        "B1.oneway121",
+        "B1.oneway122",
+        "B1.oneway123",
+        "B1.oneway124",
+        "B1.oneway125",
+        "B1.oneway126",
+        "B1.LEDGER",
+        "B1.melee326",
+        "P21.LOCK"
+      ]
+    },
+    "B2": {
+      "name": "도선사 선반",
+      "kind": "BONUS",
+      "focus": [
+        16385,
+        6670
+      ],
+      "objective": "고리 너머 수첩 회수",
+      "play": "갑판에서 오른쪽 앵커를 본다. TAIL I로 보행로 아래의 좁은 턱에 착지한다.",
+      "return_value": "신호탑 후문을 지도에 기록한다.",
+      "reward": "LOG",
+      "waypoint": [
+        15950,
+        6670
+      ],
+      "revive": [
+        16530,
+        6380
+      ],
+      "entities": [
+        "B2.anchor141",
+        "B2.oneway240",
+        "B2.oneway241",
+        "B2.oneway242",
+        "B2.oneway243",
+        "B2.oneway244",
+        "B2.oneway245",
+        "B2.deck246",
+        "B2.oneway247",
+        "B2.oneway248",
+        "B2.LOG"
+      ]
+    },
+    "B3": {
+      "name": "쌍문 금고",
+      "kind": "BONUS",
+      "focus": [
+        19140,
+        3915
+      ],
+      "objective": "은신 감지대와 균열을 모두 통과",
+      "play": "서로 다른 접근법 두 가지를 이용하는 선택 도전이다. 중간 대기실에 적을 넣지 않는다.",
+      "return_value": "조선소의 기원을 담은 기록과 재방문 지점만 준다. 결말은 그대로다.",
+      "reward": "ARCHIVE",
+      "waypoint": [
+        19430,
+        3915
+      ],
+      "revive": [
+        18850,
+        3480
+      ],
+      "entities": [
+        "B3.oneway168",
+        "B3.oneway169",
+        "B3.oneway170",
+        "B3.oneway171",
+        "B3.oneway172",
+        "B3.deck173",
+        "B3.oneway174",
+        "B3.deck175",
+        "B3.oneway176",
+        "B3.SAFE",
+        "B3.locker",
+        "P23.LOCK"
+      ]
+    }
+  },
+  "ports": [
+    {
+      "id": "P01",
+      "a": "A0",
+      "b": "A1",
+      "at": [
+        8645,
+        7250
+      ],
+      "needs": [],
+      "action": "",
+      "kind": "main"
+    },
+    {
+      "id": "P02",
+      "a": "A1",
+      "b": "A2",
+      "at": [
+        8800,
+        8722
+      ],
+      "needs": [],
+      "action": "",
+      "kind": "main"
+    },
+    {
+      "id": "P03",
+      "a": "A2",
+      "b": "A3",
+      "at": [
+        11951,
+        8722
+      ],
+      "needs": [
+        "A0",
+        "A1"
+      ],
+      "action": "DOWN",
+      "kind": "main"
+    },
+    {
+      "id": "P04",
+      "a": "A3",
+      "b": "H0",
+      "at": [
+        11951,
+        7383
+      ],
+      "needs": [
+        "CHAIN"
+      ],
+      "action": "DOWN",
+      "kind": "main"
+    },
+    {
+      "id": "P05",
+      "a": "H0",
+      "b": "W0",
+      "at": [
+        10585,
+        4930
+      ],
+      "needs": [
+        "CHAIN"
+      ],
+      "action": "",
+      "kind": "main"
+    },
+    {
+      "id": "P06",
+      "a": "H0",
+      "b": "W1",
+      "at": [
+        10005,
+        4930
+      ],
+      "needs": [
+        "CHAIN"
+      ],
+      "action": "",
+      "kind": "main"
+    },
+    {
+      "id": "P07",
+      "a": "W0",
+      "b": "W1",
+      "at": [
+        7540,
+        4930
+      ],
+      "needs": [],
+      "action": "",
+      "kind": "seam"
+    },
+    {
+      "id": "P08",
+      "a": "W0",
+      "b": "T0",
+      "at": [
+        4785,
+        4930
+      ],
+      "needs": [],
+      "action": "",
+      "kind": "main"
+    },
+    {
+      "id": "P09",
+      "a": "W1",
+      "b": "T0",
+      "at": [
+        5220,
+        3770
+      ],
+      "needs": [],
+      "action": "",
+      "kind": "main"
+    },
+    {
+      "id": "P10",
+      "a": "H0",
+      "b": "D0",
+      "at": [
+        12905,
+        4930
+      ],
+      "needs": [
+        "TAIL"
+      ],
+      "action": "TAIL.I",
+      "kind": "main"
+    },
+    {
+      "id": "P11",
+      "a": "D0",
+      "b": "G0",
+      "at": [
+        14935,
+        4930
+      ],
+      "needs": [],
+      "action": "",
+      "kind": "main"
+    },
+    {
+      "id": "P12",
+      "a": "D0",
+      "b": "S0",
+      "at": [
+        18270,
+        4930
+      ],
+      "needs": [
+        "TAIL"
+      ],
+      "action": "TAIL.I",
+      "kind": "bonus"
+    },
+    {
+      "id": "P13",
+      "a": "G0",
+      "b": "G1",
+      "at": [
+        15370,
+        2755
+      ],
+      "needs": [
+        "GAUNTLET"
+      ],
+      "action": "",
+      "kind": "main"
+    },
+    {
+      "id": "P14",
+      "a": "G1",
+      "b": "E0",
+      "at": [
+        12180,
+        1450
+      ],
+      "needs": [
+        "GAUNTLET"
+      ],
+      "action": "GAUNTLET.K",
+      "kind": "main"
+    },
+    {
+      "id": "P15",
+      "a": "S0",
+      "b": "S1",
+      "at": [
+        18270,
+        8120
+      ],
+      "needs": [
+        "SHADOW"
+      ],
+      "action": "",
+      "kind": "main"
+    },
+    {
+      "id": "P16",
+      "a": "S1",
+      "b": "E0",
+      "at": [
+        11310,
+        2030
+      ],
+      "needs": [
+        "SHADOW"
+      ],
+      "action": "SHADOW.I",
+      "kind": "main"
+    },
+    {
+      "id": "P17",
+      "a": "E0",
+      "b": "R0",
+      "at": [
+        8555,
+        1450
+      ],
+      "needs": [
+        "SHOCK"
+      ],
+      "action": "SHOCK.K",
+      "kind": "main"
+    },
+    {
+      "id": "P18",
+      "a": "R0",
+      "b": "A0",
+      "at": [
+        6380,
+        7250
+      ],
+      "needs": [
+        "SHOCK"
+      ],
+      "action": "SHOCK.K",
+      "kind": "latch"
+    },
+    {
+      "id": "P19",
+      "a": "A0",
+      "b": "F0",
+      "at": [
+        7250,
+        9715
+      ],
+      "needs": [
+        "R0",
+        "SHOCK"
+      ],
+      "action": "SHOCK.K",
+      "kind": "main"
+    },
+    {
+      "id": "P20",
+      "a": "F0",
+      "b": "F1",
+      "at": [
+        14355,
+        11020
+      ],
+      "needs": [
+        "CHAIN",
+        "TAIL",
+        "SHOCK"
+      ],
+      "action": "",
+      "kind": "main"
+    },
+    {
+      "id": "P21",
+      "a": "W1",
+      "b": "B1",
+      "at": [
+        8120,
+        3770
+      ],
+      "needs": [
+        "CHAIN"
+      ],
+      "action": "CHAIN.J",
+      "kind": "bonus"
+    },
+    {
+      "id": "P22",
+      "a": "D0",
+      "b": "B2",
+      "at": [
+        16820,
+        5220
+      ],
+      "needs": [
+        "TAIL"
+      ],
+      "action": "TAIL.I",
+      "kind": "bonus"
+    },
+    {
+      "id": "P23",
+      "a": "G0",
+      "b": "B3",
+      "at": [
+        18125,
+        3045
+      ],
+      "needs": [
+        "SHADOW",
+        "GAUNTLET"
+      ],
+      "action": "SHADOW.I + GAUNTLET.K",
+      "kind": "bonus"
+    },
+    {
+      "id": "P24",
+      "a": "S1",
+      "b": "D0",
+      "at": [
+        14355,
+        4930
+      ],
+      "needs": [
+        "SHADOW"
+      ],
+      "action": "",
+      "kind": "latch"
+    },
+    {
+      "id": "P25",
+      "a": "R0",
+      "b": "T0",
+      "at": [
+        2610,
+        4930
+      ],
+      "needs": [
+        "SHOCK"
+      ],
+      "action": "",
+      "kind": "latch"
+    }
+  ],
+  "opening": {
+    "source": "yWJEkzHKa4Z2bq0o5JcT7P / 285:2 / 316:4",
+    "space": "Frame 4 top-left ref xy, ref_box LTRB. Simulation px feet xy +Y up, AABB LBRT. x=round(6380+(u-331)*145/13), y=round(7250+(745-v)*145/13).",
+    "world_px": [
+      23200,
+      12760
+    ],
+    "spawn": [
+      6737,
+      8622
+    ],
+    "solids": [
+      {
+        "id": "W01",
+        "ref_box": [
+          331,
+          510,
+          341,
+          713
+        ],
+        "box": [
+          6380,
+          7607,
+          6492,
+          9871
+        ]
+      },
+      {
+        "id": "W02",
+        "ref_box": [
+          331,
+          745,
+          341,
+          761
+        ],
+        "box": [
+          6380,
+          7072,
+          6492,
+          7250
+        ]
+      },
+      {
+        "id": "W03",
+        "ref_box": [
+          341,
+          622,
+          455,
+          641
+        ],
+        "box": [
+          6492,
+          8410,
+          7763,
+          8622
+        ]
+      },
+      {
+        "id": "W04",
+        "ref_box": [
+          379,
+          608,
+          396,
+          622
+        ],
+        "box": [
+          6915,
+          8622,
+          7105,
+          8778
+        ]
+      },
+      {
+        "id": "W05",
+        "ref_box": [
+          387,
+          670,
+          501,
+          694
+        ],
+        "box": [
+          7005,
+          7819,
+          8276,
+          8087
+        ]
+      },
+      {
+        "id": "W06",
+        "ref_box": [
+          501,
+          510,
+          519,
+          694
+        ],
+        "box": [
+          8276,
+          7819,
+          8477,
+          9871
+        ]
+      },
+      {
+        "id": "W07",
+        "ref_box": [
+          341,
+          745,
+          560,
+          761
+        ],
+        "box": [
+          6492,
+          7072,
+          8934,
+          7250
+        ]
+      },
+      {
+        "id": "W08",
+        "ref_box": [
+          442,
+          738,
+          454,
+          745
+        ],
+        "box": [
+          7618,
+          7250,
+          7752,
+          7328
+        ]
+      },
+      {
+        "id": "W09",
+        "ref_box": [
+          560,
+          722,
+          656,
+          761
+        ],
+        "box": [
+          8934,
+          7072,
+          10005,
+          7507
+        ]
+      },
+      {
+        "id": "W10",
+        "ref_box": [
+          656,
+          695,
+          736,
+          761
+        ],
+        "box": [
+          10005,
+          7072,
+          10897,
+          7808
+        ]
+      },
+      {
+        "id": "W11",
+        "ref_box": [
+          736,
+          613,
+          753,
+          780
+        ],
+        "box": [
+          10897,
+          6860,
+          11087,
+          8722
+        ]
+      },
+      {
+        "id": "W12",
+        "ref_box": [
+          501,
+          565,
+          908,
+          582
+        ],
+        "box": [
+          8276,
+          9068,
+          12816,
+          9258
+        ]
+      },
+      {
+        "id": "W13",
+        "ref_box": [
+          616,
+          613,
+          736,
+          623
+        ],
+        "box": [
+          9559,
+          8611,
+          10897,
+          8722
+        ]
+      },
+      {
+        "id": "W14",
+        "ref_box": [
+          753,
+          613,
+          813,
+          623
+        ],
+        "box": [
+          11087,
+          8611,
+          11756,
+          8722
+        ]
+      },
+      {
+        "id": "W15",
+        "ref_box": [
+          848,
+          613,
+          908,
+          623
+        ],
+        "box": [
+          12147,
+          8611,
+          12816,
+          8722
+        ]
+      },
+      {
+        "id": "W16",
+        "ref_box": [
+          753,
+          733,
+          813,
+          744
+        ],
+        "box": [
+          11087,
+          7261,
+          11756,
+          7384
+        ]
+      },
+      {
+        "id": "W17",
+        "ref_box": [
+          848,
+          733,
+          908,
+          744
+        ],
+        "box": [
+          12147,
+          7261,
+          12816,
+          7384
+        ]
+      },
+      {
+        "id": "W18",
+        "ref_box": [
+          908,
+          565,
+          923,
+          780
+        ],
+        "box": [
+          12816,
+          6860,
+          12983,
+          9258
+        ]
+      }
+    ],
+    "one_way": [
+      {
+        "id": "P01",
+        "ref_box": [
+          519,
+          660,
+          642,
+          668
+        ],
+        "box": [
+          8477,
+          8109,
+          9849,
+          8198
+        ]
+      },
+      {
+        "id": "P02",
+        "ref_box": [
+          544,
+          613,
+          616,
+          621
+        ],
+        "box": [
+          8756,
+          8633,
+          9559,
+          8722
+        ]
+      },
+      {
+        "id": "P03",
+        "ref_box": [
+          764,
+          657,
+          800,
+          665
+        ],
+        "box": [
+          11210,
+          8142,
+          11611,
+          8232
+        ]
+      },
+      {
+        "id": "P04",
+        "ref_box": [
+          859,
+          657,
+          895,
+          665
+        ],
+        "box": [
+          12269,
+          8142,
+          12671,
+          8232
+        ]
+      },
+      {
+        "id": "P05",
+        "ref_box": [
+          813,
+          679,
+          849,
+          687
+        ],
+        "box": [
+          11756,
+          7897,
+          12158,
+          7986
+        ]
+      },
+      {
+        "id": "P06",
+        "ref_box": [
+          764,
+          707,
+          800,
+          715
+        ],
+        "box": [
+          11210,
+          7585,
+          11611,
+          7674
+        ]
+      },
+      {
+        "id": "P07",
+        "ref_box": [
+          859,
+          707,
+          895,
+          715
+        ],
+        "box": [
+          12269,
+          7585,
+          12671,
+          7674
+        ]
+      }
+    ],
+    "assist": [
+      {
+        "id": "R01",
+        "ref_box": [
+          342,
+          719,
+          371,
+          722
+        ],
+        "box": [
+          6503,
+          7507,
+          6826,
+          7540
+        ]
+      },
+      {
+        "id": "R02",
+        "ref_box": [
+          360,
+          694,
+          386,
+          697
+        ],
+        "box": [
+          6703,
+          7785,
+          6993,
+          7819
+        ]
+      },
+      {
+        "id": "R03",
+        "ref_box": [
+          469,
+          646,
+          500,
+          649
+        ],
+        "box": [
+          7919,
+          8321,
+          8265,
+          8354
+        ]
+      },
+      {
+        "id": "R04",
+        "ref_box": [
+          642,
+          678,
+          679,
+          681
+        ],
+        "box": [
+          9849,
+          7964,
+          10262,
+          7997
+        ]
+      },
+      {
+        "id": "R05",
+        "ref_box": [
+          521,
+          636,
+          552,
+          639
+        ],
+        "box": [
+          8499,
+          8432,
+          8845,
+          8466
+        ]
+      },
+      {
+        "id": "R06",
+        "ref_box": [
+          812,
+          636,
+          848,
+          639
+        ],
+        "box": [
+          11745,
+          8432,
+          12147,
+          8466
+        ]
+      }
+    ],
+    "gates": [
+      {
+        "id": "HATCH01",
+        "ref_box": [
+          813,
+          613,
+          848,
+          623
+        ],
+        "box": [
+          11756,
+          8611,
+          12147,
+          8722
+        ],
+        "unlock": "A0 A1 A2 saved, interact down in marked area, no forced fall"
+      },
+      {
+        "id": "HATCH02",
+        "ref_box": [
+          813,
+          733,
+          848,
+          744
+        ],
+        "box": [
+          11756,
+          7261,
+          12147,
+          7384
+        ],
+        "unlock": "CHAIN saved, interact down"
+      }
+    ],
+    "hazards": [
+      {
+        "id": "H01",
+        "ref_box": [
+          548,
+          738,
+          560,
+          745
+        ],
+        "box": [
+          8800,
+          7250,
+          8934,
+          7328
+        ]
+      },
+      {
+        "id": "H02",
+        "ref_box": [
+          684,
+          688,
+          696,
+          695
+        ],
+        "box": [
+          10317,
+          7808,
+          10451,
+          7886
+        ]
+      },
+      {
+        "id": "H03",
+        "ref_box": [
+          604,
+          606,
+          616,
+          613
+        ],
+        "box": [
+          9425,
+          8722,
+          9559,
+          8800
+        ],
+        "damage_box": [
+          9443,
+          8722,
+          9541,
+          8776
+        ]
+      },
+      {
+        "id": "H04",
+        "ref_box": [
+          662,
+          606,
+          674,
+          613
+        ],
+        "box": [
+          10072,
+          8722,
+          10206,
+          8800
+        ],
+        "damage_box": [
+          10090,
+          8722,
+          10188,
+          8776
+        ]
+      },
+      {
+        "id": "H05",
+        "ref_box": [
+          680,
+          606,
+          691,
+          613
+        ],
+        "box": [
+          10273,
+          8722,
+          10395,
+          8800
+        ],
+        "damage_box": [
+          10291,
+          8722,
+          10377,
+          8776
+        ]
+      }
+    ],
+    "enemies": [
+      {
+        "id": "A0.N01",
+        "kind": "melee",
+        "ref": [
+          444,
+          670
+        ],
+        "feet": [
+          7640,
+          8087
+        ],
+        "band": [
+          7049,
+          8232
+        ],
+        "wave": 1
+      },
+      {
+        "id": "A0.N02",
+        "kind": "melee",
+        "ref": [
+          403,
+          745
+        ],
+        "feet": [
+          7183,
+          7250
+        ],
+        "band": [
+          6547,
+          8756
+        ],
+        "wave": 2
+      },
+      {
+        "id": "A0.N03",
+        "kind": "melee",
+        "ref": [
+          423,
+          745
+        ],
+        "feet": [
+          7406,
+          7250
+        ],
+        "band": [
+          6547,
+          8756
+        ],
+        "wave": 2
+      },
+      {
+        "id": "A0.N04",
+        "kind": "ranged",
+        "ref": [
+          474,
+          745
+        ],
+        "feet": [
+          7975,
+          7250
+        ],
+        "band": [
+          6547,
+          8756
+        ],
+        "wave": 2
+      },
+      {
+        "id": "A1.N05",
+        "kind": "melee",
+        "ref": [
+          590,
+          722
+        ],
+        "feet": [
+          9269,
+          7507
+        ],
+        "band": [
+          8979,
+          10005
+        ],
+        "wave": 3
+      },
+      {
+        "id": "A1.N06",
+        "kind": "melee",
+        "ref": [
+          637,
+          722
+        ],
+        "feet": [
+          9793,
+          7507
+        ],
+        "band": [
+          8979,
+          10005
+        ],
+        "wave": 3
+      },
+      {
+        "id": "A1.N07",
+        "kind": "melee",
+        "ref": [
+          651,
+          722
+        ],
+        "feet": [
+          9949,
+          7507
+        ],
+        "band": [
+          8979,
+          10005
+        ],
+        "wave": 3
+      },
+      {
+        "id": "A1.N08",
+        "kind": "ranged",
+        "ref": [
+          705,
+          695
+        ],
+        "feet": [
+          10552,
+          7808
+        ],
+        "band": [
+          10462,
+          10875
+        ],
+        "wave": 4
+      },
+      {
+        "id": "A1.N09",
+        "kind": "ranged",
+        "ref": [
+          721,
+          695
+        ],
+        "feet": [
+          10730,
+          7808
+        ],
+        "band": [
+          10462,
+          10875
+        ],
+        "wave": 4
+      },
+      {
+        "id": "A1.N10",
+        "kind": "melee",
+        "ref": [
+          568,
+          660
+        ],
+        "feet": [
+          9023,
+          8198
+        ],
+        "band": [
+          8477,
+          9849
+        ],
+        "wave": 5
+      },
+      {
+        "id": "A1.N11",
+        "kind": "melee",
+        "ref": [
+          595,
+          660
+        ],
+        "feet": [
+          9325,
+          8198
+        ],
+        "band": [
+          8477,
+          9849
+        ],
+        "wave": 5
+      },
+      {
+        "id": "A1.N12",
+        "kind": "ranged",
+        "ref": [
+          529,
+          660
+        ],
+        "feet": [
+          8588,
+          8198
+        ],
+        "band": [
+          8477,
+          9849
+        ],
+        "wave": 5
+      },
+      {
+        "id": "A2.N13",
+        "kind": "melee",
+        "ref": [
+          578,
+          613
+        ],
+        "feet": [
+          9135,
+          8722
+        ],
+        "band": [
+          8756,
+          10897
+        ],
+        "wave": 6
+      },
+      {
+        "id": "A2.N14",
+        "kind": "melee",
+        "ref": [
+          654,
+          613
+        ],
+        "feet": [
+          9983,
+          8722
+        ],
+        "band": [
+          8756,
+          10897
+        ],
+        "wave": 6
+      },
+      {
+        "id": "A2.N15",
+        "kind": "melee",
+        "ref": [
+          701,
+          613
+        ],
+        "feet": [
+          10507,
+          8722
+        ],
+        "band": [
+          8756,
+          10897
+        ],
+        "wave": 6
+      },
+      {
+        "id": "A2.N16",
+        "kind": "melee",
+        "ref": [
+          717,
+          613
+        ],
+        "feet": [
+          10685,
+          8722
+        ],
+        "band": [
+          8756,
+          10897
+        ],
+        "wave": 6
+      },
+      {
+        "id": "A2.N17",
+        "kind": "ranged",
+        "ref": [
+          730,
+          613
+        ],
+        "feet": [
+          10830,
+          8722
+        ],
+        "band": [
+          8756,
+          10897
+        ],
+        "wave": 6
+      }
+    ],
+    "boss": {
+      "id": "A3.CHAIN",
+      "feet": [
+        11957,
+        7384
+      ]
+    },
+    "respawn": {
+      "start": [
+        6737,
+        8622
+      ],
+      "after_A0": [
+        8633,
+        7250
+      ],
+      "after_A1": [
+        8856,
+        8722
+      ],
+      "after_A2": [
+        11511,
+        8722
+      ],
+      "after_A3": [
+        11578,
+        7384
+      ]
+    },
+    "side_gate": {
+      "BACK": [
+        6380,
+        7250,
+        6492,
+        7607
+      ]
+    },
+    "mask": [
+      11087,
+      7384,
+      12816,
+      8611
+    ],
+    "shaft_exit": [
+      11946,
+      7261
+    ],
+    "assist_rules": "All six are permanent one-way. Hold down through entry beam to ignore R06 for the initial drop."
+  },
+  "objects": [
+    {
+      "id": "A.W01",
+      "zone": "A0",
+      "kind": "solid",
+      "box": [
+        6380,
+        7607,
+        6492,
+        9871
+      ]
+    },
+    {
+      "id": "A.W02",
+      "zone": "A0",
+      "kind": "solid",
+      "box": [
+        6380,
+        7072,
+        6492,
+        7250
+      ]
+    },
+    {
+      "id": "A.W03",
+      "zone": "A0",
+      "kind": "solid",
+      "box": [
+        6492,
+        8410,
+        7763,
+        8622
+      ]
+    },
+    {
+      "id": "A.W04",
+      "zone": "A0",
+      "kind": "solid",
+      "box": [
+        6915,
+        8622,
+        7105,
+        8778
+      ]
+    },
+    {
+      "id": "A.W05",
+      "zone": "A0",
+      "kind": "solid",
+      "box": [
+        7005,
+        7819,
+        8276,
+        8087
+      ]
+    },
+    {
+      "id": "A.W06",
+      "zone": "A0",
+      "kind": "solid",
+      "box": [
+        8276,
+        7819,
+        8477,
+        9871
+      ]
+    },
+    {
+      "id": "A.W07",
+      "zone": "A0",
+      "kind": "solid",
+      "box": [
+        6492,
+        7072,
+        8934,
+        7250
+      ]
+    },
+    {
+      "id": "A.W08",
+      "zone": "A0",
+      "kind": "solid",
+      "box": [
+        7618,
+        7250,
+        7752,
+        7328
+      ]
+    },
+    {
+      "id": "A.W09",
+      "zone": "A1",
+      "kind": "solid",
+      "box": [
+        8934,
+        7072,
+        10005,
+        7507
+      ]
+    },
+    {
+      "id": "A.W10",
+      "zone": "A1",
+      "kind": "solid",
+      "box": [
+        10005,
+        7072,
+        10897,
+        7808
+      ]
+    },
+    {
+      "id": "A.W11",
+      "zone": "A2",
+      "kind": "solid",
+      "box": [
+        10897,
+        6860,
+        11087,
+        8722
+      ]
+    },
+    {
+      "id": "A.W12",
+      "zone": "A0",
+      "kind": "solid",
+      "box": [
+        8276,
+        9068,
+        12816,
+        9258
+      ]
+    },
+    {
+      "id": "A.W13",
+      "zone": "A2",
+      "kind": "solid",
+      "box": [
+        9559,
+        8611,
+        10897,
+        8722
+      ]
+    },
+    {
+      "id": "A.W14",
+      "zone": "A2",
+      "kind": "solid",
+      "box": [
+        11087,
+        8611,
+        11756,
+        8722
+      ]
+    },
+    {
+      "id": "A.W15",
+      "zone": "A2",
+      "kind": "solid",
+      "box": [
+        12147,
+        8611,
+        12816,
+        8722
+      ]
+    },
+    {
+      "id": "A.W16",
+      "zone": "A3",
+      "kind": "solid",
+      "box": [
+        11087,
+        7261,
+        11756,
+        7384
+      ]
+    },
+    {
+      "id": "A.W17",
+      "zone": "A3",
+      "kind": "solid",
+      "box": [
+        12147,
+        7261,
+        12816,
+        7384
+      ]
+    },
+    {
+      "id": "A.W18",
+      "zone": "A2",
+      "kind": "solid",
+      "box": [
+        12816,
+        6860,
+        12983,
+        9258
+      ]
+    },
+    {
+      "id": "A.P01",
+      "zone": "A1",
+      "kind": "oneway",
+      "box": [
+        8477,
+        8109,
+        9849,
+        8198
+      ]
+    },
+    {
+      "id": "A.P02",
+      "zone": "A2",
+      "kind": "oneway",
+      "box": [
+        8756,
+        8633,
+        9559,
+        8722
+      ]
+    },
+    {
+      "id": "A.P03",
+      "zone": "A3",
+      "kind": "oneway",
+      "box": [
+        11210,
+        8142,
+        11611,
+        8232
+      ]
+    },
+    {
+      "id": "A.P04",
+      "zone": "A3",
+      "kind": "oneway",
+      "box": [
+        12269,
+        8142,
+        12671,
+        8232
+      ]
+    },
+    {
+      "id": "A.P05",
+      "zone": "A3",
+      "kind": "oneway",
+      "box": [
+        11756,
+        7897,
+        12158,
+        7986
+      ]
+    },
+    {
+      "id": "A.P06",
+      "zone": "A3",
+      "kind": "oneway",
+      "box": [
+        11210,
+        7585,
+        11611,
+        7674
+      ]
+    },
+    {
+      "id": "A.P07",
+      "zone": "A3",
+      "kind": "oneway",
+      "box": [
+        12269,
+        7585,
+        12671,
+        7674
+      ]
+    },
+    {
+      "id": "A.R01",
+      "zone": "A0",
+      "kind": "oneway",
+      "box": [
+        6503,
+        7507,
+        6826,
+        7540
+      ]
+    },
+    {
+      "id": "A.R02",
+      "zone": "A0",
+      "kind": "oneway",
+      "box": [
+        6703,
+        7785,
+        6993,
+        7819
+      ]
+    },
+    {
+      "id": "A.R03",
+      "zone": "A0",
+      "kind": "oneway",
+      "box": [
+        7919,
+        8321,
+        8265,
+        8354
+      ]
+    },
+    {
+      "id": "A.R04",
+      "zone": "A1",
+      "kind": "oneway",
+      "box": [
+        9849,
+        7964,
+        10262,
+        7997
+      ]
+    },
+    {
+      "id": "A.R05",
+      "zone": "A1",
+      "kind": "oneway",
+      "box": [
+        8499,
+        8432,
+        8845,
+        8466
+      ]
+    },
+    {
+      "id": "A.R06",
+      "zone": "A3",
+      "kind": "oneway",
+      "box": [
+        11745,
+        8432,
+        12147,
+        8466
+      ],
+      "drop_on_entry": true
+    },
+    {
+      "id": "A.HATCH01",
+      "zone": "A2",
+      "kind": "hatch",
+      "box": [
+        11756,
+        8611,
+        12147,
+        8722
+      ]
+    },
+    {
+      "id": "A.HATCH02",
+      "zone": "A3",
+      "kind": "hatch",
+      "box": [
+        11756,
+        7261,
+        12147,
+        7384
+      ]
+    },
+    {
+      "id": "A.H01",
+      "zone": "A1",
+      "kind": "hazard",
+      "box": [
+        8800,
+        7250,
+        8934,
+        7328
+      ]
+    },
+    {
+      "id": "A.H02",
+      "zone": "A1",
+      "kind": "hazard",
+      "box": [
+        10317,
+        7808,
+        10451,
+        7886
+      ]
+    },
+    {
+      "id": "A.H03",
+      "zone": "A2",
+      "kind": "hazard",
+      "box": [
+        9425,
+        8722,
+        9559,
+        8800
+      ],
+      "damage_box": [
+        9443,
+        8722,
+        9541,
+        8776
+      ]
+    },
+    {
+      "id": "A.H04",
+      "zone": "A2",
+      "kind": "hazard",
+      "box": [
+        10072,
+        8722,
+        10206,
+        8800
+      ],
+      "damage_box": [
+        10090,
+        8722,
+        10188,
+        8776
+      ]
+    },
+    {
+      "id": "A.H05",
+      "zone": "A2",
+      "kind": "hazard",
+      "box": [
+        10273,
+        8722,
+        10395,
+        8800
+      ],
+      "damage_box": [
+        10291,
+        8722,
+        10377,
+        8776
+      ]
+    },
+    {
+      "id": "P18.BACK",
+      "zone": "A0",
+      "kind": "door",
+      "box": [
+        6380,
+        7250,
+        6492,
+        7607
+      ]
+    },
+    {
+      "id": "A0.N01",
+      "zone": "A0",
+      "kind": "melee",
+      "box": [
+        7616,
+        8087,
+        7664,
+        8232
+      ],
+      "wave": 1
+    },
+    {
+      "id": "A0.N02",
+      "zone": "A0",
+      "kind": "melee",
+      "box": [
+        7159,
+        7250,
+        7207,
+        7395
+      ],
+      "wave": 2
+    },
+    {
+      "id": "A0.N03",
+      "zone": "A0",
+      "kind": "melee",
+      "box": [
+        7382,
+        7250,
+        7430,
+        7395
+      ],
+      "wave": 2
+    },
+    {
+      "id": "A0.N04",
+      "zone": "A0",
+      "kind": "ranged",
+      "box": [
+        7951,
+        7250,
+        7999,
+        7395
+      ],
+      "wave": 2
+    },
+    {
+      "id": "A1.N05",
+      "zone": "A1",
+      "kind": "melee",
+      "box": [
+        9245,
+        7507,
+        9293,
+        7652
+      ],
+      "wave": 3
+    },
+    {
+      "id": "A1.N06",
+      "zone": "A1",
+      "kind": "melee",
+      "box": [
+        9769,
+        7507,
+        9817,
+        7652
+      ],
+      "wave": 3
+    },
+    {
+      "id": "A1.N07",
+      "zone": "A1",
+      "kind": "melee",
+      "box": [
+        9925,
+        7507,
+        9973,
+        7652
+      ],
+      "wave": 3
+    },
+    {
+      "id": "A1.N08",
+      "zone": "A1",
+      "kind": "ranged",
+      "box": [
+        10528,
+        7808,
+        10576,
+        7953
+      ],
+      "wave": 4
+    },
+    {
+      "id": "A1.N09",
+      "zone": "A1",
+      "kind": "ranged",
+      "box": [
+        10706,
+        7808,
+        10754,
+        7953
+      ],
+      "wave": 4
+    },
+    {
+      "id": "A1.N10",
+      "zone": "A1",
+      "kind": "melee",
+      "box": [
+        8999,
+        8198,
+        9047,
+        8343
+      ],
+      "wave": 5
+    },
+    {
+      "id": "A1.N11",
+      "zone": "A1",
+      "kind": "melee",
+      "box": [
+        9301,
+        8198,
+        9349,
+        8343
+      ],
+      "wave": 5
+    },
+    {
+      "id": "A1.N12",
+      "zone": "A1",
+      "kind": "ranged",
+      "box": [
+        8564,
+        8198,
+        8612,
+        8343
+      ],
+      "wave": 5
+    },
+    {
+      "id": "A2.N13",
+      "zone": "A2",
+      "kind": "melee",
+      "box": [
+        9111,
+        8722,
+        9159,
+        8867
+      ],
+      "wave": 6
+    },
+    {
+      "id": "A2.N14",
+      "zone": "A2",
+      "kind": "melee",
+      "box": [
+        9959,
+        8722,
+        10007,
+        8867
+      ],
+      "wave": 6
+    },
+    {
+      "id": "A2.N15",
+      "zone": "A2",
+      "kind": "melee",
+      "box": [
+        10483,
+        8722,
+        10531,
+        8867
+      ],
+      "wave": 6
+    },
+    {
+      "id": "A2.N16",
+      "zone": "A2",
+      "kind": "melee",
+      "box": [
+        10661,
+        8722,
+        10709,
+        8867
+      ],
+      "wave": 6
+    },
+    {
+      "id": "A2.N17",
+      "zone": "A2",
+      "kind": "ranged",
+      "box": [
+        10806,
+        8722,
+        10854,
+        8867
+      ],
+      "wave": 6
+    },
+    {
+      "id": "A3.CHAIN",
+      "zone": "A3",
+      "kind": "boss",
+      "box": [
+        11912,
+        7384,
+        12002,
+        7529
+      ],
+      "unlock": "CHAIN"
+    },
+    {
+      "id": "P19.CAP",
+      "zone": "A0",
+      "kind": "door",
+      "box": [
+        6489,
+        9642,
+        8277,
+        9715
+      ]
+    },
+    {
+      "id": "A0.oneway058",
+      "zone": "A0",
+      "kind": "oneway",
+      "box": [
+        7344,
+        8779,
+        7765,
+        8811
+      ]
+    },
+    {
+      "id": "A0.oneway059",
+      "zone": "A0",
+      "kind": "oneway",
+      "box": [
+        7025,
+        8969,
+        7446,
+        9001
+      ]
+    },
+    {
+      "id": "A0.oneway060",
+      "zone": "A0",
+      "kind": "oneway",
+      "box": [
+        7344,
+        9159,
+        7765,
+        9191
+      ]
+    },
+    {
+      "id": "A0.oneway061",
+      "zone": "A0",
+      "kind": "oneway",
+      "box": [
+        7025,
+        9348,
+        7446,
+        9380
+      ]
+    },
+    {
+      "id": "A0.oneway062",
+      "zone": "A0",
+      "kind": "oneway",
+      "box": [
+        7344,
+        9538,
+        7765,
+        9570
+      ]
+    },
+    {
+      "id": "F0.oneway063",
+      "zone": "F0",
+      "kind": "oneway",
+      "box": [
+        7344,
+        9886,
+        7765,
+        9918
+      ]
+    },
+    {
+      "id": "F0.oneway064",
+      "zone": "F0",
+      "kind": "oneway",
+      "box": [
+        7025,
+        10089,
+        7446,
+        10121
+      ]
+    },
+    {
+      "id": "F0.oneway065",
+      "zone": "F0",
+      "kind": "oneway",
+      "box": [
+        7344,
+        10292,
+        7765,
+        10324
+      ]
+    },
+    {
+      "id": "F0.oneway066",
+      "zone": "F0",
+      "kind": "oneway",
+      "box": [
+        7025,
+        10495,
+        7446,
+        10527
+      ]
+    },
+    {
+      "id": "F0.oneway067",
+      "zone": "F0",
+      "kind": "oneway",
+      "box": [
+        7344,
+        10698,
+        7765,
+        10730
+      ]
+    },
+    {
+      "id": "H0.oneway068",
+      "zone": "H0",
+      "kind": "oneway",
+      "box": [
+        11977,
+        6540,
+        12398,
+        6572
+      ]
+    },
+    {
+      "id": "H0.oneway069",
+      "zone": "H0",
+      "kind": "oneway",
+      "box": [
+        11513,
+        6732,
+        11934,
+        6764
+      ]
+    },
+    {
+      "id": "H0.oneway070",
+      "zone": "H0",
+      "kind": "oneway",
+      "box": [
+        11977,
+        6924,
+        12398,
+        6956
+      ]
+    },
+    {
+      "id": "H0.oneway071",
+      "zone": "H0",
+      "kind": "oneway",
+      "box": [
+        11513,
+        7117,
+        11934,
+        7148
+      ]
+    },
+    {
+      "id": "H0.deck072",
+      "zone": "H0",
+      "kind": "deck",
+      "box": [
+        11092,
+        6296,
+        12325,
+        6380
+      ]
+    },
+    {
+      "id": "H0.hatch073",
+      "zone": "H0",
+      "kind": "hatch",
+      "box": [
+        12325,
+        6300,
+        12905,
+        6380
+      ]
+    },
+    {
+      "id": "H0.deck074",
+      "zone": "H0",
+      "kind": "deck",
+      "box": [
+        10295,
+        4846,
+        12905,
+        4930
+      ]
+    },
+    {
+      "id": "H0.CHAIN_STOP",
+      "zone": "H0",
+      "kind": "switch",
+      "box": [
+        11852,
+        6380,
+        11928,
+        6484
+      ]
+    },
+    {
+      "id": "H0.oneway076",
+      "zone": "H0",
+      "kind": "oneway",
+      "box": [
+        12492,
+        5101,
+        12912,
+        5133
+      ]
+    },
+    {
+      "id": "H0.oneway077",
+      "zone": "H0",
+      "kind": "oneway",
+      "box": [
+        12173,
+        5304,
+        12593,
+        5336
+      ]
+    },
+    {
+      "id": "H0.oneway078",
+      "zone": "H0",
+      "kind": "oneway",
+      "box": [
+        12492,
+        5507,
+        12912,
+        5539
+      ]
+    },
+    {
+      "id": "H0.oneway079",
+      "zone": "H0",
+      "kind": "oneway",
+      "box": [
+        12173,
+        5710,
+        12593,
+        5742
+      ]
+    },
+    {
+      "id": "H0.oneway080",
+      "zone": "H0",
+      "kind": "oneway",
+      "box": [
+        12492,
+        5913,
+        12912,
+        5945
+      ]
+    },
+    {
+      "id": "H0.oneway081",
+      "zone": "H0",
+      "kind": "oneway",
+      "box": [
+        12173,
+        6116,
+        12593,
+        6148
+      ]
+    },
+    {
+      "id": "W0.deck082",
+      "zone": "W0",
+      "kind": "deck",
+      "box": [
+        4640,
+        4846,
+        5075,
+        4930
+      ]
+    },
+    {
+      "id": "W0.deck083",
+      "zone": "W0",
+      "kind": "deck",
+      "box": [
+        5510,
+        4846,
+        7395,
+        4930
+      ]
+    },
+    {
+      "id": "W0.deck084",
+      "zone": "W0",
+      "kind": "deck",
+      "box": [
+        7830,
+        4846,
+        9788,
+        4930
+      ]
+    },
+    {
+      "id": "W0.oneway085",
+      "zone": "W0",
+      "kind": "oneway",
+      "box": [
+        9788,
+        4898,
+        10295,
+        4930
+      ]
+    },
+    {
+      "id": "W0.oneway086",
+      "zone": "W0",
+      "kind": "oneway",
+      "box": [
+        5075,
+        4898,
+        5510,
+        4930
+      ]
+    },
+    {
+      "id": "W0.oneway087",
+      "zone": "W0",
+      "kind": "oneway",
+      "box": [
+        7395,
+        4898,
+        7830,
+        4930
+      ]
+    },
+    {
+      "id": "W0.oneway088",
+      "zone": "W0",
+      "kind": "oneway",
+      "box": [
+        5510,
+        5069,
+        6090,
+        5104
+      ]
+    },
+    {
+      "id": "W0.oneway089",
+      "zone": "W0",
+      "kind": "oneway",
+      "box": [
+        6235,
+        5243,
+        7105,
+        5278
+      ]
+    },
+    {
+      "id": "W0.oneway090",
+      "zone": "W0",
+      "kind": "oneway",
+      "box": [
+        8265,
+        5069,
+        8990,
+        5104
+      ]
+    },
+    {
+      "id": "W0.oneway091",
+      "zone": "W0",
+      "kind": "oneway",
+      "box": [
+        8845,
+        5243,
+        9425,
+        5278
+      ]
+    },
+    {
+      "id": "W1.deck092",
+      "zone": "W1",
+      "kind": "deck",
+      "box": [
+        5075,
+        3686,
+        7902,
+        3770
+      ]
+    },
+    {
+      "id": "W1.oneway093",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        7902,
+        3735,
+        8410,
+        3770
+      ]
+    },
+    {
+      "id": "W1.deck094",
+      "zone": "W1",
+      "kind": "deck",
+      "box": [
+        8410,
+        3686,
+        10295,
+        3770
+      ]
+    },
+    {
+      "id": "W1.oneway095",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        5945,
+        3895,
+        6525,
+        3930
+      ]
+    },
+    {
+      "id": "W1.oneway096",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        6525,
+        4054,
+        7250,
+        4089
+      ]
+    },
+    {
+      "id": "W1.oneway097",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        8555,
+        3909,
+        9135,
+        3944
+      ]
+    },
+    {
+      "id": "W1.oneway098",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        5242,
+        3974,
+        5662,
+        4006
+      ]
+    },
+    {
+      "id": "W1.oneway099",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        4923,
+        4209,
+        5343,
+        4241
+      ]
+    },
+    {
+      "id": "W1.oneway100",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        5242,
+        4445,
+        5662,
+        4477
+      ]
+    },
+    {
+      "id": "W1.oneway101",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        4923,
+        4681,
+        5343,
+        4712
+      ]
+    },
+    {
+      "id": "W1.oneway102",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        7562,
+        3974,
+        7982,
+        4006
+      ]
+    },
+    {
+      "id": "W1.oneway103",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        7243,
+        4209,
+        7663,
+        4241
+      ]
+    },
+    {
+      "id": "W1.oneway104",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        7562,
+        4445,
+        7982,
+        4477
+      ]
+    },
+    {
+      "id": "W1.oneway105",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        7243,
+        4681,
+        7663,
+        4712
+      ]
+    },
+    {
+      "id": "W1.oneway106",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        9983,
+        3974,
+        10404,
+        4006
+      ]
+    },
+    {
+      "id": "W1.oneway107",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        9664,
+        4209,
+        10085,
+        4241
+      ]
+    },
+    {
+      "id": "W1.oneway108",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        9983,
+        4445,
+        10404,
+        4477
+      ]
+    },
+    {
+      "id": "W1.oneway109",
+      "zone": "W1",
+      "kind": "oneway",
+      "box": [
+        9664,
+        4681,
+        10085,
+        4712
+      ]
+    },
+    {
+      "id": "W0.BELL",
+      "zone": "W0",
+      "kind": "switch",
+      "box": [
+        5617,
+        4930,
+        5693,
+        5034
+      ]
+    },
+    {
+      "id": "W1.TAG",
+      "zone": "W1",
+      "kind": "switch",
+      "box": [
+        5762,
+        3770,
+        5838,
+        3874
+      ]
+    },
+    {
+      "id": "W1.TAG2",
+      "zone": "W1",
+      "kind": "switch",
+      "box": [
+        9387,
+        3770,
+        9463,
+        3874
+      ]
+    },
+    {
+      "id": "W0.hazard113",
+      "zone": "W0",
+      "kind": "hazard",
+      "box": [
+        8120,
+        4930,
+        8239,
+        4987
+      ]
+    },
+    {
+      "id": "W1.hazard114",
+      "zone": "W1",
+      "kind": "hazard",
+      "box": [
+        6670,
+        3770,
+        6844,
+        3827
+      ]
+    },
+    {
+      "id": "T0.deck115",
+      "zone": "T0",
+      "kind": "deck",
+      "box": [
+        2610,
+        4846,
+        4640,
+        4930
+      ]
+    },
+    {
+      "id": "T0.oneway116",
+      "zone": "T0",
+      "kind": "oneway",
+      "box": [
+        2610,
+        5113,
+        3190,
+        5148
+      ]
+    },
+    {
+      "id": "T0.oneway117",
+      "zone": "T0",
+      "kind": "oneway",
+      "box": [
+        3625,
+        5287,
+        4060,
+        5322
+      ]
+    },
+    {
+      "id": "T0.oneway118",
+      "zone": "T0",
+      "kind": "oneway",
+      "box": [
+        4205,
+        5098,
+        4640,
+        5133
+      ]
+    },
+    {
+      "id": "T0.TAIL",
+      "zone": "T0",
+      "kind": "boss",
+      "box": [
+        3433,
+        4930,
+        3527,
+        5075
+      ],
+      "unlock": "TAIL"
+    },
+    {
+      "id": "B1.deck120",
+      "zone": "B1",
+      "kind": "deck",
+      "box": [
+        7395,
+        2526,
+        8845,
+        2610
+      ]
+    },
+    {
+      "id": "B1.oneway121",
+      "zone": "B1",
+      "kind": "oneway",
+      "box": [
+        7975,
+        3013,
+        8555,
+        3045
+      ]
+    },
+    {
+      "id": "B1.oneway122",
+      "zone": "B1",
+      "kind": "oneway",
+      "box": [
+        8069,
+        2767,
+        8490,
+        2798
+      ]
+    },
+    {
+      "id": "B1.oneway123",
+      "zone": "B1",
+      "kind": "oneway",
+      "box": [
+        7750,
+        2955,
+        8171,
+        2987
+      ]
+    },
+    {
+      "id": "B1.oneway124",
+      "zone": "B1",
+      "kind": "oneway",
+      "box": [
+        8069,
+        3144,
+        8490,
+        3176
+      ]
+    },
+    {
+      "id": "B1.oneway125",
+      "zone": "B1",
+      "kind": "oneway",
+      "box": [
+        7750,
+        3332,
+        8171,
+        3364
+      ]
+    },
+    {
+      "id": "B1.oneway126",
+      "zone": "B1",
+      "kind": "oneway",
+      "box": [
+        8069,
+        3521,
+        8490,
+        3552
+      ]
+    },
+    {
+      "id": "B1.LEDGER",
+      "zone": "B1",
+      "kind": "switch",
+      "box": [
+        8372,
+        2610,
+        8448,
+        2714
+      ]
+    },
+    {
+      "id": "D0.deck128",
+      "zone": "D0",
+      "kind": "deck",
+      "box": [
+        12905,
+        4846,
+        13340,
+        4930
+      ]
+    },
+    {
+      "id": "D0.oneway129",
+      "zone": "D0",
+      "kind": "oneway",
+      "box": [
+        13775,
+        4892,
+        14718,
+        4930
+      ]
+    },
+    {
+      "id": "D0.oneway130",
+      "zone": "D0",
+      "kind": "oneway",
+      "box": [
+        14718,
+        4897,
+        15225,
+        4930
+      ]
+    },
+    {
+      "id": "D0.deck131",
+      "zone": "D0",
+      "kind": "deck",
+      "box": [
+        15225,
+        4846,
+        17255,
+        4930
+      ]
+    },
+    {
+      "id": "D0.deck132",
+      "zone": "D0",
+      "kind": "deck",
+      "box": [
+        17690,
+        4846,
+        20445,
+        4930
+      ]
+    },
+    {
+      "id": "D0.oneway133",
+      "zone": "D0",
+      "kind": "oneway",
+      "box": [
+        12760,
+        4599,
+        13920,
+        4640
+      ]
+    },
+    {
+      "id": "D0.oneway134",
+      "zone": "D0",
+      "kind": "oneway",
+      "box": [
+        17255,
+        4898,
+        17690,
+        4930
+      ]
+    },
+    {
+      "id": "D0.oneway135",
+      "zone": "D0",
+      "kind": "oneway",
+      "box": [
+        14790,
+        5072,
+        15370,
+        5104
+      ]
+    },
+    {
+      "id": "D0.oneway136",
+      "zone": "D0",
+      "kind": "oneway",
+      "box": [
+        15805,
+        5072,
+        16385,
+        5104
+      ]
+    },
+    {
+      "id": "D0.oneway137",
+      "zone": "D0",
+      "kind": "oneway",
+      "box": [
+        16820,
+        5188,
+        17255,
+        5220
+      ]
+    },
+    {
+      "id": "D0.anchor138",
+      "zone": "D0",
+      "kind": "anchor",
+      "box": [
+        13843,
+        4991,
+        13881,
+        5029
+      ],
+      "cast": [
+        13296,
+        4930
+      ],
+      "pin": [
+        13862,
+        5010
+      ]
+    },
+    {
+      "id": "T0.anchor139",
+      "zone": "T0",
+      "kind": "anchor",
+      "box": [
+        4534,
+        4991,
+        4572,
+        5029
+      ],
+      "cast": [
+        4060,
+        4930
+      ],
+      "pin": [
+        4553,
+        5010
+      ]
+    },
+    {
+      "id": "S0.anchor140",
+      "zone": "S0",
+      "kind": "anchor",
+      "box": [
+        18367,
+        4991,
+        18405,
+        5029
+      ],
+      "cast": [
+        17835,
+        4930
+      ],
+      "pin": [
+        18386,
+        5010
+      ]
+    },
+    {
+      "id": "B2.anchor141",
+      "zone": "B2",
+      "kind": "anchor",
+      "box": [
+        16279,
+        6731,
+        16317,
+        6769
+      ],
+      "cast": [
+        16820,
+        6670
+      ],
+      "pin": [
+        16298,
+        6750
+      ]
+    },
+    {
+      "id": "F0.anchor142",
+      "zone": "F0",
+      "kind": "anchor",
+      "box": [
+        11654,
+        10936,
+        11691,
+        10974
+      ],
+      "cast": [
+        11107,
+        10875
+      ],
+      "pin": [
+        11672,
+        10955
+      ]
+    },
+    {
+      "id": "D0.hazard143",
+      "zone": "D0",
+      "kind": "hazard",
+      "box": [
+        15515,
+        4930,
+        15660,
+        4987
+      ]
+    },
+    {
+      "id": "G0.oneway144",
+      "zone": "G0",
+      "kind": "oneway",
+      "box": [
+        14935,
+        2941,
+        15356,
+        2972
+      ]
+    },
+    {
+      "id": "G0.oneway145",
+      "zone": "G0",
+      "kind": "oneway",
+      "box": [
+        14572,
+        3158,
+        14993,
+        3190
+      ]
+    },
+    {
+      "id": "G0.oneway146",
+      "zone": "G0",
+      "kind": "oneway",
+      "box": [
+        14935,
+        3376,
+        15356,
+        3408
+      ]
+    },
+    {
+      "id": "G0.oneway147",
+      "zone": "G0",
+      "kind": "oneway",
+      "box": [
+        14572,
+        3593,
+        14993,
+        3625
+      ]
+    },
+    {
+      "id": "G0.oneway148",
+      "zone": "G0",
+      "kind": "oneway",
+      "box": [
+        14935,
+        3811,
+        15356,
+        3842
+      ]
+    },
+    {
+      "id": "G0.oneway149",
+      "zone": "G0",
+      "kind": "oneway",
+      "box": [
+        14572,
+        4028,
+        14993,
+        4060
+      ]
+    },
+    {
+      "id": "G0.oneway150",
+      "zone": "G0",
+      "kind": "oneway",
+      "box": [
+        14935,
+        4246,
+        15356,
+        4278
+      ]
+    },
+    {
+      "id": "G0.oneway151",
+      "zone": "G0",
+      "kind": "oneway",
+      "box": [
+        14572,
+        4463,
+        14993,
+        4495
+      ]
+    },
+    {
+      "id": "G0.oneway152",
+      "zone": "G0",
+      "kind": "oneway",
+      "box": [
+        14935,
+        4681,
+        15356,
+        4712
+      ]
+    },
+    {
+      "id": "G0.deck153",
+      "zone": "G0",
+      "kind": "deck",
+      "box": [
+        15080,
+        2671,
+        18270,
+        2755
+      ]
+    },
+    {
+      "id": "G0.oneway154",
+      "zone": "G0",
+      "kind": "oneway",
+      "box": [
+        15370,
+        2936,
+        15950,
+        2972
+      ]
+    },
+    {
+      "id": "G0.oneway155",
+      "zone": "G0",
+      "kind": "oneway",
+      "box": [
+        16965,
+        2936,
+        17545,
+        2972
+      ]
+    },
+    {
+      "id": "G0.oneway156",
+      "zone": "G0",
+      "kind": "oneway",
+      "box": [
+        17690,
+        3009,
+        18270,
+        3045
+      ]
+    },
+    {
+      "id": "G0.GAUNTLET",
+      "zone": "G0",
+      "kind": "boss",
+      "box": [
+        16483,
+        2755,
+        16577,
+        2900
+      ],
+      "unlock": "GAUNTLET"
+    },
+    {
+      "id": "G1.deck158",
+      "zone": "G1",
+      "kind": "deck",
+      "box": [
+        12180,
+        1366,
+        14935,
+        1450
+      ]
+    },
+    {
+      "id": "G1.oneway159",
+      "zone": "G1",
+      "kind": "oneway",
+      "box": [
+        13050,
+        1607,
+        13630,
+        1638
+      ]
+    },
+    {
+      "id": "G1.oneway160",
+      "zone": "G1",
+      "kind": "oneway",
+      "box": [
+        13920,
+        1781,
+        14645,
+        1812
+      ]
+    },
+    {
+      "id": "G1.oneway161",
+      "zone": "G1",
+      "kind": "oneway",
+      "box": [
+        14355,
+        2726,
+        15080,
+        2755
+      ]
+    },
+    {
+      "id": "G1.oneway162",
+      "zone": "G1",
+      "kind": "oneway",
+      "box": [
+        14485,
+        1638,
+        14906,
+        1670
+      ]
+    },
+    {
+      "id": "G1.oneway163",
+      "zone": "G1",
+      "kind": "oneway",
+      "box": [
+        14094,
+        1859,
+        14515,
+        1891
+      ]
+    },
+    {
+      "id": "G1.oneway164",
+      "zone": "G1",
+      "kind": "oneway",
+      "box": [
+        14485,
+        2079,
+        14906,
+        2111
+      ]
+    },
+    {
+      "id": "G1.oneway165",
+      "zone": "G1",
+      "kind": "oneway",
+      "box": [
+        14094,
+        2300,
+        14515,
+        2332
+      ]
+    },
+    {
+      "id": "G1.oneway166",
+      "zone": "G1",
+      "kind": "oneway",
+      "box": [
+        14485,
+        2520,
+        14906,
+        2552
+      ]
+    },
+    {
+      "id": "G1.K_SEAM",
+      "zone": "G1",
+      "kind": "crack",
+      "box": [
+        12679,
+        1450,
+        12754,
+        1554
+      ]
+    },
+    {
+      "id": "B3.oneway168",
+      "zone": "B3",
+      "kind": "oneway",
+      "box": [
+        18872,
+        2912,
+        19292,
+        2944
+      ]
+    },
+    {
+      "id": "B3.oneway169",
+      "zone": "B3",
+      "kind": "oneway",
+      "box": [
+        18408,
+        3100,
+        18828,
+        3132
+      ]
+    },
+    {
+      "id": "B3.oneway170",
+      "zone": "B3",
+      "kind": "oneway",
+      "box": [
+        18872,
+        3289,
+        19292,
+        3320
+      ]
+    },
+    {
+      "id": "B3.oneway171",
+      "zone": "B3",
+      "kind": "oneway",
+      "box": [
+        18408,
+        3477,
+        18828,
+        3509
+      ]
+    },
+    {
+      "id": "B3.oneway172",
+      "zone": "B3",
+      "kind": "oneway",
+      "box": [
+        18872,
+        3666,
+        19292,
+        3698
+      ]
+    },
+    {
+      "id": "B3.deck173",
+      "zone": "B3",
+      "kind": "deck",
+      "box": [
+        18270,
+        2671,
+        19140,
+        2755
+      ]
+    },
+    {
+      "id": "B3.oneway174",
+      "zone": "B3",
+      "kind": "oneway",
+      "box": [
+        18560,
+        3879,
+        19285,
+        3915
+      ]
+    },
+    {
+      "id": "B3.deck175",
+      "zone": "B3",
+      "kind": "deck",
+      "box": [
+        19285,
+        3831,
+        20300,
+        3915
+      ]
+    },
+    {
+      "id": "B3.oneway176",
+      "zone": "B3",
+      "kind": "oneway",
+      "box": [
+        18560,
+        3442,
+        19140,
+        3480
+      ]
+    },
+    {
+      "id": "B3.SAFE",
+      "zone": "B3",
+      "kind": "switch",
+      "box": [
+        19682,
+        3915,
+        19758,
+        4019
+      ]
+    },
+    {
+      "id": "S0.oneway178",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18125,
+        8084,
+        19285,
+        8120
+      ]
+    },
+    {
+      "id": "S0.deck179",
+      "zone": "S0",
+      "kind": "deck",
+      "box": [
+        19285,
+        8036,
+        20735,
+        8120
+      ]
+    },
+    {
+      "id": "S0.oneway180",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18560,
+        7650,
+        19140,
+        7685
+      ]
+    },
+    {
+      "id": "S0.oneway181",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        19575,
+        8274,
+        20300,
+        8308
+      ]
+    },
+    {
+      "id": "S0.oneway182",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18850,
+        5761,
+        19575,
+        5800
+      ]
+    },
+    {
+      "id": "S0.oneway183",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18125,
+        6629,
+        19285,
+        6670
+      ]
+    },
+    {
+      "id": "S0.oneway184",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18560,
+        7354,
+        20155,
+        7395
+      ]
+    },
+    {
+      "id": "S0.oneway185",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        19452,
+        5072,
+        19872,
+        5104
+      ]
+    },
+    {
+      "id": "S0.oneway186",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18988,
+        5246,
+        19408,
+        5278
+      ]
+    },
+    {
+      "id": "S0.oneway187",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        19452,
+        5420,
+        19872,
+        5452
+      ]
+    },
+    {
+      "id": "S0.oneway188",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18988,
+        5594,
+        19408,
+        5626
+      ]
+    },
+    {
+      "id": "S0.oneway189",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        19452,
+        5768,
+        19872,
+        5800
+      ]
+    },
+    {
+      "id": "S0.oneway190",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        19017,
+        5942,
+        19437,
+        5974
+      ]
+    },
+    {
+      "id": "S0.oneway191",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18553,
+        6116,
+        18973,
+        6148
+      ]
+    },
+    {
+      "id": "S0.oneway192",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        19017,
+        6290,
+        19437,
+        6322
+      ]
+    },
+    {
+      "id": "S0.oneway193",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18553,
+        6464,
+        18973,
+        6496
+      ]
+    },
+    {
+      "id": "S0.oneway194",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        19017,
+        6638,
+        19437,
+        6670
+      ]
+    },
+    {
+      "id": "S0.oneway195",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18872,
+        6819,
+        19292,
+        6851
+      ]
+    },
+    {
+      "id": "S0.oneway196",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18408,
+        7001,
+        18828,
+        7032
+      ]
+    },
+    {
+      "id": "S0.oneway197",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18872,
+        7182,
+        19292,
+        7214
+      ]
+    },
+    {
+      "id": "S0.oneway198",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18408,
+        7363,
+        18828,
+        7395
+      ]
+    },
+    {
+      "id": "S0.oneway199",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18944,
+        7537,
+        19365,
+        7569
+      ]
+    },
+    {
+      "id": "S0.oneway200",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18625,
+        7711,
+        19046,
+        7743
+      ]
+    },
+    {
+      "id": "S0.oneway201",
+      "zone": "S0",
+      "kind": "oneway",
+      "box": [
+        18944,
+        7885,
+        19365,
+        7917
+      ]
+    },
+    {
+      "id": "S0.SHADOW",
+      "zone": "S0",
+      "kind": "boss",
+      "box": [
+        19673,
+        8120,
+        19767,
+        8265
+      ],
+      "unlock": "SHADOW"
+    },
+    {
+      "id": "S1.oneway203",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        13630,
+        8084,
+        14645,
+        8120
+      ]
+    },
+    {
+      "id": "S1.deck204",
+      "zone": "S1",
+      "kind": "deck",
+      "box": [
+        14645,
+        8036,
+        18125,
+        8120
+      ]
+    },
+    {
+      "id": "S1.oneway205",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        14210,
+        7217,
+        15805,
+        7250
+      ]
+    },
+    {
+      "id": "S1.oneway206",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        10875,
+        3447,
+        11745,
+        3480
+      ]
+    },
+    {
+      "id": "S1.deck207",
+      "zone": "S1",
+      "kind": "deck",
+      "box": [
+        11745,
+        3396,
+        14355,
+        3480
+      ]
+    },
+    {
+      "id": "S1.oneway208",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        10875,
+        2001,
+        11745,
+        2030
+      ]
+    },
+    {
+      "id": "S1.oneway209",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        14058,
+        5128,
+        14478,
+        5160
+      ]
+    },
+    {
+      "id": "S1.oneway210",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        13594,
+        5358,
+        14014,
+        5390
+      ]
+    },
+    {
+      "id": "S1.oneway211",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        14058,
+        5587,
+        14478,
+        5619
+      ]
+    },
+    {
+      "id": "S1.oneway212",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        13594,
+        5817,
+        14014,
+        5849
+      ]
+    },
+    {
+      "id": "S1.oneway213",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        14058,
+        6047,
+        14478,
+        6079
+      ]
+    },
+    {
+      "id": "S1.oneway214",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        13594,
+        6277,
+        14014,
+        6309
+      ]
+    },
+    {
+      "id": "S1.oneway215",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        14058,
+        6506,
+        14478,
+        6538
+      ]
+    },
+    {
+      "id": "S1.oneway216",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        13594,
+        6736,
+        14014,
+        6768
+      ]
+    },
+    {
+      "id": "S1.oneway217",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        14058,
+        6966,
+        14478,
+        6998
+      ]
+    },
+    {
+      "id": "S1.oneway218",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        13594,
+        7196,
+        14014,
+        7228
+      ]
+    },
+    {
+      "id": "S1.oneway219",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        14058,
+        7426,
+        14478,
+        7457
+      ]
+    },
+    {
+      "id": "S1.oneway220",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        13594,
+        7655,
+        14014,
+        7687
+      ]
+    },
+    {
+      "id": "S1.oneway221",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        14058,
+        7885,
+        14478,
+        7917
+      ]
+    },
+    {
+      "id": "S1.oneway222",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        13985,
+        3654,
+        14406,
+        3685
+      ]
+    },
+    {
+      "id": "S1.oneway223",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        13666,
+        3859,
+        14087,
+        3891
+      ]
+    },
+    {
+      "id": "S1.oneway224",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        13985,
+        4064,
+        14406,
+        4096
+      ]
+    },
+    {
+      "id": "S1.oneway225",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        13666,
+        4270,
+        14087,
+        4302
+      ]
+    },
+    {
+      "id": "S1.oneway226",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        13985,
+        4475,
+        14406,
+        4507
+      ]
+    },
+    {
+      "id": "S1.oneway227",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        13666,
+        4681,
+        14087,
+        4712
+      ]
+    },
+    {
+      "id": "S1.oneway228",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        11274,
+        1619,
+        11694,
+        1651
+      ]
+    },
+    {
+      "id": "S1.oneway229",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        10868,
+        1821,
+        11288,
+        1853
+      ]
+    },
+    {
+      "id": "S1.oneway230",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        11274,
+        2022,
+        11694,
+        2054
+      ]
+    },
+    {
+      "id": "S1.oneway231",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        10868,
+        2224,
+        11288,
+        2256
+      ]
+    },
+    {
+      "id": "S1.oneway232",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        11274,
+        2425,
+        11694,
+        2457
+      ]
+    },
+    {
+      "id": "S1.oneway233",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        10868,
+        2626,
+        11288,
+        2658
+      ]
+    },
+    {
+      "id": "S1.oneway234",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        11274,
+        2828,
+        11694,
+        2860
+      ]
+    },
+    {
+      "id": "S1.oneway235",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        10868,
+        3029,
+        11288,
+        3061
+      ]
+    },
+    {
+      "id": "S1.oneway236",
+      "zone": "S1",
+      "kind": "oneway",
+      "box": [
+        11274,
+        3231,
+        11694,
+        3262
+      ]
+    },
+    {
+      "id": "S1.SCAN_91",
+      "zone": "S1",
+      "kind": "sensor",
+      "box": [
+        13157,
+        3480,
+        13233,
+        3584
+      ]
+    },
+    {
+      "id": "S1.SCAN_88.5",
+      "zone": "S1",
+      "kind": "sensor",
+      "box": [
+        12795,
+        3480,
+        12870,
+        3584
+      ]
+    },
+    {
+      "id": "S1.HANDLE",
+      "zone": "S1",
+      "kind": "switch",
+      "box": [
+        12287,
+        3480,
+        12363,
+        3584
+      ]
+    },
+    {
+      "id": "B2.oneway240",
+      "zone": "B2",
+      "kind": "oneway",
+      "box": [
+        17081,
+        5394,
+        17502,
+        5425
+      ]
+    },
+    {
+      "id": "B2.oneway241",
+      "zone": "B2",
+      "kind": "oneway",
+      "box": [
+        16718,
+        5599,
+        17139,
+        5631
+      ]
+    },
+    {
+      "id": "B2.oneway242",
+      "zone": "B2",
+      "kind": "oneway",
+      "box": [
+        17081,
+        5804,
+        17502,
+        5836
+      ]
+    },
+    {
+      "id": "B2.oneway243",
+      "zone": "B2",
+      "kind": "oneway",
+      "box": [
+        16718,
+        6010,
+        17139,
+        6042
+      ]
+    },
+    {
+      "id": "B2.oneway244",
+      "zone": "B2",
+      "kind": "oneway",
+      "box": [
+        17081,
+        6215,
+        17502,
+        6247
+      ]
+    },
+    {
+      "id": "B2.oneway245",
+      "zone": "B2",
+      "kind": "oneway",
+      "box": [
+        16718,
+        6421,
+        17139,
+        6452
+      ]
+    },
+    {
+      "id": "B2.deck246",
+      "zone": "B2",
+      "kind": "deck",
+      "box": [
+        15660,
+        6586,
+        16385,
+        6670
+      ]
+    },
+    {
+      "id": "B2.oneway247",
+      "zone": "B2",
+      "kind": "oneway",
+      "box": [
+        16675,
+        6634,
+        17545,
+        6670
+      ]
+    },
+    {
+      "id": "B2.oneway248",
+      "zone": "B2",
+      "kind": "oneway",
+      "box": [
+        16385,
+        6348,
+        17110,
+        6380
+      ]
+    },
+    {
+      "id": "B2.LOG",
+      "zone": "B2",
+      "kind": "switch",
+      "box": [
+        15767,
+        6670,
+        15843,
+        6774
+      ]
+    },
+    {
+      "id": "E0.deck250",
+      "zone": "E0",
+      "kind": "deck",
+      "box": [
+        8555,
+        1366,
+        12180,
+        1450
+      ]
+    },
+    {
+      "id": "E0.oneway251",
+      "zone": "E0",
+      "kind": "oneway",
+      "box": [
+        9135,
+        1634,
+        9715,
+        1668
+      ]
+    },
+    {
+      "id": "E0.oneway252",
+      "zone": "E0",
+      "kind": "oneway",
+      "box": [
+        10005,
+        1823,
+        10730,
+        1856
+      ]
+    },
+    {
+      "id": "E0.oneway253",
+      "zone": "E0",
+      "kind": "oneway",
+      "box": [
+        11020,
+        1634,
+        11600,
+        1668
+      ]
+    },
+    {
+      "id": "E0.SHOCK",
+      "zone": "E0",
+      "kind": "boss",
+      "box": [
+        10248,
+        1450,
+        10342,
+        1595
+      ],
+      "unlock": "SHOCK"
+    },
+    {
+      "id": "R0.deck255",
+      "zone": "R0",
+      "kind": "deck",
+      "box": [
+        5800,
+        1366,
+        8555,
+        1450
+      ]
+    },
+    {
+      "id": "R0.oneway256",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        4350,
+        1842,
+        5800,
+        1885
+      ]
+    },
+    {
+      "id": "R0.oneway257",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        3190,
+        2276,
+        4350,
+        2320
+      ]
+    },
+    {
+      "id": "R0.oneway258",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        2030,
+        2712,
+        3335,
+        2755
+      ]
+    },
+    {
+      "id": "R0.oneway259",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        1450,
+        4889,
+        2610,
+        4930
+      ]
+    },
+    {
+      "id": "R0.oneway260",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        1885,
+        7209,
+        3190,
+        7250
+      ]
+    },
+    {
+      "id": "R0.deck261",
+      "zone": "R0",
+      "kind": "deck",
+      "box": [
+        3190,
+        7166,
+        6380,
+        7250
+      ]
+    },
+    {
+      "id": "R0.oneway262",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        1305,
+        5912,
+        2755,
+        5945
+      ]
+    },
+    {
+      "id": "R0.oneway263",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        4060,
+        7405,
+        4785,
+        7438
+      ]
+    },
+    {
+      "id": "R0.oneway264",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        5749,
+        1636,
+        6170,
+        1668
+      ]
+    },
+    {
+      "id": "R0.oneway265",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        5430,
+        1853,
+        5851,
+        1885
+      ]
+    },
+    {
+      "id": "R0.oneway266",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        4299,
+        2071,
+        4720,
+        2102
+      ]
+    },
+    {
+      "id": "R0.oneway267",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        3980,
+        2288,
+        4401,
+        2320
+      ]
+    },
+    {
+      "id": "R0.oneway268",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        3139,
+        2506,
+        3560,
+        2538
+      ]
+    },
+    {
+      "id": "R0.oneway269",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        2820,
+        2723,
+        3241,
+        2755
+      ]
+    },
+    {
+      "id": "R0.oneway270",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        2088,
+        2941,
+        2508,
+        2972
+      ]
+    },
+    {
+      "id": "R0.oneway271",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        1552,
+        3158,
+        1972,
+        3190
+      ]
+    },
+    {
+      "id": "R0.oneway272",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        2088,
+        3376,
+        2508,
+        3408
+      ]
+    },
+    {
+      "id": "R0.oneway273",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        1552,
+        3593,
+        1972,
+        3625
+      ]
+    },
+    {
+      "id": "R0.oneway274",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        2088,
+        3811,
+        2508,
+        3842
+      ]
+    },
+    {
+      "id": "R0.oneway275",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        1552,
+        4028,
+        1972,
+        4060
+      ]
+    },
+    {
+      "id": "R0.oneway276",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        2088,
+        4246,
+        2508,
+        4278
+      ]
+    },
+    {
+      "id": "R0.oneway277",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        1552,
+        4463,
+        1972,
+        4495
+      ]
+    },
+    {
+      "id": "R0.oneway278",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        2088,
+        4681,
+        2508,
+        4712
+      ]
+    },
+    {
+      "id": "R0.oneway279",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        2052,
+        5101,
+        2472,
+        5133
+      ]
+    },
+    {
+      "id": "R0.oneway280",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        1588,
+        5304,
+        2008,
+        5336
+      ]
+    },
+    {
+      "id": "R0.oneway281",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        2052,
+        5507,
+        2472,
+        5539
+      ]
+    },
+    {
+      "id": "R0.oneway282",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        1588,
+        5710,
+        2008,
+        5742
+      ]
+    },
+    {
+      "id": "R0.oneway283",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        2052,
+        5913,
+        2472,
+        5945
+      ]
+    },
+    {
+      "id": "R0.oneway284",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        2342,
+        6131,
+        2762,
+        6162
+      ]
+    },
+    {
+      "id": "R0.oneway285",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        1878,
+        6348,
+        2298,
+        6380
+      ]
+    },
+    {
+      "id": "R0.oneway286",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        2342,
+        6566,
+        2762,
+        6598
+      ]
+    },
+    {
+      "id": "R0.oneway287",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        1878,
+        6783,
+        2298,
+        6815
+      ]
+    },
+    {
+      "id": "R0.oneway288",
+      "zone": "R0",
+      "kind": "oneway",
+      "box": [
+        2342,
+        7001,
+        2762,
+        7032
+      ]
+    },
+    {
+      "id": "R0.RELAY_W",
+      "zone": "R0",
+      "kind": "power",
+      "box": [
+        7937,
+        1450,
+        8013,
+        1554
+      ]
+    },
+    {
+      "id": "R0.RELAY_N",
+      "zone": "R0",
+      "kind": "power",
+      "box": [
+        5037,
+        7250,
+        5113,
+        7354
+      ]
+    },
+    {
+      "id": "F0.oneway291",
+      "zone": "F0",
+      "kind": "oneway",
+      "box": [
+        6380,
+        10832,
+        8265,
+        10875
+      ]
+    },
+    {
+      "id": "F0.deck292",
+      "zone": "F0",
+      "kind": "deck",
+      "box": [
+        8265,
+        10791,
+        9425,
+        10875
+      ]
+    },
+    {
+      "id": "F0.deck293",
+      "zone": "F0",
+      "kind": "deck",
+      "box": [
+        9425,
+        10791,
+        11165,
+        10875
+      ]
+    },
+    {
+      "id": "F0.deck294",
+      "zone": "F0",
+      "kind": "deck",
+      "box": [
+        11600,
+        10791,
+        13340,
+        10875
+      ]
+    },
+    {
+      "id": "F0.deck295",
+      "zone": "F0",
+      "kind": "deck",
+      "box": [
+        13340,
+        10936,
+        14355,
+        11020
+      ]
+    },
+    {
+      "id": "F0.oneway296",
+      "zone": "F0",
+      "kind": "oneway",
+      "box": [
+        10875,
+        10623,
+        11890,
+        10658
+      ]
+    },
+    {
+      "id": "F0.oneway297",
+      "zone": "F0",
+      "kind": "oneway",
+      "box": [
+        8555,
+        11001,
+        9135,
+        11034
+      ]
+    },
+    {
+      "id": "F0.oneway298",
+      "zone": "F0",
+      "kind": "oneway",
+      "box": [
+        9135,
+        11161,
+        9860,
+        11194
+      ]
+    },
+    {
+      "id": "F0.LOCK_J",
+      "zone": "F0",
+      "kind": "switch",
+      "box": [
+        8662,
+        10875,
+        8738,
+        10979
+      ]
+    },
+    {
+      "id": "F0.FINAL_K",
+      "zone": "F0",
+      "kind": "power",
+      "box": [
+        13737,
+        11020,
+        13813,
+        11124
+      ]
+    },
+    {
+      "id": "F1.deck301",
+      "zone": "F1",
+      "kind": "deck",
+      "box": [
+        14355,
+        10936,
+        18125,
+        11020
+      ]
+    },
+    {
+      "id": "F1.oneway302",
+      "zone": "F1",
+      "kind": "oneway",
+      "box": [
+        14790,
+        11180,
+        15370,
+        11208
+      ]
+    },
+    {
+      "id": "F1.oneway303",
+      "zone": "F1",
+      "kind": "oneway",
+      "box": [
+        15950,
+        11346,
+        16530,
+        11382
+      ]
+    },
+    {
+      "id": "F1.oneway304",
+      "zone": "F1",
+      "kind": "oneway",
+      "box": [
+        17110,
+        11180,
+        17690,
+        11208
+      ]
+    },
+    {
+      "id": "F1.CORE",
+      "zone": "F1",
+      "kind": "boss",
+      "box": [
+        16193,
+        11020,
+        16287,
+        11165
+      ],
+      "unlock": "CORE"
+    },
+    {
+      "id": "W0.melee306",
+      "zone": "W0",
+      "kind": "melee",
+      "box": [
+        8675,
+        4930,
+        8725,
+        5075
+      ]
+    },
+    {
+      "id": "W0.melee307",
+      "zone": "W0",
+      "kind": "melee",
+      "box": [
+        6935,
+        4930,
+        6985,
+        5075
+      ]
+    },
+    {
+      "id": "W0.ranged308",
+      "zone": "W0",
+      "kind": "ranged",
+      "box": [
+        6500,
+        5278,
+        6550,
+        5423
+      ]
+    },
+    {
+      "id": "W1.melee309",
+      "zone": "W1",
+      "kind": "melee",
+      "box": [
+        8965,
+        3770,
+        9015,
+        3915
+      ]
+    },
+    {
+      "id": "W1.melee310",
+      "zone": "W1",
+      "kind": "melee",
+      "box": [
+        7225,
+        3770,
+        7275,
+        3915
+      ]
+    },
+    {
+      "id": "W1.melee311",
+      "zone": "W1",
+      "kind": "melee",
+      "box": [
+        6210,
+        3770,
+        6260,
+        3915
+      ]
+    },
+    {
+      "id": "D0.melee312",
+      "zone": "D0",
+      "kind": "melee",
+      "box": [
+        15925,
+        4930,
+        15975,
+        5075
+      ]
+    },
+    {
+      "id": "D0.melee313",
+      "zone": "D0",
+      "kind": "melee",
+      "box": [
+        16505,
+        4930,
+        16555,
+        5075
+      ]
+    },
+    {
+      "id": "D0.ranged314",
+      "zone": "D0",
+      "kind": "ranged",
+      "box": [
+        16070,
+        5104,
+        16120,
+        5249
+      ]
+    },
+    {
+      "id": "S0.melee315",
+      "zone": "S0",
+      "kind": "melee",
+      "box": [
+        19115,
+        5800,
+        19165,
+        5945
+      ]
+    },
+    {
+      "id": "S0.ranged316",
+      "zone": "S0",
+      "kind": "ranged",
+      "box": [
+        19405,
+        7395,
+        19455,
+        7540
+      ]
+    },
+    {
+      "id": "G0.melee317",
+      "zone": "G0",
+      "kind": "melee",
+      "box": [
+        15780,
+        2755,
+        15830,
+        2900
+      ]
+    },
+    {
+      "id": "G1.melee318",
+      "zone": "G1",
+      "kind": "melee",
+      "box": [
+        12445,
+        1450,
+        12495,
+        1595
+      ]
+    },
+    {
+      "id": "S1.melee319",
+      "zone": "S1",
+      "kind": "melee",
+      "box": [
+        15780,
+        8120,
+        15830,
+        8265
+      ]
+    },
+    {
+      "id": "S1.ranged320",
+      "zone": "S1",
+      "kind": "ranged",
+      "box": [
+        16940,
+        8120,
+        16990,
+        8265
+      ]
+    },
+    {
+      "id": "R0.melee321",
+      "zone": "R0",
+      "kind": "melee",
+      "box": [
+        6645,
+        1450,
+        6695,
+        1595
+      ]
+    },
+    {
+      "id": "R0.melee322",
+      "zone": "R0",
+      "kind": "melee",
+      "box": [
+        4470,
+        7250,
+        4520,
+        7395
+      ]
+    },
+    {
+      "id": "R0.ranged323",
+      "zone": "R0",
+      "kind": "ranged",
+      "box": [
+        1715,
+        5945,
+        1765,
+        6090
+      ]
+    },
+    {
+      "id": "F0.melee324",
+      "zone": "F0",
+      "kind": "melee",
+      "box": [
+        9980,
+        10875,
+        10030,
+        11020
+      ]
+    },
+    {
+      "id": "F0.ranged325",
+      "zone": "F0",
+      "kind": "ranged",
+      "box": [
+        9400,
+        11194,
+        9450,
+        11339
+      ]
+    },
+    {
+      "id": "B1.melee326",
+      "zone": "B1",
+      "kind": "melee",
+      "box": [
+        8675,
+        2610,
+        8725,
+        2755
+      ]
+    },
+    {
+      "id": "H0.shaftL",
+      "zone": "H0",
+      "kind": "partition",
+      "box": [
+        11056,
+        5510,
+        11087,
+        6880
+      ]
+    },
+    {
+      "id": "H0.shaftR",
+      "zone": "H0",
+      "kind": "partition",
+      "box": [
+        12883,
+        5510,
+        12983,
+        6880
+      ]
+    },
+    {
+      "id": "H0.J_BED",
+      "zone": "H0",
+      "kind": "partition",
+      "box": [
+        11078,
+        6296,
+        11107,
+        6380
+      ]
+    },
+    {
+      "id": "H0.J_ROOF",
+      "zone": "H0",
+      "kind": "partition",
+      "box": [
+        11078,
+        6830,
+        11397,
+        6880
+      ]
+    },
+    {
+      "id": "A0.vent",
+      "zone": "A0",
+      "kind": "partition",
+      "box": [
+        6329,
+        8613,
+        6492,
+        9744
+      ]
+    },
+    {
+      "id": "A0.ventE",
+      "zone": "A0",
+      "kind": "partition",
+      "box": [
+        8275,
+        8961,
+        8374,
+        9744
+      ]
+    },
+    {
+      "id": "W1.westBay",
+      "zone": "W1",
+      "kind": "partition",
+      "box": [
+        4944,
+        2552,
+        5017,
+        4843
+      ]
+    },
+    {
+      "id": "W1.eastBay",
+      "zone": "W1",
+      "kind": "partition",
+      "box": [
+        10382,
+        2552,
+        10440,
+        4846
+      ]
+    },
+    {
+      "id": "W1.bilge",
+      "zone": "W1",
+      "kind": "partition",
+      "box": [
+        4930,
+        2480,
+        10426,
+        2552
+      ]
+    },
+    {
+      "id": "G0.hull",
+      "zone": "G0",
+      "kind": "partition",
+      "box": [
+        15080,
+        2030,
+        20082,
+        2088
+      ]
+    },
+    {
+      "id": "D0.bulkhead",
+      "zone": "D0",
+      "kind": "partition",
+      "box": [
+        14514,
+        3045,
+        14572,
+        4850
+      ]
+    },
+    {
+      "id": "B3.locker",
+      "zone": "B3",
+      "kind": "partition",
+      "box": [
+        18241,
+        3176,
+        18299,
+        4858
+      ]
+    },
+    {
+      "id": "G1.tunnel",
+      "zone": "G1",
+      "kind": "partition",
+      "box": [
+        12108,
+        2059,
+        13949,
+        2117
+      ]
+    },
+    {
+      "id": "S1.duct",
+      "zone": "S1",
+      "kind": "partition",
+      "box": [
+        11745,
+        3016,
+        13674,
+        3088
+      ]
+    },
+    {
+      "id": "R0.glass",
+      "zone": "R0",
+      "kind": "partition",
+      "box": [
+        2552,
+        3190,
+        2610,
+        4930
+      ]
+    },
+    {
+      "id": "R0.glassUpper",
+      "zone": "R0",
+      "kind": "partition",
+      "box": [
+        2552,
+        5365,
+        2610,
+        5655
+      ]
+    },
+    {
+      "id": "E0.base",
+      "zone": "E0",
+      "kind": "partition",
+      "box": [
+        5655,
+        899,
+        15225,
+        957
+      ]
+    },
+    {
+      "id": "P10.LOCK",
+      "zone": "H0",
+      "kind": "lock",
+      "box": [
+        12898,
+        4930,
+        12941,
+        6090
+      ],
+      "rule": "TAIL equipped unlocks approach. The P10 far shutter needs anchor landing."
+    },
+    {
+      "id": "P25.LOCK",
+      "zone": "T0",
+      "kind": "lock",
+      "box": [
+        2552,
+        4930,
+        2610,
+        5365
+      ]
+    },
+    {
+      "id": "P24.LOCK",
+      "zone": "S1",
+      "kind": "lock",
+      "box": [
+        13644,
+        5285,
+        14514,
+        5322
+      ],
+      "rule": "Open from S1 first. S1 access from deck below stays locked via permit."
+    },
+    {
+      "id": "P15.LOCK",
+      "zone": "S1",
+      "kind": "lock",
+      "box": [
+        18082,
+        8120,
+        18140,
+        8990
+      ]
+    },
+    {
+      "id": "P12.LOCK",
+      "zone": "D0",
+      "kind": "lock",
+      "box": [
+        18516,
+        4930,
+        18560,
+        5800
+      ]
+    },
+    {
+      "id": "P13.LOCK",
+      "zone": "G0",
+      "kind": "lock",
+      "box": [
+        14326,
+        2682,
+        15080,
+        2726
+      ],
+      "rule": "Drop through at x=100. Lower route only after GAUNTLET."
+    },
+    {
+      "id": "P14.LOCK",
+      "zone": "G1",
+      "kind": "lock",
+      "box": [
+        12673,
+        1450,
+        12712,
+        2059
+      ]
+    },
+    {
+      "id": "P16.LOCK",
+      "zone": "S1",
+      "kind": "lock",
+      "box": [
+        12209,
+        3480,
+        12267,
+        4278
+      ]
+    },
+    {
+      "id": "P17.LOCK",
+      "zone": "E0",
+      "kind": "lock",
+      "box": [
+        8519,
+        1450,
+        8562,
+        2175
+      ]
+    },
+    {
+      "id": "P21.LOCK",
+      "zone": "B1",
+      "kind": "lock",
+      "box": [
+        7902,
+        3729,
+        8410,
+        3770
+      ]
+    },
+    {
+      "id": "P23.LOCK",
+      "zone": "B3",
+      "kind": "lock",
+      "box": [
+        18270,
+        2755,
+        18321,
+        3176
+      ]
+    },
+    {
+      "id": "P20.LOCK",
+      "zone": "F1",
+      "kind": "lock",
+      "box": [
+        14326,
+        11020,
+        14384,
+        11890
+      ]
+    },
+    {
+      "id": "P10.EXIT",
+      "zone": "D0",
+      "kind": "lock",
+      "box": [
+        14000,
+        4930,
+        14043,
+        5285
+      ]
+    },
+    {
+      "id": "P24.UNDER",
+      "zone": "S1",
+      "kind": "lock",
+      "box": [
+        13630,
+        4872,
+        14500,
+        4920
+      ]
+    }
+  ]
+}

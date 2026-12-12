@@ -1,5 +1,6 @@
 """Shared character input for every level; physics and combat stay independent."""
 import pico2d as p
+
 import settings as s
 
 SKILL_KEYS = {p.SDLK_i: 0, p.SDLK_j: 1, p.SDLK_k: 2}
@@ -114,6 +115,10 @@ def handle_movement(event, player):
     if event.type == p.SDL_KEYDOWN and event.key not in player.keys and not getattr(event, 'repeat', False):
         if event.key in UP_KEYS and UP_KEYS.isdisjoint(player.keys):
             player.jump_requested = True
+        if (event.key in DOWN_KEYS and DOWN_KEYS.isdisjoint(player.keys) and player.is_grounded
+                and hasattr(getattr(player, 'world', None), 'drop') and player.world.drop(player)):
+            player.keys.add(event.key)
+            return
         if event.key in DOWN_KEYS and DOWN_KEYS.isdisjoint(player.keys) and not player.is_grounded:
             player.fast_fall_requested = True
         player.keys.add(event.key)
@@ -135,5 +140,7 @@ def handle_character_event(event, player, combat):
     Menus and level-specific restart/exit events must be consumed by the caller.
     Always forward keyup and focus-loss events, even while a level is complete.
     """
+    finishing_grab = event.type == p.SDL_KEYDOWN and event.key in DOWN_KEYS and bool(getattr(combat, 'grab_target', None))
     combat.handle_event(event)
-    handle_movement(event, player)
+    if not finishing_grab:
+        handle_movement(event, player)

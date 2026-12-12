@@ -47,11 +47,11 @@ class CombatAudioTests(TestCase):
     @patch('combat_audio.p')
     def test_same_cue_does_not_stack_while_a_parry_can_sound_over_an_impact(self, mixer):
         mixer.Mix_QuerySpec.return_value = 1
-        mixer.Mix_LoadWAV.side_effect = (1, 2, 3, 4)
+        mixer.Mix_LoadWAV.side_effect = range(1, len(CUES) + 1)
         mixer.Mix_Playing.side_effect = (0, 1, 0)
         with combat_audio() as play:
             play('hit')
             play('hit')
             play('parry')
         self.assertEqual(mixer.Mix_PlayChannel.call_args_list, [call(1, 2, 0), call(3, 4, 0)])
-        self.assertEqual(mixer.Mix_FreeChunk.call_count, 4)
+        self.assertEqual(mixer.Mix_FreeChunk.call_count, len(CUES))

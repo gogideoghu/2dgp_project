@@ -469,7 +469,7 @@ class CharacterSkills(GauntletSkills):
         self.player.world.walls = tuple(self.player.world.walls) + (bounds,)
         self.player.world.chain_walls.add(bounds)
         self.chain_walls.append({'world': self.player.world, 'bounds': bounds, 'timer': s.CHAIN_WALL_DURATION})
-        for enemy in self.forward_targets(s.CHAIN_WALL_REACH):
+        for enemy in CharacterSkills.forward_targets(self, s.CHAIN_WALL_REACH):
             self.deal_damage(enemy, s.CHAIN_WALL_DAMAGE, .25)
         return True
 
@@ -723,7 +723,8 @@ class Combat(CharacterSkills, VesselSkills):
 
     def can_switch_character(self):
         return (self.player.is_grounded and self.hp > 0 and self.is_out_of_combat()
-                and not self.grabbed_by and not self.grab_target and self.throw_velocity is None)
+                and self.state != 'hurt' and not self.grabbed_by and not self.grab_target
+                and self.throw_velocity is None)
 
     def try_equip_character(self, character):
         if not self.can_switch_character():
@@ -771,7 +772,7 @@ class Combat(CharacterSkills, VesselSkills):
             self.attack_facing = self.player.facing
             source_x, source_y = self.grapple_source(self.attack_facing)
             self.grapple = {
-                'phase': 'flying', 'x': source_x, 'y': source_y,
+                'phase': 'flying', 'origin': (self.player.x, self.player.y), 'x': source_x, 'y': source_y,
                 'direction': self.attack_facing, 'distance': 0.0,
                 'timer': s.TAIL_GRAPPLE_DURATION, 'target': None,
             }
@@ -842,6 +843,8 @@ class Combat(CharacterSkills, VesselSkills):
                     if (min(previous_x, grapple['x'])-8 <= ax <= max(previous_x, grapple['x'])+8
                             and abs(ay-grapple['y']) <= 22
                             and not self.blocked(previous_x, ax, ay-2, ay+2)):
+                        if hasattr(self.player.world, 'on_hook'):
+                            self.player.world.on_hook(ax, ay, grapple.get('origin'))
                         self.attach_grapple(ax, ay)
                         return
                 for left, bottom, right, top in self.player.world.walls:
@@ -1107,7 +1110,7 @@ class Combat(CharacterSkills, VesselSkills):
             if enemy.hit_flash:
                 rectangle(left,y,left+56*enemy.hp_before_hit/maximum,y+4,255,213,151,filled=True)
             rectangle(left,y,left+56*enemy.hp/maximum,y+4,219,87,73,filled=True)
-            font.draw(enemy.x-30-camera_x, enemy.y+158-camera_y, enemy.kind, (230, 230, 230))
+            font.draw(enemy.x-30-camera_x, enemy.y+158-camera_y, getattr(enemy, 'display_name', enemy.kind), (230, 230, 230))
             if can_cue:
                 draw_parry_cue(enemy.x-camera_x + enemy.facing*32, enemy.y+112-camera_y,
                                enemy.time_to_hit(self))
