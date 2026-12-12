@@ -4,12 +4,13 @@ import pico2d as p
 import settings as s
 import ui_art as art
 from controls import handle_character_event, menu_key
+from levels.campaign import Campaign
 from levels.sandbox import SandboxLevel
 from levels.tutorial import TutorialLevel
 from world import scenery_image
 
 
-CHOICES = (('튜토리얼 레벨', TutorialLevel), ('기본 테스트맵', SandboxLevel))
+CHOICES = (('튜토리얼 레벨', TutorialLevel), ('기본 테스트맵', SandboxLevel), ('VESSEL 월드 V2', Campaign))
 
 
 def button_bounds(index):
@@ -36,6 +37,8 @@ class Game:
         if level is None:
             return self.menu_event(event, menu_key(key))
         if level.inventory and level.inventory.handle_event(event, level.player, level.combat):
+            return True
+        if isinstance(level, Campaign) and level.event(event):
             return True
         if key == p.SDLK_ESCAPE:
             self.level = self.factory = None

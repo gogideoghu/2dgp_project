@@ -1,0 +1,6461 @@
+{
+  "version": "2.0-final-design",
+  "unit_px": 145,
+  "coordinates": "global/local H; x right, y up. Terrain [x,y,w,h], enemies feet, devices center/feet per type; design blockout, not ready-made runtime format",
+  "world_model": "fixed connected rooms loaded independently; continuous seam, no random generation",
+  "sources": [
+    "VESSEL_Level_Design_Implementation_Proposal(4).pdf (V1.0, embeds Figma captures)",
+    "VESSEL_Integrated_World(6).pdf (V0.2)",
+    "VESSEL_room_blockout_v1(1).json",
+    "github.com/gogideoghu/2dgp_project: docs/GAME_DESIGN.md, docs/ROOMS.md, settings.py, world.py, levels/tutorial.py"
+  ],
+  "rooms": [
+    {
+      "id": "A00",
+      "zone": "A",
+      "name": "기동 격리실 / CHAIN",
+      "width_H": 24.82758620689655,
+      "height_H": 12.63448275862069,
+      "key": "DUMMY → CHAIN",
+      "intent": "확정 원형: 이동·점프·대시·전투 후 CHAIN 보스. 처치 저장 시 우측 출구.",
+      "terrain": [
+        [
+          0.0,
+          11.6,
+          24.82758620689655,
+          1.0344827586206904
+        ],
+        [
+          0.0,
+          7.751724137931035,
+          7.0344827586206895,
+          1.4896551724137925
+        ],
+        [
+          2.3586206896551722,
+          9.241379310344827,
+          1.03448275862069,
+          0.8689655172413797
+        ],
+        [
+          0.0,
+          0.5517241379310345,
+          1.0344827586206897,
+          7.2
+        ],
+        [
+          2.2758620689655173,
+          4.110344827586207,
+          7.075862068965517,
+          1.4896551724137925
+        ],
+        [
+          9.351724137931035,
+          4.110344827586207,
+          1.0344827586206904,
+          7.4896551724137925
+        ],
+        [
+          7.944827586206896,
+          0.5517241379310345,
+          0.7448275862068972,
+          0.4137931034482759
+        ],
+        [
+          11.710344827586207,
+          0.5517241379310345,
+          1.0758620689655167,
+          7.448275862068965
+        ],
+        [
+          13.820689655172414,
+          0.5517241379310345,
+          1.0758620689655167,
+          7.448275862068965
+        ],
+        [
+          14.89655172413793,
+          7.379310344827586,
+          7.448275862068966,
+          0.6206896551724137
+        ],
+        [
+          16.09655172413793,
+          0.5517241379310345,
+          0.6620689655172391,
+          4.675862068965517
+        ],
+        [
+          18.99310344827586,
+          0.5517241379310345,
+          0.6620689655172427,
+          4.551724137931035
+        ],
+        [
+          21.351724137931033,
+          0.5517241379310345,
+          0.6620689655172427,
+          4.551724137931035
+        ],
+        [
+          17.048275862068966,
+          8.0,
+          0.703448275862069,
+          1.0344827586206904
+        ],
+        [
+          21.43448275862069,
+          8.0,
+          0.6620689655172427,
+          1.0344827586206904
+        ],
+        [
+          23.46206896551724,
+          0.5517241379310345,
+          1.3655172413793117,
+          11.048275862068966
+        ],
+        [
+          0,
+          0,
+          24.82758620689655,
+          0.5517241379310345
+        ]
+      ],
+      "melee": [
+        [
+          6.124137931034483,
+          5.6
+        ],
+        [
+          5.503448275862069,
+          0.5517
+        ],
+        [
+          6.744827586206896,
+          0.5517
+        ],
+        [
+          16.427586206896553,
+          8.0
+        ],
+        [
+          19.36551724137931,
+          8.0
+        ],
+        [
+          20.275862068965516,
+          8.0
+        ]
+      ],
+      "ranged": [
+        [
+          9.931034482758621,
+          0.5517
+        ],
+        [
+          21.724137931034484,
+          9.0345
+        ]
+      ],
+      "hazards": [
+        [
+          12.786206896551723,
+          0.5517241379310345,
+          1.0344827586206904,
+          0.4137931034482759
+        ],
+        [
+          17.751724137931035,
+          8.0,
+          0.7448275862068954,
+          0.4137931034482758
+        ],
+        [
+          20.689655172413794,
+          8.0,
+          0.7448275862068954,
+          0.4137931034482758
+        ]
+      ],
+      "devices": [
+        [
+          "B",
+          16.427586206896553,
+          5.227586206896552
+        ],
+        [
+          "P",
+          1.0344827586206897,
+          9.241379310344827
+        ],
+        [
+          "D",
+          22.75862068965517,
+          7.13103448275862
+        ]
+      ],
+      "reward": [],
+      "goal": "CHAIN 보스 처치 · 해금 저장",
+      "playtest": "확정 원본 비교 / CHAIN 보스 승리·저장 / 우측 출구 전환.",
+      "origin_H": [
+        11,
+        47
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "A00__C01",
+          "target": "C01",
+          "side": "R",
+          "local_H": [
+            24.91,
+            7.8
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            21.75,
+            9.03448275862069
+          ],
+          "spawn_note": "A00 uses original completion trigger (x>3300,y>920); return on elevated platform after completion, not through the solid right wall. No changes to original terrain.",
+          "spawn_collision_check": "original tutorial upper ledge, return only after all tutorial enemies and CHAIN boss defeated"
+        }
+      ],
+      "source": "levels/tutorial.py; exact code geometry, no collision edits; completion trigger becomes transition",
+      "pixel_origin": [
+        1595,
+        6815
+      ],
+      "width_px": 3600,
+      "height_px": 1832
+    },
+    {
+      "id": "C01",
+      "zone": "C",
+      "name": "압착 수거로",
+      "width_H": 27,
+      "height_H": 9,
+      "key": "CHAIN",
+      "intent": "낮은 엄폐와 원거리 거점: J 벽을 세워 탄을 막거나 K로 근접 적을 벽 쪽으로 밀어낸다.",
+      "terrain": [
+        [
+          0,
+          0,
+          8,
+          1
+        ],
+        [
+          8,
+          0,
+          6,
+          2
+        ],
+        [
+          14,
+          0,
+          5,
+          1
+        ],
+        [
+          19,
+          0,
+          8,
+          2
+        ],
+        [
+          0,
+          1,
+          1,
+          3
+        ],
+        [
+          12,
+          3.8,
+          5,
+          0.25
+        ],
+        [
+          23,
+          4.8,
+          3,
+          0.25
+        ],
+        [
+          9.75,
+          2.6,
+          2,
+          0.25
+        ],
+        [
+          20.75,
+          3.6,
+          2,
+          0.25
+        ],
+        [
+          5.7,
+          4.2,
+          2.7,
+          0.25
+        ],
+        [
+          0.2,
+          5.35,
+          2.7,
+          0.25
+        ],
+        [
+          5.7,
+          6.5,
+          2.7,
+          0.25
+        ],
+        [
+          2.8,
+          6.55,
+          2.7,
+          0.25
+        ],
+        [
+          6.9,
+          3.05,
+          2.7,
+          0.25
+        ],
+        [
+          12.7,
+          4.2,
+          2.7,
+          0.25
+        ],
+        [
+          6.9,
+          5.35,
+          2.7,
+          0.25
+        ],
+        [
+          12.7,
+          6.5,
+          2.7,
+          0.25
+        ],
+        [
+          9.8,
+          6.55,
+          2.7,
+          0.25
+        ]
+      ],
+      "melee": [
+        [
+          5,
+          1
+        ],
+        [
+          11,
+          2
+        ],
+        [
+          21,
+          2
+        ]
+      ],
+      "ranged": [
+        [
+          14,
+          4.05
+        ],
+        [
+          24,
+          5.05
+        ]
+      ],
+      "hazards": [
+        [
+          17,
+          1,
+          2,
+          0.25
+        ]
+      ],
+      "devices": [
+        [
+          "W",
+          3,
+          1
+        ]
+      ],
+      "reward": [],
+      "goal": "모든 적 처치",
+      "playtest": "J 벽이 적 탄/적 이동에 미치는 실제 충돌 판정 확인. K 벽 압박 선택지 확보.",
+      "origin_H": [
+        36,
+        53
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "A00__C01",
+          "target": "A00",
+          "side": "L",
+          "local_H": [
+            -0.09,
+            1.8
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            1.2,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "C01__C02",
+          "target": "C02",
+          "side": "R",
+          "local_H": [
+            27.0,
+            2.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            26.15,
+            2
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "C01__B01",
+          "target": "B01",
+          "side": "B",
+          "local_H": [
+            8,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            7.8,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "C01__X07B",
+          "target": "X07B",
+          "side": "T",
+          "local_H": [
+            4,
+            9
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            4.0,
+            6.8
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "Y03__C01",
+          "target": "Y03",
+          "side": "B",
+          "local_H": [
+            18,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            16.8,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "C01__Y05",
+          "target": "Y05",
+          "side": "T",
+          "local_H": [
+            11,
+            9
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            11.0,
+            6.8
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        5220,
+        7685
+      ],
+      "width_px": 3915,
+      "height_px": 1305
+    },
+    {
+      "id": "C02",
+      "zone": "C",
+      "name": "붕괴된 압축실",
+      "width_H": 25,
+      "height_H": 11,
+      "key": "CHAIN",
+      "intent": "임시 벽 위치 예고 → J 벽점프 보조 → 넓은 착지. DUMMY 우회 가능 여부 테스트; 벽 자체를 필수 잠금으로 사용하지 않음.",
+      "terrain": [
+        [
+          0,
+          0,
+          7,
+          1
+        ],
+        [
+          7,
+          0,
+          4,
+          1
+        ],
+        [
+          11,
+          0,
+          4,
+          2
+        ],
+        [
+          15,
+          0,
+          5,
+          3
+        ],
+        [
+          20,
+          0,
+          5,
+          4
+        ],
+        [
+          7,
+          3,
+          3,
+          0.25
+        ],
+        [
+          11,
+          5,
+          3,
+          0.25
+        ],
+        [
+          16,
+          6.4,
+          3,
+          0.25
+        ]
+      ],
+      "melee": [
+        [
+          5,
+          1
+        ],
+        [
+          13,
+          2
+        ],
+        [
+          22,
+          4
+        ]
+      ],
+      "ranged": [
+        [
+          17,
+          6.65
+        ]
+      ],
+      "hazards": [
+        [
+          8,
+          1,
+          3,
+          0.25
+        ]
+      ],
+      "devices": [
+        [
+          "W",
+          3,
+          1
+        ],
+        [
+          "W",
+          13,
+          2
+        ]
+      ],
+      "reward": [],
+      "goal": "압축실 출구 도달 + 래치",
+      "playtest": "임시벽 소멸·교체 시 안전 착지. DUMMY로 우회하는 것은 허용; 강제 잠금 아님.",
+      "origin_H": [
+        63,
+        54
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "C01__C02",
+          "target": "C01",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "C02__X01",
+          "target": "X01",
+          "side": "R",
+          "local_H": [
+            25,
+            4.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            24.15,
+            4
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "Y04__C02",
+          "target": "Y04",
+          "side": "B",
+          "local_H": [
+            19,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            19.0,
+            3
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        9135,
+        7830
+      ],
+      "width_px": 3625,
+      "height_px": 1595
+    },
+    {
+      "id": "X01",
+      "zone": "T",
+      "name": "폐기물 투하 수직로",
+      "width_H": 15,
+      "height_H": 25,
+      "key": "CHAIN / DUMMY",
+      "intent": "낙하 전 아래 발판을 보게 하고 중간 적을 피하거나 처치. 마지막 안전 바닥은 양방향 복귀용.",
+      "terrain": [
+        [
+          0,
+          0,
+          15,
+          1
+        ],
+        [
+          0,
+          1.85,
+          8,
+          0.3
+        ],
+        [
+          7,
+          3.0,
+          8,
+          0.3
+        ],
+        [
+          0,
+          4.15,
+          8,
+          0.3
+        ],
+        [
+          7,
+          5.3,
+          8,
+          0.3
+        ],
+        [
+          0,
+          6.45,
+          8,
+          0.3
+        ],
+        [
+          7,
+          7.6,
+          8,
+          0.3
+        ],
+        [
+          0,
+          8.75,
+          8,
+          0.3
+        ],
+        [
+          7,
+          9.9,
+          8,
+          0.3
+        ],
+        [
+          0,
+          11.05,
+          8,
+          0.3
+        ],
+        [
+          7,
+          12.2,
+          8,
+          0.3
+        ],
+        [
+          0,
+          13.35,
+          8,
+          0.3
+        ],
+        [
+          7,
+          14.5,
+          8,
+          0.3
+        ],
+        [
+          0,
+          15.65,
+          8,
+          0.3
+        ],
+        [
+          7,
+          16.8,
+          8,
+          0.3
+        ],
+        [
+          0,
+          17.95,
+          8,
+          0.3
+        ],
+        [
+          7,
+          19.1,
+          8,
+          0.3
+        ],
+        [
+          0,
+          20.25,
+          8,
+          0.3
+        ],
+        [
+          7,
+          21.4,
+          8,
+          0.3
+        ],
+        [
+          0,
+          22.55,
+          8,
+          0.3
+        ],
+        [
+          7,
+          23.7,
+          8,
+          0.3
+        ]
+      ],
+      "melee": [
+        [
+          3,
+          1
+        ],
+        [
+          11,
+          10.2
+        ]
+      ],
+      "ranged": [],
+      "hazards": [],
+      "devices": [],
+      "reward": [],
+      "goal": "안전한 하층 출구 도달",
+      "playtest": "상하 발판 복귀 경로와 카메라 이동, 낙하 후 스폰 검증.",
+      "origin_H": [
+        88,
+        35
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "C02__X01",
+          "target": "C02",
+          "side": "L",
+          "local_H": [
+            0,
+            23.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            22.85
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "X01__T01",
+          "target": "T01",
+          "side": "L",
+          "local_H": [
+            0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            2.15
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "Y01__X01",
+          "target": "Y01",
+          "side": "R",
+          "local_H": [
+            15,
+            4.4
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            14.15,
+            3.3
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        12760,
+        5075
+      ],
+      "width_px": 2175,
+      "height_px": 3625
+    },
+    {
+      "id": "T01",
+      "zone": "T",
+      "name": "현수 운반선",
+      "width_H": 32,
+      "height_H": 11,
+      "key": "CHAIN / DUMMY",
+      "intent": "TAIL 앵커가 보이지만 바닥 순환로로 보스에 접근. 고지 원거리와 저지 근접을 분리.",
+      "terrain": [
+        [
+          24,
+          0,
+          8,
+          1
+        ],
+        [
+          17,
+          0,
+          7,
+          2
+        ],
+        [
+          9,
+          0,
+          8,
+          1
+        ],
+        [
+          0,
+          0,
+          9,
+          2
+        ],
+        [
+          24,
+          5,
+          5,
+          0.25
+        ],
+        [
+          15,
+          6,
+          5,
+          0.25
+        ],
+        [
+          6,
+          5,
+          5,
+          0.25
+        ],
+        [
+          21.75,
+          3.8,
+          2,
+          0.25
+        ],
+        [
+          27.7,
+          1.9,
+          2.7,
+          0.25
+        ],
+        [
+          21.9,
+          3.05,
+          2.7,
+          0.25
+        ],
+        [
+          27.7,
+          4.2,
+          2.7,
+          0.25
+        ],
+        [
+          21.9,
+          5.35,
+          2.7,
+          0.25
+        ],
+        [
+          27.7,
+          6.5,
+          2.7,
+          0.25
+        ],
+        [
+          21.9,
+          7.65,
+          2.7,
+          0.25
+        ],
+        [
+          24.8,
+          8.55,
+          2.7,
+          0.25
+        ]
+      ],
+      "melee": [
+        [
+          27,
+          1
+        ],
+        [
+          19,
+          2
+        ],
+        [
+          13,
+          1
+        ],
+        [
+          4,
+          2
+        ]
+      ],
+      "ranged": [
+        [
+          18,
+          6.25
+        ],
+        [
+          8,
+          5.25
+        ]
+      ],
+      "hazards": [
+        [
+          13,
+          1,
+          2,
+          0.25
+        ]
+      ],
+      "devices": [
+        [
+          "A",
+          22,
+          5.8
+        ],
+        [
+          "A",
+          12,
+          6.8
+        ]
+      ],
+      "reward": [],
+      "goal": "하부 우회 출구 도달",
+      "playtest": "TAIL 없이 하부 경로 이용 가능. 상부 앵커는 예고이며 필수 아님.",
+      "origin_H": [
+        56,
+        35
+      ],
+      "mirror": true,
+      "portals": [
+        {
+          "edge": "X01__T01",
+          "target": "X01",
+          "side": "R",
+          "local_H": [
+            32,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            31.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "T01__T02",
+          "target": "T02",
+          "side": "L",
+          "local_H": [
+            0.0,
+            2.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            2
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "T01__Y04",
+          "target": "Y04",
+          "side": "T",
+          "local_H": [
+            26,
+            11
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            26.0,
+            8.8
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        8120,
+        5075
+      ],
+      "width_px": 4640,
+      "height_px": 1595
+    },
+    {
+      "id": "T02",
+      "zone": "T",
+      "name": "TAIL 격리실",
+      "width_H": 24,
+      "height_H": 10,
+      "key": "TAIL 보스",
+      "intent": "기둥과 다층 발판으로 수평 갈고리 접근에 대응. 보스 처치·저장으로 TAIL 획득.",
+      "terrain": [
+        [
+          0,
+          0,
+          24,
+          1
+        ],
+        [
+          16,
+          3,
+          5,
+          0.28
+        ],
+        [
+          3,
+          3,
+          5,
+          0.28
+        ],
+        [
+          9,
+          5,
+          6,
+          0.28
+        ],
+        [
+          11,
+          1,
+          2,
+          1
+        ],
+        [
+          6.75,
+          3.8,
+          2,
+          0.25
+        ],
+        [
+          21.1,
+          1.9,
+          2.7,
+          0.25
+        ],
+        [
+          21.1,
+          4.2,
+          2.7,
+          0.25
+        ],
+        [
+          17.9,
+          5.35,
+          2.7,
+          0.25
+        ],
+        [
+          21.1,
+          6.5,
+          2.7,
+          0.25
+        ],
+        [
+          20.8,
+          7.55,
+          2.7,
+          0.25
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "B",
+          12,
+          2
+        ]
+      ],
+      "reward": [
+        [
+          "TAIL",
+          12,
+          8
+        ]
+      ],
+      "goal": "TAIL 보스 처치 및 저장",
+      "playtest": "자기 능력 요구 금지. 보스 처치 저장 및 다음 방 개방.",
+      "origin_H": [
+        32,
+        36
+      ],
+      "mirror": true,
+      "portals": [
+        {
+          "edge": "T01__T02",
+          "target": "T01",
+          "side": "R",
+          "local_H": [
+            24.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            23.15,
+            2.15
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "T02__T03",
+          "target": "T03",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "T02__Y03",
+          "target": "Y03",
+          "side": "T",
+          "local_H": [
+            22,
+            10
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            22.0,
+            7.8
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        4640,
+        5220
+      ],
+      "width_px": 3480,
+      "height_px": 1450
+    },
+    {
+      "id": "T03",
+      "zone": "T",
+      "name": "폐선 인양 시험대",
+      "width_H": 30,
+      "height_H": 10,
+      "key": "TAIL",
+      "intent": "145px 기준 수평 앵커, 발사점 +43/+80. 3.1H 거리·동일 높이에서 유효. 고정 착지 후 분기.",
+      "terrain": [
+        [
+          22,
+          0,
+          8,
+          1
+        ],
+        [
+          16,
+          0,
+          6,
+          0.35
+        ],
+        [
+          10,
+          0,
+          6,
+          1
+        ],
+        [
+          0,
+          0,
+          10,
+          1
+        ],
+        [
+          18,
+          3,
+          4,
+          0.35
+        ],
+        [
+          10,
+          3,
+          4,
+          0.35
+        ],
+        [
+          0,
+          3,
+          6,
+          0.35
+        ],
+        [
+          5.7,
+          1.9,
+          2.7,
+          0.25
+        ],
+        [
+          5.7,
+          4.2,
+          2.7,
+          0.25
+        ],
+        [
+          0.2,
+          5.35,
+          2.7,
+          0.25
+        ],
+        [
+          5.7,
+          6.5,
+          2.7,
+          0.25
+        ],
+        [
+          2.8,
+          7.55,
+          2.7,
+          0.25
+        ]
+      ],
+      "melee": [
+        [
+          3,
+          1
+        ]
+      ],
+      "ranged": [],
+      "hazards": [
+        [
+          16,
+          0.35,
+          6,
+          0.22
+        ]
+      ],
+      "devices": [
+        [
+          "A",
+          14.7,
+          3.9000000000000004
+        ],
+        [
+          "A",
+          6.6,
+          3.9000000000000004
+        ],
+        [
+          "P",
+          24,
+          1
+        ],
+        [
+          "P",
+          10,
+          1
+        ]
+      ],
+      "reward": [],
+      "goal": "안전 갈고리 시연 및 착지",
+      "playtest": "수평 앵커 y=3.9H, 발판 상면 3.35H. 발사점 전방43px/발밑80px.",
+      "origin_H": [
+        2,
+        36
+      ],
+      "mirror": true,
+      "portals": [
+        {
+          "edge": "T02__T03",
+          "target": "T02",
+          "side": "R",
+          "local_H": [
+            30.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            29.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "T03__T04",
+          "target": "T04",
+          "side": "L",
+          "local_H": [
+            0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "Y02__T03",
+          "target": "Y02",
+          "side": "T",
+          "local_H": [
+            4,
+            10
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            4.0,
+            7.8
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        290,
+        5220
+      ],
+      "width_px": 4350,
+      "height_px": 1450
+    },
+    {
+      "id": "T04",
+      "zone": "T",
+      "name": "견인·화물 수직로",
+      "terrain": [
+        [
+          0,
+          0,
+          12,
+          1
+        ],
+        [
+          0,
+          1.85,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          3.0,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          4.15,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          5.3,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          6.45,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          7.6,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          8.75,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          9.9,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          11.05,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          12.2,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          13.35,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          14.5,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          15.65,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          16.8,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          17.95,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          19.1,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          20.25,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          21.4,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          22.55,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          23.7,
+          5.35,
+          0.3
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "A",
+          6,
+          21.55
+        ],
+        [
+          "A",
+          6,
+          15.8
+        ],
+        [
+          "A",
+          6,
+          10.05
+        ],
+        [
+          "P",
+          3,
+          1
+        ]
+      ],
+      "reward": [],
+      "goal": "갈고리 착지 래치 / 아래로 진입",
+      "intent": "",
+      "playtest": "",
+      "width_H": 12,
+      "height_H": 26,
+      "origin_H": [
+        -10,
+        20
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "T03__T04",
+          "target": "T03",
+          "side": "R",
+          "local_H": [
+            12,
+            17.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            11.15,
+            17.1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "T04__X02",
+          "target": "X02",
+          "side": "B",
+          "local_H": [
+            10,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            10.0,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "T04__X02S",
+          "target": "X02S",
+          "side": "R",
+          "local_H": [
+            12.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            11.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "T04__B02",
+          "target": "B02",
+          "side": "T",
+          "local_H": [
+            6,
+            26
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            6.9,
+            24.0
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        -1450,
+        2900
+      ],
+      "width_px": 1740,
+      "height_px": 3770
+    },
+    {
+      "id": "X02",
+      "zone": "T",
+      "name": "이중 분기교",
+      "width_H": 23,
+      "height_H": 18,
+      "key": "TAIL",
+      "intent": "수평 갈고리 2회와 중간 고정 안전지대. 성공 트리거 T*는 신규 제안; 기본 점프 우회 검증.",
+      "terrain": [
+        [
+          0,
+          0,
+          23,
+          1
+        ],
+        [
+          0,
+          1.85,
+          12,
+          0.3
+        ],
+        [
+          11,
+          3.0,
+          12,
+          0.3
+        ],
+        [
+          0,
+          4.15,
+          12,
+          0.3
+        ],
+        [
+          11,
+          5.3,
+          12,
+          0.3
+        ],
+        [
+          0,
+          6.45,
+          12,
+          0.3
+        ],
+        [
+          11,
+          7.6,
+          12,
+          0.3
+        ],
+        [
+          0,
+          8.75,
+          12,
+          0.3
+        ],
+        [
+          11,
+          9.9,
+          12,
+          0.3
+        ],
+        [
+          0,
+          11.05,
+          12,
+          0.3
+        ],
+        [
+          11,
+          12.2,
+          12,
+          0.3
+        ],
+        [
+          0,
+          13.35,
+          12,
+          0.3
+        ],
+        [
+          11,
+          14.5,
+          12,
+          0.3
+        ],
+        [
+          0,
+          15.65,
+          12,
+          0.3
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "P",
+          4,
+          1
+        ],
+        [
+          "P",
+          18,
+          17.1
+        ]
+      ],
+      "reward": [
+        [
+          "T*",
+          22,
+          1
+        ]
+      ],
+      "goal": "TAIL 해금·견인 교습 확인 → 두 분기 자유",
+      "playtest": "상면 3.3H, 앵커 3.85H. T*는 제안; 미지원이면 해금 플래그 사용. 두 갈래 개방.",
+      "origin_H": [
+        -10,
+        2
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "T04__X02",
+          "target": "T04",
+          "side": "T",
+          "local_H": [
+            10,
+            18
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            10.0,
+            15.95
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "X02__G01",
+          "target": "G01",
+          "side": "R",
+          "local_H": [
+            23,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            22.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        -1450,
+        290
+      ],
+      "width_px": 3335,
+      "height_px": 2610
+    },
+    {
+      "id": "G01",
+      "zone": "G",
+      "name": "굴착 갱도",
+      "width_H": 29,
+      "height_H": 10,
+      "key": "TAIL / CHAIN",
+      "intent": "수평 고저차와 짧은 전투 포켓. 금 간 벽은 보스 이후 보너스이며 필수 입구는 개방.",
+      "terrain": [
+        [
+          0,
+          0,
+          6,
+          1
+        ],
+        [
+          6,
+          0,
+          7,
+          2
+        ],
+        [
+          13,
+          0,
+          7,
+          1
+        ],
+        [
+          20,
+          0,
+          9,
+          3
+        ],
+        [
+          4,
+          4,
+          5,
+          0.25
+        ],
+        [
+          14,
+          5,
+          4,
+          0.25
+        ],
+        [
+          23,
+          6,
+          5,
+          0.25
+        ],
+        [
+          8,
+          2,
+          1,
+          1
+        ],
+        [
+          11.75,
+          3.8,
+          2,
+          0.25
+        ],
+        [
+          20.75,
+          4.8,
+          2,
+          0.25
+        ]
+      ],
+      "melee": [
+        [
+          3,
+          1
+        ],
+        [
+          10,
+          2
+        ],
+        [
+          17,
+          1
+        ],
+        [
+          26,
+          3
+        ]
+      ],
+      "ranged": [
+        [
+          16,
+          5.25
+        ]
+      ],
+      "hazards": [
+        [
+          19,
+          1,
+          1,
+          0.25
+        ]
+      ],
+      "devices": [
+        [
+          "G",
+          23,
+          3
+        ],
+        [
+          "A",
+          12,
+          4.8
+        ]
+      ],
+      "reward": [],
+      "goal": "모든 적 처치 (보스 접근은 G 불필요)",
+      "playtest": "금 간 벽은 예고. 보스 길을 잠그지 않는다.",
+      "origin_H": [
+        13,
+        2
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "X02__G01",
+          "target": "X02",
+          "side": "L",
+          "local_H": [
+            0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "G01__G02",
+          "target": "G02",
+          "side": "R",
+          "local_H": [
+            29.0,
+            3.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            28.15,
+            3
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        1885,
+        290
+      ],
+      "width_px": 4205,
+      "height_px": 1450
+    },
+    {
+      "id": "G02",
+      "zone": "G",
+      "name": "GAUNTLET 파쇄 챔버",
+      "width_H": 25,
+      "height_H": 10,
+      "key": "GAUNTLET 보스",
+      "intent": "벽 충돌 추가 피해를 피하도록 열린 중심과 양쪽 측면 발판. 보스 처치 후 GAUNTLET.",
+      "terrain": [
+        [
+          0,
+          0,
+          25,
+          1
+        ],
+        [
+          3,
+          4,
+          5,
+          0.3
+        ],
+        [
+          17,
+          4,
+          5,
+          0.3
+        ],
+        [
+          11,
+          6,
+          3,
+          0.3
+        ],
+        [
+          0.75,
+          2.8,
+          2,
+          0.25
+        ],
+        [
+          14.75,
+          2.8,
+          2,
+          0.25
+        ],
+        [
+          8.75,
+          4.8,
+          2,
+          0.25
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "B",
+          12,
+          1
+        ]
+      ],
+      "reward": [
+        [
+          "GAUNTLET",
+          12,
+          8
+        ]
+      ],
+      "goal": "GAUNTLET 보스 처치 및 저장",
+      "playtest": "측벽과 발판 사이 캐릭터 충돌 여유. 보스 처치 저장.",
+      "origin_H": [
+        42,
+        4
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "G01__G02",
+          "target": "G01",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "G02__G03",
+          "target": "G03",
+          "side": "R",
+          "local_H": [
+            25.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            24.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        6090,
+        580
+      ],
+      "width_px": 3625,
+      "height_px": 1450
+    },
+    {
+      "id": "G03",
+      "zone": "G",
+      "name": "균열 보관동",
+      "width_H": 27,
+      "height_H": 9,
+      "key": "GAUNTLET",
+      "intent": "균열 K의 안전 연습 → 낮은 천장 아래 근접 적 → 벽에 밀어넣는 전투. 마지막 벽이 숏컷을 연다.",
+      "terrain": [
+        [
+          0,
+          0,
+          27,
+          1
+        ],
+        [
+          0,
+          5,
+          8,
+          1
+        ],
+        [
+          12,
+          5,
+          5,
+          0.3
+        ],
+        [
+          20,
+          4,
+          7,
+          1
+        ],
+        [
+          9,
+          1,
+          2,
+          1
+        ],
+        [
+          19,
+          1,
+          1,
+          1
+        ]
+      ],
+      "melee": [
+        [
+          13,
+          1
+        ],
+        [
+          15,
+          1
+        ],
+        [
+          21,
+          1
+        ]
+      ],
+      "ranged": [
+        [
+          15,
+          5.3
+        ]
+      ],
+      "hazards": [],
+      "devices": [
+        [
+          "G",
+          6,
+          1
+        ],
+        [
+          "G",
+          24,
+          1
+        ],
+        [
+          "P",
+          3,
+          1
+        ]
+      ],
+      "reward": [],
+      "goal": "필수 균열 파괴",
+      "playtest": "K 타격 준비0.55s 및 벽 앞 대기 공간. 환류 조건 유지/저장.",
+      "origin_H": [
+        67,
+        4
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "G02__G03",
+          "target": "G02",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "G03__X04A",
+          "target": "X04A",
+          "side": "R",
+          "local_H": [
+            27.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            26.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        9715,
+        580
+      ],
+      "width_px": 3915,
+      "height_px": 1305
+    },
+    {
+      "id": "S01",
+      "zone": "S",
+      "name": "감시실 하부 우회",
+      "width_H": 27,
+      "height_H": 10,
+      "key": "TAIL / CHAIN",
+      "intent": "감시선은 상부에 먼저 노출. SHADOW 없이 아래 통로의 사격 적/엄폐로 보스 접근.",
+      "terrain": [
+        [
+          0,
+          0,
+          27,
+          1
+        ],
+        [
+          0,
+          5,
+          8,
+          0.5
+        ],
+        [
+          11,
+          5,
+          7,
+          0.5
+        ],
+        [
+          21,
+          5,
+          6,
+          0.5
+        ],
+        [
+          7,
+          1,
+          1,
+          1.5
+        ],
+        [
+          16,
+          1,
+          1,
+          1.5
+        ],
+        [
+          0.4,
+          3.8,
+          2,
+          0.25
+        ],
+        [
+          8.75,
+          3.8,
+          2,
+          0.25
+        ],
+        [
+          18.75,
+          3.8,
+          2,
+          0.25
+        ]
+      ],
+      "melee": [
+        [
+          5,
+          1
+        ],
+        [
+          12,
+          1
+        ],
+        [
+          24,
+          1
+        ]
+      ],
+      "ranged": [
+        [
+          10,
+          1
+        ],
+        [
+          23,
+          5.5
+        ]
+      ],
+      "hazards": [],
+      "devices": [
+        [
+          "S",
+          15,
+          5.5
+        ],
+        [
+          "A",
+          11,
+          6.05
+        ]
+      ],
+      "reward": [],
+      "goal": "하부 우회 출구 도달 (은신 불필요)",
+      "playtest": "하부 필수 경로는 감시선 우회 가능. SHADOW 없어도 보스 접근.",
+      "origin_H": [
+        13,
+        20
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "X02S__S01",
+          "target": "X02S",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "S01__S02",
+          "target": "S02",
+          "side": "R",
+          "local_H": [
+            27.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            26.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        1885,
+        2900
+      ],
+      "width_px": 3915,
+      "height_px": 1450
+    },
+    {
+      "id": "S02",
+      "zone": "S",
+      "name": "SHADOW 격리실",
+      "width_H": 23,
+      "height_H": 11,
+      "key": "SHADOW 보스",
+      "intent": "짧은 기둥·가시 없는 중앙에서 은신과 배후 공격을 읽는다. 클리어 저장 후 SHADOW.",
+      "terrain": [
+        [
+          0,
+          0,
+          23,
+          1
+        ],
+        [
+          4,
+          1,
+          1,
+          2
+        ],
+        [
+          18,
+          1,
+          1,
+          2
+        ],
+        [
+          2,
+          5,
+          6,
+          0.3
+        ],
+        [
+          15,
+          5,
+          6,
+          0.3
+        ],
+        [
+          10,
+          7,
+          3,
+          0.3
+        ],
+        [
+          0.4,
+          3.8,
+          2,
+          0.25
+        ],
+        [
+          12.75,
+          3.8,
+          2,
+          0.25
+        ],
+        [
+          7.75,
+          5.8,
+          2,
+          0.25
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "B",
+          11,
+          1
+        ]
+      ],
+      "reward": [
+        [
+          "SHADOW",
+          11,
+          9
+        ]
+      ],
+      "goal": "SHADOW 보스 처치 및 저장",
+      "playtest": "보스 처치 저장. 은신 없이는 불가능한 보스 접근 금지.",
+      "origin_H": [
+        40,
+        20
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "S01__S02",
+          "target": "S01",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "S02__S03",
+          "target": "S03",
+          "side": "R",
+          "local_H": [
+            23.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            22.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        5800,
+        2900
+      ],
+      "width_px": 3335,
+      "height_px": 1595
+    },
+    {
+      "id": "S03",
+      "zone": "S",
+      "name": "광학 보안 복도",
+      "width_H": 29,
+      "height_H": 9,
+      "key": "SHADOW",
+      "intent": "센서 전후 2H 이상 대기 공간. 각각 I 2.5초, CD 4.5초. 센서 사이 적 없는 쉼터.",
+      "terrain": [
+        [
+          0,
+          0,
+          29,
+          1
+        ],
+        [
+          0,
+          6,
+          29,
+          1
+        ],
+        [
+          11,
+          3,
+          5,
+          0.25
+        ],
+        [
+          22,
+          3,
+          4,
+          0.25
+        ]
+      ],
+      "melee": [
+        [
+          24,
+          1
+        ]
+      ],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "S",
+          7,
+          1
+        ],
+        [
+          "S",
+          19,
+          1
+        ],
+        [
+          "P",
+          3,
+          1
+        ],
+        [
+          "P",
+          13,
+          1
+        ],
+        [
+          "P",
+          22,
+          1
+        ]
+      ],
+      "reward": [],
+      "goal": "감시선 두 개 통과 래치",
+      "playtest": "은신2.5s·CD4.5s. 감시선 사이 안전지대·지상 교체.",
+      "origin_H": [
+        63,
+        20
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "S02__S03",
+          "target": "S02",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "S03__X04S",
+          "target": "X04S",
+          "side": "R",
+          "local_H": [
+            29.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            28.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "S03__B03",
+          "target": "B03",
+          "side": "T",
+          "local_H": [
+            14,
+            9
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            14.0,
+            7
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        9135,
+        2900
+      ],
+      "width_px": 4205,
+      "height_px": 1305
+    },
+    {
+      "id": "X04A",
+      "zone": "G",
+      "name": "파쇄 리프트",
+      "terrain": [
+        [
+          0,
+          0,
+          10,
+          1
+        ],
+        [
+          0,
+          1.85,
+          4.35,
+          0.3
+        ],
+        [
+          5.65,
+          3.0,
+          4.35,
+          0.3
+        ],
+        [
+          0,
+          4.15,
+          4.35,
+          0.3
+        ],
+        [
+          5.65,
+          5.3,
+          4.35,
+          0.3
+        ],
+        [
+          0,
+          6.45,
+          4.35,
+          0.3
+        ],
+        [
+          5.65,
+          7.6,
+          4.35,
+          0.3
+        ],
+        [
+          0,
+          8.75,
+          4.35,
+          0.3
+        ],
+        [
+          5.65,
+          9.9,
+          4.35,
+          0.3
+        ],
+        [
+          0,
+          11.05,
+          4.35,
+          0.3
+        ],
+        [
+          5.65,
+          12.2,
+          4.35,
+          0.3
+        ],
+        [
+          0,
+          13.35,
+          4.35,
+          0.3
+        ],
+        [
+          5.65,
+          14.5,
+          4.35,
+          0.3
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [],
+      "reward": [],
+      "goal": "GAUNTLET 균열 파괴 이후 상승",
+      "intent": "",
+      "playtest": "",
+      "width_H": 10,
+      "height_H": 16,
+      "origin_H": [
+        94,
+        4
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "G03__X04A",
+          "target": "G03",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            2.15
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "X04A__X04",
+          "target": "X04",
+          "side": "T",
+          "local_H": [
+            5,
+            16
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            4.1,
+            13.65
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        13630,
+        580
+      ],
+      "width_px": 1450,
+      "height_px": 2320
+    },
+    {
+      "id": "X04",
+      "zone": "J",
+      "name": "검문·합류 정비실",
+      "width_H": 20,
+      "height_H": 10,
+      "key": "SHADOW / GAUNTLET",
+      "intent": "금 간 벽을 K로 파괴한 후 고정·무전투 지점에서 SHADOW로 교체하여 감시선 통과.",
+      "terrain": [
+        [
+          0,
+          0,
+          20,
+          1
+        ],
+        [
+          0,
+          6,
+          20,
+          1
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "G",
+          5,
+          1
+        ],
+        [
+          "P",
+          10,
+          1
+        ],
+        [
+          "S",
+          15,
+          1
+        ]
+      ],
+      "reward": [],
+      "goal": "G·S 해금 + 실제 파쇄/은신 래치",
+      "playtest": "G/K → 안전 착지/교체 → S/I. 선행 G+S 필요; 두 순서 모두 가능.",
+      "origin_H": [
+        94,
+        20
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "X04A__X04",
+          "target": "X04A",
+          "side": "B",
+          "local_H": [
+            5,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            5.0,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "X04S__X04",
+          "target": "X04S",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "X04__X06",
+          "target": "X06",
+          "side": "R",
+          "local_H": [
+            20.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            19.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "X04__Y01B",
+          "target": "Y01B",
+          "side": "T",
+          "local_H": [
+            14,
+            10
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            14.0,
+            7
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        13630,
+        2900
+      ],
+      "width_px": 2900,
+      "height_px": 1450
+    },
+    {
+      "id": "X04S",
+      "zone": "S",
+      "name": "보안 복도 접속부",
+      "terrain": [
+        [
+          0,
+          0,
+          2,
+          1
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [],
+      "reward": [],
+      "goal": "S03 통과",
+      "intent": "",
+      "playtest": "",
+      "width_H": 2,
+      "height_H": 9,
+      "origin_H": [
+        92,
+        20
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "S03__X04S",
+          "target": "S03",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "X04S__X04",
+          "target": "X04",
+          "side": "R",
+          "local_H": [
+            2.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            1.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        13340,
+        2900
+      ],
+      "width_px": 290,
+      "height_px": 1305
+    },
+    {
+      "id": "X06",
+      "zone": "E",
+      "name": "배기·전력 수직기관로",
+      "terrain": [
+        [
+          0,
+          0,
+          12,
+          1
+        ],
+        [
+          0,
+          1.85,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          3.0,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          4.15,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          5.3,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          6.45,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          7.6,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          8.75,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          9.9,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          11.05,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          12.2,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          13.35,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          14.5,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          15.65,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          16.8,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          17.95,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          19.1,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          20.25,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          21.4,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          22.55,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          23.7,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          24.85,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          26.0,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          27.15,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          28.3,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          29.45,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          30.6,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          31.75,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          32.9,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          34.05,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          35.2,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          36.35,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          37.5,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          38.65,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          39.8,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          40.95,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          42.1,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          43.25,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          44.4,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          45.55,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          46.7,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          47.85,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          16.8,
+          5.3,
+          0.3
+        ],
+        [
+          6.7,
+          16.8,
+          5.3,
+          0.3
+        ],
+        [
+          0,
+          32.9,
+          5.3,
+          0.3
+        ],
+        [
+          6.7,
+          32.9,
+          5.3,
+          0.3
+        ]
+      ],
+      "melee": [
+        [
+          2,
+          1
+        ],
+        [
+          9,
+          17.1
+        ],
+        [
+          2,
+          33.2
+        ]
+      ],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "P",
+          2,
+          1
+        ],
+        [
+          "P",
+          2,
+          17.1
+        ],
+        [
+          "P",
+          2,
+          33.2
+        ]
+      ],
+      "reward": [],
+      "goal": "두 능력 검사 후 전력층 도달",
+      "intent": "1층 폐열 배기 → 중층 순찰 발판 → 상층 전력 배선. 계단 연속, 휴식 발판, 원경으로 시설 전체를 다시 보임.",
+      "playtest": "",
+      "width_H": 12,
+      "height_H": 50,
+      "origin_H": [
+        114,
+        20
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "X04__X06",
+          "target": "X04",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            2.15
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "X06__E01",
+          "target": "E01",
+          "side": "L",
+          "local_H": [
+            0,
+            47.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            48.15
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        16530,
+        2900
+      ],
+      "width_px": 1740,
+      "height_px": 7250
+    },
+    {
+      "id": "E01",
+      "zone": "E",
+      "name": "정지 설비",
+      "width_H": 31,
+      "height_H": 11,
+      "key": "GAUNTLET + SHADOW",
+      "intent": "양쪽 분기의 합류. 보스 입구는 개방; SHOCK 단자·문은 보스 전 우회 가능한 상층 보너스 예고.",
+      "terrain": [
+        [
+          21,
+          0,
+          10,
+          1
+        ],
+        [
+          13,
+          0,
+          8,
+          2
+        ],
+        [
+          0,
+          0,
+          13,
+          1
+        ],
+        [
+          21,
+          4,
+          6,
+          0.3
+        ],
+        [
+          12,
+          5,
+          5,
+          0.3
+        ],
+        [
+          2,
+          4,
+          5,
+          0.3
+        ],
+        [
+          0,
+          8,
+          7,
+          0.4
+        ],
+        [
+          2.73,
+          5.7,
+          0.27,
+          2.3
+        ],
+        [
+          18.75,
+          2.8,
+          2,
+          0.25
+        ]
+      ],
+      "melee": [
+        [
+          26,
+          1
+        ],
+        [
+          17,
+          2
+        ],
+        [
+          7,
+          1
+        ]
+      ],
+      "ranged": [
+        [
+          25,
+          4.3
+        ],
+        [
+          5,
+          4.3
+        ]
+      ],
+      "hazards": [
+        [
+          10,
+          1,
+          2,
+          0.2
+        ]
+      ],
+      "devices": [
+        [
+          "E",
+          5,
+          4.71
+        ],
+        [
+          "D",
+          3,
+          4.3
+        ]
+      ],
+      "reward": [],
+      "goal": "정지 설비 하부 출구 도달 (전력 불필요)",
+      "playtest": "전력 단자는 상층 예고. 하부 필수 통로의 SHOCK 선행 요구 금지.",
+      "origin_H": [
+        83,
+        66
+      ],
+      "mirror": true,
+      "portals": [
+        {
+          "edge": "X06__E01",
+          "target": "X06",
+          "side": "R",
+          "local_H": [
+            31,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            30.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "E01__E02",
+          "target": "E02",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        12035,
+        9570
+      ],
+      "width_px": 4495,
+      "height_px": 1595
+    },
+    {
+      "id": "E02",
+      "zone": "E",
+      "name": "SHOCK 발전 코어",
+      "width_H": 28,
+      "height_H": 12,
+      "key": "SHOCK 보스",
+      "intent": "넓은 바닥에서 전기 돌진 예고를 읽고 양쪽 발판으로 회피. 처치 저장 후 SHOCK.",
+      "terrain": [
+        [
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          20,
+          4,
+          6,
+          0.3
+        ],
+        [
+          2,
+          4,
+          6,
+          0.3
+        ],
+        [
+          11,
+          7,
+          6,
+          0.3
+        ],
+        [
+          17.75,
+          2.8,
+          2,
+          0.25
+        ],
+        [
+          8.75,
+          5.8,
+          2,
+          0.25
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "B",
+          14,
+          1
+        ]
+      ],
+      "reward": [
+        [
+          "SHOCK",
+          14,
+          10
+        ]
+      ],
+      "goal": "SHOCK 보스 처치 및 저장",
+      "playtest": "보스 공격·회피 공간 조정; 처치 저장 후 SHOCK.",
+      "origin_H": [
+        55,
+        65
+      ],
+      "mirror": true,
+      "portals": [
+        {
+          "edge": "E01__E02",
+          "target": "E01",
+          "side": "R",
+          "local_H": [
+            28.0,
+            2.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            27.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "E02__E03",
+          "target": "E03",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        7975,
+        9425
+      ],
+      "width_px": 4060,
+      "height_px": 1740
+    },
+    {
+      "id": "E03",
+      "zone": "E",
+      "name": "비상 전력 복구",
+      "width_H": 28,
+      "height_H": 9,
+      "key": "SHOCK",
+      "intent": "단자 중심은 발밑 +58px에 가깝게, K 반경 내 1H 안쪽. 문이 열린 것을 바로 확인.",
+      "terrain": [
+        [
+          0,
+          0,
+          28,
+          1
+        ],
+        [
+          0,
+          6,
+          28,
+          1
+        ],
+        [
+          11,
+          3,
+          5,
+          0.25
+        ],
+        [
+          21.23,
+          2.35,
+          0.27,
+          3.65
+        ],
+        [
+          11.23,
+          2.35,
+          0.27,
+          3.65
+        ]
+      ],
+      "melee": [
+        [
+          8,
+          1
+        ]
+      ],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "E",
+          23,
+          1.41
+        ],
+        [
+          "D",
+          21.5,
+          1
+        ],
+        [
+          "E",
+          13,
+          1.41
+        ],
+        [
+          "D",
+          11.5,
+          1
+        ],
+        [
+          "P",
+          25,
+          1
+        ]
+      ],
+      "reward": [],
+      "goal": "두 전력 단자 활성화",
+      "playtest": "K 중심 발밑+58px, r178px. 단자·문 표시 동시 확인.",
+      "origin_H": [
+        27,
+        65
+      ],
+      "mirror": true,
+      "portals": [
+        {
+          "edge": "E02__E03",
+          "target": "E02",
+          "side": "R",
+          "local_H": [
+            28.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            27.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "E03__X05",
+          "target": "X05",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "E03__B04",
+          "target": "B04",
+          "side": "T",
+          "local_H": [
+            18,
+            9
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            18.0,
+            7
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "Y05__E03",
+          "target": "Y05",
+          "side": "B",
+          "local_H": [
+            20,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            20.0,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        3915,
+        9425
+      ],
+      "width_px": 4060,
+      "height_px": 1305
+    },
+    {
+      "id": "X05",
+      "zone": "E",
+      "name": "비상 승강기 / 최상층 접근",
+      "width_H": 12,
+      "height_H": 23,
+      "key": "SHOCK",
+      "intent": "전력 복구 후 안전 발판으로 상승해 초반 상부와 연결. 왕복·재방문 동선 단축.",
+      "terrain": [
+        [
+          0,
+          0,
+          12,
+          1
+        ],
+        [
+          0,
+          1.85,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          3.0,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          4.15,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          5.3,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          6.45,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          7.6,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          8.75,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          9.9,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          11.05,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          12.2,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          13.35,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          14.5,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          15.65,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          16.8,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          17.95,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          19.1,
+          5.35,
+          0.3
+        ],
+        [
+          0,
+          20.25,
+          5.35,
+          0.3
+        ],
+        [
+          6.65,
+          21.4,
+          5.35,
+          0.3
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "E",
+          3,
+          1.4
+        ],
+        [
+          "D",
+          4.5,
+          1
+        ],
+        [
+          "P",
+          2,
+          10.2
+        ]
+      ],
+      "reward": [],
+      "goal": "SHOCK 전력 복구 래치",
+      "playtest": "3H 발판 간격과 벽점프 연결을 테스트. 어려우면 중간 발판 추가.",
+      "origin_H": [
+        15,
+        65
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "E03__X05",
+          "target": "E03",
+          "side": "R",
+          "local_H": [
+            12.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            11.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "X05__F01",
+          "target": "F01",
+          "side": "R",
+          "local_H": [
+            12,
+            21.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            11.15,
+            21.7
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        2175,
+        9425
+      ],
+      "width_px": 1740,
+      "height_px": 3335
+    },
+    {
+      "id": "F01",
+      "zone": "F",
+      "name": "상층 복합 시험",
+      "width_H": 30,
+      "height_H": 12,
+      "key": "ALL",
+      "intent": "전력문 → 안전 교체 → 균열 → 센서 → 안전 교체 → 갈고리. 능력별 짧은 회수 시험.",
+      "terrain": [
+        [
+          0,
+          0,
+          21,
+          1
+        ],
+        [
+          0,
+          7,
+          30,
+          1
+        ],
+        [
+          25,
+          3,
+          5,
+          0.3
+        ],
+        [
+          4.5,
+          2.35,
+          0.27,
+          4.65
+        ],
+        [
+          25,
+          0,
+          5,
+          1
+        ]
+      ],
+      "melee": [
+        [
+          27,
+          1
+        ]
+      ],
+      "ranged": [],
+      "hazards": [
+        [
+          21,
+          0,
+          4,
+          0.25
+        ]
+      ],
+      "devices": [
+        [
+          "E",
+          3,
+          1.41
+        ],
+        [
+          "D",
+          4.5,
+          1
+        ],
+        [
+          "P",
+          6,
+          1
+        ],
+        [
+          "G",
+          10,
+          1
+        ],
+        [
+          "P",
+          13,
+          1
+        ],
+        [
+          "S",
+          17,
+          1
+        ],
+        [
+          "P",
+          20,
+          1
+        ],
+        [
+          "A",
+          24.4,
+          1.55
+        ]
+      ],
+      "reward": [],
+      "goal": "전력/파쇄/은신/인양 래치",
+      "playtest": "CHAIN 임시벽 의존 교체 금지. E/G/S 연계 후 4H 틈과 TAIL 앵커 24.4,1.55H.",
+      "origin_H": [
+        27,
+        85
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "X05__F01",
+          "target": "X05",
+          "side": "L",
+          "local_H": [
+            0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "F01__F02",
+          "target": "F02",
+          "side": "R",
+          "local_H": [
+            30.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            29.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        3915,
+        12325
+      ],
+      "width_px": 4350,
+      "height_px": 1740
+    },
+    {
+      "id": "F02",
+      "zone": "F",
+      "name": "최종 준비실",
+      "width_H": 18,
+      "height_H": 8,
+      "key": "ALL",
+      "intent": "적 없는 착지와 교체, 체크포인트. 각 캐릭터 해금 저장 플래그 확인 후 최종문.",
+      "terrain": [
+        [
+          0,
+          0,
+          18,
+          1
+        ],
+        [
+          4,
+          4,
+          10,
+          0.3
+        ],
+        [
+          16,
+          2.35,
+          0.27,
+          4.65
+        ],
+        [
+          0,
+          7,
+          18,
+          1
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "P",
+          8,
+          1
+        ],
+        [
+          "D",
+          16,
+          1
+        ]
+      ],
+      "reward": [
+        [
+          "ALL",
+          9,
+          6
+        ]
+      ],
+      "goal": "준비실 출구 도달 + 전 캐릭터 해금 확인(제안)",
+      "playtest": "완전 클리어 및 안전 교체. ALL 최종 플래그 제안.",
+      "origin_H": [
+        57,
+        85
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "F01__F02",
+          "target": "F01",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "F02__F03",
+          "target": "F03",
+          "side": "R",
+          "local_H": [
+            18.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            17.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        8265,
+        12325
+      ],
+      "width_px": 2610,
+      "height_px": 1160
+    },
+    {
+      "id": "F03",
+      "zone": "F",
+      "name": "최종 아레나",
+      "width_H": 67,
+      "height_H": 10,
+      "key": "FINAL",
+      "intent": "초기 스케치의 긴 수평 최종실을 유지. 넓은 이동 공간과 중앙 보스; 보스 패턴은 별도 설계.",
+      "terrain": [
+        [
+          0,
+          0,
+          67,
+          1
+        ],
+        [
+          0,
+          9,
+          67,
+          1
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "B",
+          44,
+          1
+        ]
+      ],
+      "reward": [],
+      "goal": "최종 보스 처치 (보스 패턴 미확정)",
+      "playtest": "초기 긴 수평 아레나 구상 보존. 패턴은 기존 보스 코드 기준; 최종 치수 검증.",
+      "origin_H": [
+        75,
+        85
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "F02__F03",
+          "target": "F02",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        10875,
+        12325
+      ],
+      "width_px": 9715,
+      "height_px": 1450
+    },
+    {
+      "id": "B01",
+      "zone": "B",
+      "name": "균열 저장고 / 압착층 하부",
+      "width_H": 15,
+      "height_H": 7,
+      "key": "GAUNTLET",
+      "intent": "초반에 예고된 균열. K로 열고 적 처치·완전 클리어하면 웨이포인트.",
+      "terrain": [
+        [
+          0,
+          0,
+          15,
+          1
+        ],
+        [
+          8,
+          3,
+          5,
+          0.3
+        ],
+        [
+          0,
+          5,
+          15,
+          1
+        ]
+      ],
+      "melee": [
+        [
+          9,
+          1
+        ]
+      ],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "G",
+          3,
+          1
+        ],
+        [
+          "P",
+          12,
+          1
+        ]
+      ],
+      "reward": [],
+      "goal": "균열 통과 및 보상·전멸",
+      "playtest": "균열 K로 접근; 적 전멸과 목표 달성 → 웨이포인트.",
+      "origin_H": [
+        37,
+        46
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "C01__B01",
+          "target": "C01",
+          "side": "T",
+          "local_H": [
+            7,
+            7
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            8.2,
+            3.3
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        5365,
+        6670
+      ],
+      "width_px": 2175,
+      "height_px": 1015
+    },
+    {
+      "id": "B02",
+      "zone": "B",
+      "name": "인양 보급대 / 수거층 상부",
+      "width_H": 18,
+      "height_H": 8,
+      "key": "TAIL",
+      "intent": "동일 높이 앵커 두 번으로 보급대 진입. 완전 클리어 시 웨이포인트.",
+      "terrain": [
+        [
+          0,
+          0,
+          5,
+          1
+        ],
+        [
+          8,
+          0,
+          4,
+          1
+        ],
+        [
+          15,
+          0,
+          3,
+          1
+        ],
+        [
+          0,
+          3,
+          5,
+          0.3
+        ],
+        [
+          8,
+          3,
+          4,
+          0.3
+        ],
+        [
+          15,
+          3,
+          3,
+          0.3
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [
+        [
+          5,
+          0,
+          3,
+          0.2
+        ],
+        [
+          12,
+          0,
+          3,
+          0.2
+        ]
+      ],
+      "devices": [
+        [
+          "A",
+          8,
+          3.8499999999999996
+        ],
+        [
+          "A",
+          15,
+          3.8499999999999996
+        ],
+        [
+          "P",
+          16,
+          3.3
+        ]
+      ],
+      "reward": [],
+      "goal": "갈고리 착지 두 곳 및 보상",
+      "playtest": "상면3.3H, 앵커3.85H. 고정 착지·왕복 검증.",
+      "origin_H": [
+        -16,
+        46
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "T04__B02",
+          "target": "T04",
+          "side": "B",
+          "local_H": [
+            12,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            11.8,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "B02__Y02",
+          "target": "Y02",
+          "side": "R",
+          "local_H": [
+            18,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            17.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        -2320,
+        6670
+      ],
+      "width_px": 2610,
+      "height_px": 1160
+    },
+    {
+      "id": "B03",
+      "zone": "B",
+      "name": "감시 기록 보관소",
+      "width_H": 18,
+      "height_H": 6,
+      "key": "SHADOW",
+      "intent": "감시선 1개, 우회 불가 상하벽. 은신 통과 뒤 기록 보상과 적. 완전 클리어 웨이포인트.",
+      "terrain": [
+        [
+          0,
+          0,
+          18,
+          1
+        ],
+        [
+          0,
+          5.7,
+          18,
+          0.3
+        ]
+      ],
+      "melee": [
+        [
+          14,
+          1
+        ]
+      ],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "S",
+          7,
+          1
+        ],
+        [
+          "P",
+          3,
+          1
+        ],
+        [
+          "P",
+          11,
+          1
+        ]
+      ],
+      "reward": [],
+      "goal": "은신 래치 및 적 전멸",
+      "playtest": "감시선 은신 통과와 이후 전투. 완전 클리어 → 웨이포인트.",
+      "origin_H": [
+        68,
+        29
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "S03__B03",
+          "target": "S03",
+          "side": "B",
+          "local_H": [
+            9,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            9.0,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        9860,
+        4205
+      ],
+      "width_px": 2610,
+      "height_px": 870
+    },
+    {
+      "id": "B04",
+      "zone": "B",
+      "name": "전력 복구 창고",
+      "width_H": 18,
+      "height_H": 8,
+      "key": "SHOCK",
+      "intent": "단자를 켜면 보상 통로가 영구 개방. 적을 정리해 웨이포인트.",
+      "terrain": [
+        [
+          0,
+          0,
+          18,
+          1
+        ],
+        [
+          8,
+          3,
+          6,
+          0.3
+        ],
+        [
+          0,
+          6,
+          18,
+          1
+        ],
+        [
+          6.5,
+          2.35,
+          0.27,
+          3.65
+        ]
+      ],
+      "melee": [
+        [
+          12,
+          1
+        ]
+      ],
+      "ranged": [
+        [
+          10,
+          3.3
+        ]
+      ],
+      "hazards": [],
+      "devices": [
+        [
+          "E",
+          5,
+          1.41
+        ],
+        [
+          "D",
+          6.5,
+          1
+        ],
+        [
+          "P",
+          3,
+          1
+        ]
+      ],
+      "reward": [],
+      "goal": "전력 래치 및 적 전멸",
+      "playtest": "단자 K 및 연결 문 영구 상태. 완전 클리어 → 웨이포인트.",
+      "origin_H": [
+        37,
+        74
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "E03__B04",
+          "target": "E03",
+          "side": "B",
+          "local_H": [
+            8,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            8.0,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        5365,
+        10730
+      ],
+      "width_px": 2610,
+      "height_px": 1160
+    },
+    {
+      "id": "BA01",
+      "zone": "B",
+      "name": "기동실 상부 보급실",
+      "terrain": [
+        [
+          0,
+          0,
+          16,
+          1
+        ],
+        [
+          0,
+          3,
+          5,
+          0.3
+        ],
+        [
+          6,
+          3,
+          5,
+          0.3
+        ],
+        [
+          12,
+          3,
+          4,
+          0.3
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [
+        [
+          "A",
+          6,
+          3.85
+        ],
+        [
+          "A",
+          12,
+          3.85
+        ],
+        [
+          "P",
+          14,
+          3.3
+        ]
+      ],
+      "reward": [
+        "보급 보상 (종류 미확정)"
+      ],
+      "goal": "TAIL 갈고리 래치 후 보상",
+      "intent": "",
+      "playtest": "",
+      "width_H": 16,
+      "height_H": 5,
+      "origin_H": [
+        11,
+        60
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "X07__BA01",
+          "target": "X07",
+          "side": "R",
+          "local_H": [
+            16,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            15.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        1595,
+        8700
+      ],
+      "width_px": 2320,
+      "height_px": 725
+    },
+    {
+      "id": "Y02",
+      "zone": "Y",
+      "name": "인양 보급실 반송로",
+      "terrain": [
+        [
+          0,
+          0,
+          9,
+          1
+        ],
+        [
+          0,
+          1.85,
+          3.85,
+          0.3
+        ],
+        [
+          5.15,
+          3.0,
+          3.85,
+          0.3
+        ],
+        [
+          0,
+          4.15,
+          3.85,
+          0.3
+        ],
+        [
+          5.15,
+          5.3,
+          3.85,
+          0.3
+        ],
+        [
+          0,
+          6.45,
+          3.85,
+          0.3
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [],
+      "reward": [],
+      "goal": "B02 완전 클리어 + CHAIN 벽 보조 래치",
+      "intent": "",
+      "playtest": "",
+      "width_H": 9,
+      "height_H": 8,
+      "origin_H": [
+        2,
+        46
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "B02__Y02",
+          "target": "B02",
+          "side": "L",
+          "local_H": [
+            0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            2.15
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "Y02__T03",
+          "target": "T03",
+          "side": "B",
+          "local_H": [
+            4,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            4.1,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        290,
+        6670
+      ],
+      "width_px": 1305,
+      "height_px": 1160
+    },
+    {
+      "id": "Y03",
+      "zone": "Y",
+      "name": "화물 엘리베이터",
+      "terrain": [
+        [
+          0,
+          0,
+          4,
+          1
+        ],
+        [
+          0,
+          1.85,
+          1.35,
+          0.3
+        ],
+        [
+          2.65,
+          3.0,
+          1.35,
+          0.3
+        ],
+        [
+          0,
+          4.15,
+          1.35,
+          0.3
+        ],
+        [
+          2.65,
+          5.3,
+          1.35,
+          0.3
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [],
+      "reward": [],
+      "goal": "TAIL 획득 후 쌍방 개방",
+      "intent": "",
+      "playtest": "",
+      "width_H": 4,
+      "height_H": 7,
+      "origin_H": [
+        52,
+        46
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "T02__Y03",
+          "target": "T02",
+          "side": "B",
+          "local_H": [
+            2,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            2.0,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "Y03__C01",
+          "target": "C01",
+          "side": "T",
+          "local_H": [
+            2,
+            7
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            1.1,
+            4.45
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        7540,
+        6670
+      ],
+      "width_px": 580,
+      "height_px": 1015
+    },
+    {
+      "id": "Y04",
+      "zone": "Y",
+      "name": "매몰 원료 반송로",
+      "terrain": [
+        [
+          0,
+          0,
+          7,
+          1
+        ],
+        [
+          0,
+          1.85,
+          2.85,
+          0.3
+        ],
+        [
+          4.15,
+          3.0,
+          2.85,
+          0.3
+        ],
+        [
+          0,
+          4.15,
+          2.85,
+          0.3
+        ],
+        [
+          4.15,
+          5.3,
+          2.85,
+          0.3
+        ],
+        [
+          0,
+          6.45,
+          2.85,
+          0.3
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [],
+      "reward": [],
+      "goal": "GAUNTLET 파쇄 후 쌍방 개방",
+      "intent": "",
+      "playtest": "",
+      "width_H": 7,
+      "height_H": 8,
+      "origin_H": [
+        79,
+        46
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "T01__Y04",
+          "target": "T01",
+          "side": "B",
+          "local_H": [
+            3,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            3.1,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "Y04__C02",
+          "target": "C02",
+          "side": "T",
+          "local_H": [
+            3,
+            8
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            2.6,
+            6.75
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        11455,
+        6670
+      ],
+      "width_px": 1015,
+      "height_px": 1160
+    },
+    {
+      "id": "Y01",
+      "zone": "Y",
+      "name": "상부 파쇄 정비로",
+      "terrain": [
+        [
+          0,
+          0,
+          11,
+          1
+        ],
+        [
+          0,
+          1.85,
+          4.85,
+          0.3
+        ],
+        [
+          6.15,
+          3.0,
+          4.85,
+          0.3
+        ],
+        [
+          0,
+          4.15,
+          4.85,
+          0.3
+        ],
+        [
+          6.15,
+          5.3,
+          4.85,
+          0.3
+        ],
+        [
+          0,
+          6.45,
+          4.85,
+          0.3
+        ],
+        [
+          6.15,
+          7.6,
+          4.85,
+          0.3
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [],
+      "reward": [],
+      "goal": "G03 클리어 이후 상부 우회",
+      "intent": "",
+      "playtest": "",
+      "width_H": 11,
+      "height_H": 9,
+      "origin_H": [
+        103,
+        35
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "Y01B__Y01",
+          "target": "Y01B",
+          "side": "B",
+          "local_H": [
+            5,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            5.1,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "Y01__X01",
+          "target": "X01",
+          "side": "L",
+          "local_H": [
+            0,
+            4.4
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            4.45
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        14935,
+        5075
+      ],
+      "width_px": 1595,
+      "height_px": 1305
+    },
+    {
+      "id": "Y01B",
+      "zone": "Y",
+      "name": "상부 정비 접속",
+      "terrain": [
+        [
+          0,
+          0,
+          11,
+          1
+        ],
+        [
+          0,
+          1.85,
+          4.85,
+          0.3
+        ],
+        [
+          6.15,
+          3.0,
+          4.85,
+          0.3
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [],
+      "reward": [],
+      "goal": "Y01 개통",
+      "intent": "",
+      "playtest": "",
+      "width_H": 11,
+      "height_H": 5,
+      "origin_H": [
+        103,
+        30
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "X04__Y01B",
+          "target": "X04",
+          "side": "B",
+          "local_H": [
+            5,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            5.1,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "Y01B__Y01",
+          "target": "Y01",
+          "side": "T",
+          "local_H": [
+            5,
+            5
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            4.6,
+            2.15
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        14935,
+        4350
+      ],
+      "width_px": 1595,
+      "height_px": 725
+    },
+    {
+      "id": "Y05",
+      "zone": "Y",
+      "name": "비상 전력 덕트",
+      "terrain": [
+        [
+          0,
+          0,
+          6,
+          1
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [],
+      "reward": [],
+      "goal": "SHOCK 복구 이후 양쪽 개방",
+      "intent": "",
+      "playtest": "",
+      "width_H": 6,
+      "height_H": 3,
+      "origin_H": [
+        44,
+        62
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "C01__Y05",
+          "target": "C01",
+          "side": "B",
+          "local_H": [
+            3,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            3.0,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "Y05__E03",
+          "target": "E03",
+          "side": "T",
+          "local_H": [
+            3,
+            3
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            3.0,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        6380,
+        8990
+      ],
+      "width_px": 870,
+      "height_px": 435
+    },
+    {
+      "id": "X07",
+      "zone": "Y",
+      "name": "격리실 상부 회랑",
+      "terrain": [
+        [
+          0,
+          0,
+          9,
+          1
+        ],
+        [
+          0,
+          1.85,
+          3.85,
+          0.3
+        ],
+        [
+          5.15,
+          3.0,
+          3.85,
+          0.3
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [],
+      "reward": [],
+      "goal": "TAIL 보상 통로 / 환류 시 안전 포켓",
+      "intent": "",
+      "playtest": "",
+      "width_H": 9,
+      "height_H": 5,
+      "origin_H": [
+        27,
+        60
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "X07B__X07",
+          "target": "X07B",
+          "side": "R",
+          "local_H": [
+            9,
+            3.6
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            8.15,
+            3.3
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "X07__BA01",
+          "target": "BA01",
+          "side": "L",
+          "local_H": [
+            0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            2.15
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        3915,
+        8700
+      ],
+      "width_px": 1305,
+      "height_px": 725
+    },
+    {
+      "id": "X07B",
+      "zone": "Y",
+      "name": "상부 정비 데크",
+      "terrain": [
+        [
+          0,
+          0,
+          8,
+          1
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [],
+      "reward": [],
+      "goal": "TAIL 해금",
+      "intent": "",
+      "playtest": "",
+      "width_H": 8,
+      "height_H": 3,
+      "origin_H": [
+        36,
+        62
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "C01__X07B",
+          "target": "C01",
+          "side": "B",
+          "local_H": [
+            4,
+            0
+          ],
+          "clearance_H": 1.8,
+          "transition": "hoist/maintenance hatch; explicit trigger; place on fixed landing inside",
+          "spawn_candidate_H": [
+            4.0,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "X07B__X07",
+          "target": "X07",
+          "side": "L",
+          "local_H": [
+            0,
+            1.6
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        5220,
+        8990
+      ],
+      "width_px": 1160,
+      "height_px": 435
+    },
+    {
+      "id": "X02S",
+      "zone": "T",
+      "name": "상부 감시 분기",
+      "terrain": [
+        [
+          0,
+          0,
+          11,
+          1
+        ],
+        [
+          0,
+          4,
+          4,
+          0.3
+        ],
+        [
+          7,
+          6,
+          4,
+          0.3
+        ]
+      ],
+      "melee": [],
+      "ranged": [],
+      "hazards": [],
+      "devices": [],
+      "reward": [],
+      "goal": "TAIL 교습 후 자유 진입",
+      "intent": "",
+      "playtest": "",
+      "width_H": 11,
+      "height_H": 10,
+      "origin_H": [
+        2,
+        20
+      ],
+      "mirror": false,
+      "portals": [
+        {
+          "edge": "T04__X02S",
+          "target": "T04",
+          "side": "L",
+          "local_H": [
+            0.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            0.85,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        },
+        {
+          "edge": "X02S__S01",
+          "target": "S01",
+          "side": "R",
+          "local_H": [
+            11.0,
+            1.85
+          ],
+          "clearance_H": 1.8,
+          "transition": "horizontal seam; short threshold trigger",
+          "spawn_candidate_H": [
+            10.15,
+            1
+          ],
+          "spawn_note": "static standing candidate; confirm transition reachability and runtime enemy aggro; A00 retains original completion trigger",
+          "spawn_collision_check": "static clear: full 48x145 box on terrain top; hazard and nearby enemy excluded"
+        }
+      ],
+      "pixel_origin": [
+        290,
+        2900
+      ],
+      "width_px": 1595,
+      "height_px": 1450
+    }
+  ],
+  "edges": [
+    {
+      "id": "A00__C01",
+      "from_room": "A00",
+      "to_room": "C01",
+      "gate": "CHAIN+M",
+      "kind": "main",
+      "seam_H": [
+        35.91,
+        54.8
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": "원본 완료 트리거 x>3300,y>920, 일반 적 전멸 및 CHAIN 처치. 입구는 C01 안전 포켓."
+    },
+    {
+      "id": "C01__C02",
+      "from_room": "C01",
+      "to_room": "C02",
+      "gate": "M",
+      "kind": "main",
+      "seam_H": [
+        63.0,
+        55.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "C02__X01",
+      "from_room": "C02",
+      "to_room": "X01",
+      "gate": "M",
+      "kind": "main",
+      "seam_H": [
+        88,
+        58.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "X01__T01",
+      "from_room": "X01",
+      "to_room": "T01",
+      "gate": "M",
+      "kind": "main",
+      "seam_H": [
+        88,
+        36.85
+      ],
+      "sides": [
+        "L",
+        "R"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "T01__T02",
+      "from_room": "T01",
+      "to_room": "T02",
+      "gate": "M",
+      "kind": "main",
+      "seam_H": [
+        56.0,
+        37.85
+      ],
+      "sides": [
+        "L",
+        "R"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "T02__T03",
+      "from_room": "T02",
+      "to_room": "T03",
+      "gate": "TAIL+M",
+      "kind": "main",
+      "seam_H": [
+        32.0,
+        37.85
+      ],
+      "sides": [
+        "L",
+        "R"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "T03__T04",
+      "from_room": "T03",
+      "to_room": "T04",
+      "gate": "T*",
+      "kind": "main",
+      "seam_H": [
+        2,
+        37.85
+      ],
+      "sides": [
+        "L",
+        "R"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "T04__X02",
+      "from_room": "T04",
+      "to_room": "X02",
+      "gate": "T*",
+      "kind": "main",
+      "seam_H": [
+        0,
+        20
+      ],
+      "sides": [
+        "B",
+        "T"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "X02__G01",
+      "from_room": "X02",
+      "to_room": "G01",
+      "gate": "OPEN",
+      "kind": "main",
+      "seam_H": [
+        13,
+        3.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "T04__X02S",
+      "from_room": "T04",
+      "to_room": "X02S",
+      "gate": "OPEN",
+      "kind": "main",
+      "seam_H": [
+        2.0,
+        21.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "X02S__S01",
+      "from_room": "X02S",
+      "to_room": "S01",
+      "gate": "OPEN",
+      "kind": "main",
+      "seam_H": [
+        13.0,
+        21.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "G01__G02",
+      "from_room": "G01",
+      "to_room": "G02",
+      "gate": "M",
+      "kind": "main",
+      "seam_H": [
+        42.0,
+        5.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "G02__G03",
+      "from_room": "G02",
+      "to_room": "G03",
+      "gate": "G+M",
+      "kind": "main",
+      "seam_H": [
+        67.0,
+        5.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "G03__X04A",
+      "from_room": "G03",
+      "to_room": "X04A",
+      "gate": "G*",
+      "kind": "main",
+      "seam_H": [
+        94.0,
+        5.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "X04A__X04",
+      "from_room": "X04A",
+      "to_room": "X04",
+      "gate": "OPEN",
+      "kind": "main",
+      "seam_H": [
+        99,
+        20
+      ],
+      "sides": [
+        "T",
+        "B"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "S01__S02",
+      "from_room": "S01",
+      "to_room": "S02",
+      "gate": "M",
+      "kind": "main",
+      "seam_H": [
+        40.0,
+        21.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "S02__S03",
+      "from_room": "S02",
+      "to_room": "S03",
+      "gate": "S+M",
+      "kind": "main",
+      "seam_H": [
+        63.0,
+        21.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "S03__X04S",
+      "from_room": "S03",
+      "to_room": "X04S",
+      "gate": "S*",
+      "kind": "main",
+      "seam_H": [
+        92.0,
+        21.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "X04S__X04",
+      "from_room": "X04S",
+      "to_room": "X04",
+      "gate": "OPEN",
+      "kind": "main",
+      "seam_H": [
+        94.0,
+        21.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "X04__X06",
+      "from_room": "X04",
+      "to_room": "X06",
+      "gate": "G+S+M",
+      "kind": "main",
+      "seam_H": [
+        114.0,
+        21.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": "두 보스 해금 및 장치 래치 모두 필요. 역방향은 개통 후 자유."
+    },
+    {
+      "id": "X06__E01",
+      "from_room": "X06",
+      "to_room": "E01",
+      "gate": "M",
+      "kind": "main",
+      "seam_H": [
+        114,
+        67.85
+      ],
+      "sides": [
+        "L",
+        "R"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "E01__E02",
+      "from_room": "E01",
+      "to_room": "E02",
+      "gate": "M",
+      "kind": "main",
+      "seam_H": [
+        83.0,
+        67.85
+      ],
+      "sides": [
+        "L",
+        "R"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "E02__E03",
+      "from_room": "E02",
+      "to_room": "E03",
+      "gate": "E+M",
+      "kind": "main",
+      "seam_H": [
+        55.0,
+        66.85
+      ],
+      "sides": [
+        "L",
+        "R"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "E03__X05",
+      "from_room": "E03",
+      "to_room": "X05",
+      "gate": "E*",
+      "kind": "main",
+      "seam_H": [
+        27.0,
+        66.85
+      ],
+      "sides": [
+        "L",
+        "R"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": "두 단자 활성 후 최상층 승강기 전력 공급"
+    },
+    {
+      "id": "X05__F01",
+      "from_room": "X05",
+      "to_room": "F01",
+      "gate": "E*",
+      "kind": "main",
+      "seam_H": [
+        27,
+        86.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "F01__F02",
+      "from_room": "F01",
+      "to_room": "F02",
+      "gate": "M",
+      "kind": "main",
+      "seam_H": [
+        57.0,
+        86.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "F02__F03",
+      "from_room": "F02",
+      "to_room": "F03",
+      "gate": "ALL+M",
+      "kind": "main",
+      "seam_H": [
+        75.0,
+        86.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "C01__B01",
+      "from_room": "C01",
+      "to_room": "B01",
+      "gate": "G",
+      "kind": "bonus",
+      "seam_H": [
+        44,
+        53
+      ],
+      "sides": [
+        "B",
+        "T"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "T04__B02",
+      "from_room": "T04",
+      "to_room": "B02",
+      "gate": "T",
+      "kind": "bonus",
+      "seam_H": [
+        -4,
+        46
+      ],
+      "sides": [
+        "T",
+        "B"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "S03__B03",
+      "from_room": "S03",
+      "to_room": "B03",
+      "gate": "S",
+      "kind": "bonus",
+      "seam_H": [
+        77,
+        29
+      ],
+      "sides": [
+        "T",
+        "B"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "E03__B04",
+      "from_room": "E03",
+      "to_room": "B04",
+      "gate": "E",
+      "kind": "bonus",
+      "seam_H": [
+        45,
+        74
+      ],
+      "sides": [
+        "T",
+        "B"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "C01__X07B",
+      "from_room": "C01",
+      "to_room": "X07B",
+      "gate": "T",
+      "kind": "bonus",
+      "seam_H": [
+        40,
+        62
+      ],
+      "sides": [
+        "T",
+        "B"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "X07B__X07",
+      "from_room": "X07B",
+      "to_room": "X07",
+      "gate": "T",
+      "kind": "bonus",
+      "seam_H": [
+        36,
+        63.6
+      ],
+      "sides": [
+        "L",
+        "R"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "X07__BA01",
+      "from_room": "X07",
+      "to_room": "BA01",
+      "gate": "T",
+      "kind": "bonus",
+      "seam_H": [
+        27,
+        61.85
+      ],
+      "sides": [
+        "L",
+        "R"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "B02__Y02",
+      "from_room": "B02",
+      "to_room": "Y02",
+      "gate": "C+B02_COMPLETE",
+      "kind": "shortcut",
+      "seam_H": [
+        2,
+        47.85
+      ],
+      "sides": [
+        "R",
+        "L"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "Y02__T03",
+      "from_room": "Y02",
+      "to_room": "T03",
+      "gate": "C+B02_COMPLETE",
+      "kind": "shortcut",
+      "seam_H": [
+        6,
+        46
+      ],
+      "sides": [
+        "B",
+        "T"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "T02__Y03",
+      "from_room": "T02",
+      "to_room": "Y03",
+      "gate": "T*",
+      "kind": "shortcut",
+      "seam_H": [
+        54,
+        46
+      ],
+      "sides": [
+        "T",
+        "B"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "Y03__C01",
+      "from_room": "Y03",
+      "to_room": "C01",
+      "gate": "T*",
+      "kind": "shortcut",
+      "seam_H": [
+        54,
+        53
+      ],
+      "sides": [
+        "T",
+        "B"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "T01__Y04",
+      "from_room": "T01",
+      "to_room": "Y04",
+      "gate": "G*",
+      "kind": "shortcut",
+      "seam_H": [
+        82,
+        46
+      ],
+      "sides": [
+        "T",
+        "B"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "Y04__C02",
+      "from_room": "Y04",
+      "to_room": "C02",
+      "gate": "G*",
+      "kind": "shortcut",
+      "seam_H": [
+        82,
+        54
+      ],
+      "sides": [
+        "T",
+        "B"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "X04__Y01B",
+      "from_room": "X04",
+      "to_room": "Y01B",
+      "gate": "G*",
+      "kind": "shortcut",
+      "seam_H": [
+        108,
+        30
+      ],
+      "sides": [
+        "T",
+        "B"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "Y01B__Y01",
+      "from_room": "Y01B",
+      "to_room": "Y01",
+      "gate": "G*",
+      "kind": "shortcut",
+      "seam_H": [
+        108,
+        35
+      ],
+      "sides": [
+        "T",
+        "B"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "Y01__X01",
+      "from_room": "Y01",
+      "to_room": "X01",
+      "gate": "G*",
+      "kind": "shortcut",
+      "seam_H": [
+        103,
+        39.4
+      ],
+      "sides": [
+        "L",
+        "R"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "C01__Y05",
+      "from_room": "C01",
+      "to_room": "Y05",
+      "gate": "E*",
+      "kind": "shortcut",
+      "seam_H": [
+        47,
+        62
+      ],
+      "sides": [
+        "T",
+        "B"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    },
+    {
+      "id": "Y05__E03",
+      "from_room": "Y05",
+      "to_room": "E03",
+      "gate": "E*",
+      "kind": "shortcut",
+      "seam_H": [
+        47,
+        65
+      ],
+      "sides": [
+        "T",
+        "B"
+      ],
+      "return_policy": "always once opened; entry side never traps player",
+      "note": ""
+    }
+  ],
+  "progression": [
+    "A00 CHAIN",
+    "C01/C02",
+    "X01",
+    "T01/T02 TAIL",
+    "T03/T04",
+    "G or S first",
+    "X04 G+S",
+    "X06",
+    "E01/E02 SHOCK",
+    "E03",
+    "X05",
+    "F01/F02",
+    "F03"
+  ],
+  "notes": [
+    "A00 unchanged; tutorial completion triggers C01 transition, not walking through existing right wall.",
+    "G/S both mandatory before X06; each branch independently reachable; backtracking via opened entry always possible.",
+    "Ground floor in World.sweep_box is fixed at 80px: vertical connections use explicit transitions and safe fixed landings.",
+    "TAIL successful-hook latch, CHAIN pressure latch, multi-device states, final boss and persistent room graph are implementation proposals; not verified at runtime.",
+    "All portal candidates and terrain are design coordinates; verify collisions, movement reach, device actual hit and saving in pico2d before runtime use."
+  ],
+  "load_groups": {
+    "X02": [
+      "X02",
+      "X02S"
+    ],
+    "X04": [
+      "X04",
+      "X04A",
+      "X04S"
+    ],
+    "Y01": [
+      "Y01",
+      "Y01B"
+    ],
+    "X07": [
+      "X07",
+      "X07B"
+    ]
+  },
+  "gate_legend": {
+    "M": "source room objective complete; partial is sufficient",
+    "CHAIN": "CHAIN unlock recorded",
+    "T": "TAIL unlock + actual local hook where designated",
+    "G": "GAUNTLET unlock + heavy strike on designated gate",
+    "S": "SHADOW unlock + sensor passage",
+    "E": "SHOCK unlock + power node activation",
+    "T*": "TAIL unlock + T03 tutorial hook/landing latch (proposed)",
+    "G*": "G03 main fracture latch persisted",
+    "S*": "S03 sensor latches persisted",
+    "E*": "E03 both terminal latches persisted",
+    "ALL": "all six characters acquired (proposed)",
+    "C+B02_COMPLETE": "B02 complete + CHAIN pressure relay latch (proposed); never required for main path",
+    "G+S+M": "G02/S02 unlocks + G03/S03/X04 latches; prevents reverse bypass"
+  },
+  "rendering_notes": [
+    "Preserve a consistent industrial wall texture and pipe silhouette across adjacent room screens; keep doorway shade, floor height and camera-facing orientation matched.",
+    "Zone tint is a blockout key only. Use existing environment sprites and different landmark silhouettes, not saturated flat fills in final game.",
+    "Place connector labels as diegetic signboards, not permanent room names in gameplay. Room IDs are loading boundaries, not isolated stages."
+  ],
+  "static_spawn_check": {
+    "method": "axis-aligned standing collision 48x145, positive bounded terrain, no hazard overlap, nearby enemies excluded",
+    "notes": "does not prove reachability or skill physics",
+    "flagged": [],
+    "special_A00": "return to original upper ledge after all tutorial enemies defeated; map uses abstract exit transition rather than cutting the existing wall"
+  }
+}

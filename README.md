@@ -1,6 +1,6 @@
 # VESSEL
 
-Python과 pico2d로 만든 2D 횡스크롤 액션 게임이다. 현재 메인 메뉴에서 두 레벨을 선택할 수 있다.
+Python과 pico2d로 만든 2D 횡스크롤 액션 게임이다. 메인 메뉴에서 VESSEL 월드 V2, 튜토리얼, 기본 테스트맵을 선택할 수 있다.
 
 | 레벨 | 플레이 내용 |
 | --- | --- |
@@ -61,3 +61,7 @@ python main.py
 3. `확정 기획`, `기존 문서에 기록된 구현`, `구현 필요`, `미확정`을 구분한다.
 4. 변경 시 연결된 테스트·저장 데이터·튜토리얼 영향 범위를 함께 확인한다.
 5. 문서 변경과 소스코드 변경은 구분해 보고한다.
+
+## VESSEL 월드 V2
+
+python vessel_v2.py로 캠페인을 시작한다. M은 월드맵, E는 인접 출입구, Tab은 캐릭터 교체다. 진행 기록은 %LOCALAPPDATA%\VESSEL\campaign-v2.json에 저장한다. Windows 배포본은 PyInstaller가 설치된 환경에서 python -m PyInstaller VESSEL.spec으로 빌드한다.
