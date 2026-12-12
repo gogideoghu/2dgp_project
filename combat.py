@@ -7,7 +7,7 @@ import ui_art as art
 from characters import atlas_frame, GROUND_SWINGS
 from sprite_motion import draw_pose, pose_attack_boxes
 from attack_geometry import envelope, hit
-from controls import handle_combat, update_action_buffer, HORIZONTAL_KEYS, SKILL_KEYS
+from controls import handle_combat, update_action_buffer, HORIZONTAL_KEYS
 from vessel_skills import VesselSkills, SKILLS
 from gauntlet import GauntletSkills, advance_throw
 from visibility import clear_sight, player_eye
@@ -353,8 +353,6 @@ class CharacterSkills(GauntletSkills):
             self.skill_cooldowns[slot] = s.CHAIN_WALL_COOLDOWN
         else:
             return False
-        self.message = {'chain_rise': 'CHAIN RISE!', 'chain_dash': 'CHAIN DASH!',
-                        'chain_wall': 'CHAIN WALL!'}[skill]
         return True
 
 
@@ -459,7 +457,6 @@ class CharacterSkills(GauntletSkills):
             return False
         site = self.find_wall_site()
         if site is None:
-            self.message = 'CHAIN WALL blocked.'
             return False
         full, moves = site
         for obj, body, dx in moves:
@@ -636,7 +633,6 @@ class Combat(CharacterSkills, VesselSkills):
         self.grabbed_by = self.throw_velocity = None
         self.init_skills()
         self.reset_vessel_skills()
-        self.message = 'U: attack   I/J/K: skills   SPACE: parry   SHIFT: dash   R: restart'
 
     @property
     def animation_state(self):
@@ -728,7 +724,6 @@ class Combat(CharacterSkills, VesselSkills):
 
     def try_equip_character(self, character):
         if not self.can_switch_character():
-            self.message = 'Character switching requires ground and no combat.'
             return False
         self.equip_character(character)
         return True
@@ -778,7 +773,6 @@ class Combat(CharacterSkills, VesselSkills):
             }
             self.skill_cooldowns[slot] = s.TAIL_GRAPPLE_COOLDOWN
             self.state, self.elapsed = 'grapple_cast', 0.0
-            self.message = 'GRAPPLE: attach to an enemy or wall. I: cancel'
             return True
         if skill.startswith('gauntlet_'):
             return self.start_gauntlet(slot)
@@ -835,7 +829,6 @@ class Combat(CharacterSkills, VesselSkills):
                 if enemy.hp and abs(enemy.x - grapple['x']) <= s.TAIL_GRAPPLE_HIT_RADIUS and abs(enemy.y + 55 - grapple['y']) <= 90:
                     self.deal_damage(enemy, s.TAIL_GRAPPLE_DAMAGE, s.TAIL_GRAPPLE_STUN)
                     self.spawn_effect(enemy.x, enemy.y + 55, 4, 105, .16)
-                    self.message = 'GRAPPLE HIT!'
                     self.attach_grapple(enemy.x, enemy.y + 55, enemy)
                     return
             if self.player.world:
@@ -856,7 +849,6 @@ class Combat(CharacterSkills, VesselSkills):
                         return
             if grapple['distance'] >= s.TAIL_GRAPPLE_RANGE:
                 self.cancel_grapple()
-                self.message = 'Grapple missed.'
             return
         target = grapple['target']
         if target is not None:
@@ -869,7 +861,6 @@ class Combat(CharacterSkills, VesselSkills):
         length = math.hypot(dx, dy)
         if grapple['timer'] <= 0 or length <= 35:
             self.cancel_grapple()
-            self.message = 'Grapple released.'
             return
         step = min(s.TAIL_GRAPPLE_PULL_SPEED * dt, length)
         old_x, old_y = self.player.x, self.player.y
@@ -946,7 +937,6 @@ class Combat(CharacterSkills, VesselSkills):
             if self.play_sound:
                 self.play_sound('parry')
             self.invulnerable = .15
-            self.message = 'PARRY! Counterattack now.'
             if not self.parry_rewarded:
                 self.player.restore_stamina()
                 self.parry_rewarded = True
@@ -976,7 +966,6 @@ class Combat(CharacterSkills, VesselSkills):
         self.invulnerable = HIT_INVULNERABILITY
         self.player.dash_remaining = 0.0
         self.spawn_effect(self.player.x, self.player.y + 70, 0, 115, .16)
-        self.message = 'Defeated. Press R to restart.' if self.hp == 0 else 'HIT!'
 
         return True
 
@@ -1110,7 +1099,6 @@ class Combat(CharacterSkills, VesselSkills):
             if enemy.hit_flash:
                 rectangle(left,y,left+56*enemy.hp_before_hit/maximum,y+4,255,213,151,filled=True)
             rectangle(left,y,left+56*enemy.hp/maximum,y+4,219,87,73,filled=True)
-            font.draw(enemy.x-30-camera_x, enemy.y+158-camera_y, getattr(enemy, 'display_name', enemy.kind), (230, 230, 230))
             if can_cue:
                 draw_parry_cue(enemy.x-camera_x + enemy.facing*32, enemy.y+112-camera_y,
                                enemy.time_to_hit(self))
@@ -1156,20 +1144,25 @@ class Combat(CharacterSkills, VesselSkills):
             angle = (0 if hook['direction'] > 0 else math.pi) if hook['phase'] == 'flying' else math.atan2(hook['y'] - source_y, hook['x'] - source_x)
             self.player.images['atlas'].clip_composite_draw(*frame, angle, '', hook['x']-camera_x,
                                                              hook['y']-camera_y, width, height)
-        gauge_width = self.player.max_stamina * 15 - 2
-        self.player.draw_stamina_gauge(self.player.x-camera_x-gauge_width/2,
-                                       self.player.y-camera_y-14, 13, 5)
-        art.panel(6,43,383,130,'hud')
-        for y, value, maximum, color in ((106, self.hp, self.max_hp, (210, 55, 55)),
-                                         (83, self.shield, self.max_shield, (65, 150, 235))):
-            p.draw_rectangle(20, y, 220, y+8, 55, 55, 60, filled=True)
+        if self.player.stamina < self.player.max_stamina:
+            gauge_width = self.player.max_stamina * 15 - 2
+            self.player.draw_stamina_gauge(self.player.x-camera_x-gauge_width/2,
+                                           self.player.y-camera_y-14, 13, 5)
+        self.draw_gauges()
+
+    def draw_gauges(self):
+        # Equal total width, with discrete stamina cells for each hero.
+        art.panel(16, 16, 222, 80, 'hud')
+        left, width = 30, 178
+        for y, value, maximum, color, edge in (
+            (58, self.hp, self.max_hp, (182, 48, 48), (252, 113, 86)),
+            (43, self.shield, self.max_shield, (40, 116, 187), (108, 197, 240)),
+        ):
+            p.draw_rectangle(left, y, left+width, y+7, 47, 47, 52, filled=True)
             if value > 0:
-                p.draw_rectangle(20, y, 20+200*value/maximum, y+8, *color, filled=True)
-        self.player.draw_stamina_gauge(20, 61, 18, 7)
-        font.draw(232,110,f'HP   {self.hp:.0f}/{self.max_hp}',art.IVORY)
-        font.draw(232,87,f'실드   {self.shield:.0f}/{self.max_shield}',art.IVORY)
-        font.draw(232,64,f'스태미나  {self.player.stamina}/{self.player.max_stamina}',art.MUTED)
-        if self.state != 'idle':
-            font.draw(22,146,self.state.replace('_',' ').upper(),art.BRASS)
-        if self.message:
-            font.draw(20,19,self.message,art.IVORY)
+                end = left + width * value / maximum
+                p.draw_rectangle(left, y, end, y+7, *color, filled=True)
+                p.draw_line(left, y+7, end, y+7, *edge)
+                p.draw_line(end, y, end, y+7, *edge)
+        cell_width = (width+2) / self.player.max_stamina - 2
+        self.player.draw_stamina_gauge(left, 29, cell_width, 5)

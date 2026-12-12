@@ -230,15 +230,30 @@ class DrydockArt:
             b = round(left + (i + 1) * length)
             self.sprite(name, (a + b) / 2, top - height / 2, b - a, height, **style)
 
+    def glint(self, x, y):
+        # A small reflection on usable objects, separate from combat's parry flash.
+        wave = math.sin(self.time * 2.6)
+        self.sprite('bonus', x, y + wave * 3, 23, 23, alpha=round(212 + 35 * wave))
+
     def bulkhead(self, bounds, uid, unlocked):
         l, b, r, t = bounds
         height = t - b
         width = r - l
         if width >= height:
             self.beam('hatch', l, r, t, height, max(327, height * 6), tint=TEAL if unlocked else NATURAL)
+            if unlocked:
+                # Two moving highlights converge on the center of the passable hatch.
+                span = min(width * 0.36, 142)
+                offset = span * (0.68 + 0.28 * math.cos(self.time * 2.6))
+                for side in (-1, 1):
+                    x = (l + r) / 2 + side * offset
+                    p.draw_rectangle(x - 10, t - 4, x + 10, t - 2, *TEAL, filled=True)
             if width > 100 and height > 34:
                 self.sprite(
-                    'open' if unlocked else 'lock', (l + r) / 2, (b + t) / 2, min(74, height * 0.92)
+                    'open' if unlocked else 'lock',
+                    (l + r) / 2,
+                    (b + t) / 2 + (3 * math.cos(self.time * 2.6) if unlocked else 0),
+                    min(74, height * 0.92),
                 )
         else:
             steps = max(1, round(height / 290))

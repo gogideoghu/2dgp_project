@@ -64,7 +64,6 @@ class VesselSkills:
         if name == 'execution_cut':
             self.begin_shadow_attack()
         self.lifted.clear()
-        self.message = name.replace('_', ' ').title()
         return True
 
     def begin_shadow_attack(self):

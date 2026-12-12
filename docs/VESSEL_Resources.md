@@ -1,6 +1,6 @@
 # VESSEL 7번 건선거 ｜ 게임 원화와 제작 기록
 
-[갑판](art-v4/deck.png) · [기관실 방전](art-v4/engine.png) · [상부 관제기](art-v4/crane.png) · [지도](art-v4/map.png)
+[갑판](art-v4/deck.png) · [기믹 설명](art-v4/ability.png) · [기관실 방전](art-v4/engine.png) · [상부 관제기](art-v4/crane.png) · [지도](art-v4/map.png)
 
 ## 현재 적용한 원화
 
@@ -68,7 +68,7 @@
 
 ## 4. V4 적용 결과와 제작용 파일명
 
-기존 캐릭터와 적 아틀라스, 배경, 바닥, 가시, UI를 재사용한다. 갑판 발판과 문, 장치, 관제기, 지도 기호는 SDL 도형으로 그린다. 아래의 신규 PNG와 환경음은 교체 제안이며 실행 파일에서 요청하지 않는다. 파일명에 쓰인 중괄호는 각 항목별 파일을 뜻한다.
+그래픽은 위의 적용 목록에 있는 PNG 10장을 사용한다. 아래의 개별 PNG 파일명과 환경음은 초기 제안이다. 실제 R05 효과음은 해치, 하강, 누름쇠, 저장, 전원 5개이며 교체 가능 알림은 재생하거나 불러오지 않는다.
 
 | 묶음 | 제안 파일명 또는 적용 경로 | 크기와 프레임 | 사용 위치 |
 |---|---|---|---|
@@ -76,7 +76,7 @@
 | R02 | `hatch.png`, `bulkhead.png` | 256×96, 96×256, 각각 3프레임 | 도입부와 선실 출입구 |
 | R03 | `plate.png`, `stance.png` | 128×96 3프레임, 96×32 1장 | H0, B1 앞, F0 |
 | R04 | `hint_{parry,down,swap,save}.png`, `boss_mask.png` | 48×48, 64×64 각 1장 | 도입부 안내, A3 가림막 |
-| R05 | `assets/audio/{hatch,drop,plate,save,ready,power}.wav` | **적용됨**. 44.1 kHz 모노 16비트 PCM 6개 | 해치, 하강, 누름쇠, 저장, 교체 가능, 전원. `python tools/sound_v4.py`로 재생성 |
+| R05 | `assets/audio/{hatch,drop,plate,save,power}.wav` | **적용됨**. 44.1 kHz 모노 16비트 PCM 5개 | 해치, 하강, 누름쇠, 저장, 전원. `python tools/sound_v4.py`로 재생성 |
 | R06 | `{crane,deck,engine}_{far,mid}.png`, `{crane,deck,engine}_tiles.png` | 1024×512 정지 배경 6장, 구역당 256×256 모듈 4개 | 상부, 갑판, 기관실 |
 | R07 | `anchor.png`, `crack.png`, `scanner.png`, `terminal.png` | 96×96, 128×192, 96×160, 128×128 각 3프레임 | 고리, 균열, 감지선, 전극 |
 | R08 | `boss_{tail,shadow,shock}.png` | 셀 512×512, 예고 2종 각 6, 피격 2, 패배 6프레임 제안 | 선미, 상부, 하부 기관실 |

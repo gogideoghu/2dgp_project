@@ -1,7 +1,6 @@
 """Campaign in one continuous dry dock. Only respawn and waypoints change position."""
 
 import json
-import math
 import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
@@ -17,8 +16,8 @@ from levels.dock import (
     ACTORS,
     CYAN,
     ELECTRODES,
-    HATCHES,
     INK,
+    INTERACT,
     OWNER,
     PLATES,
     RULES,
@@ -44,19 +43,6 @@ GOALS = {
     'B2': 'B2.LOG',
     'B3': 'B3.SAFE',
 }
-PROMPTS = {
-    'A0': 'A/D 이동   W 점프   U 공격   Space 패링',
-    'A1': 'W 두 번 점프 · 벽에서 W    철제 발판에서 S 하강',
-    'A2': '가시 두 줄은 Shift 직후 W    전멸 후 해치 위에서 S',
-    'A3': '예고 동작을 보고 대시하거나 패링하세요',
-    'H0': 'Tab → CHAIN   화살표에서 오른쪽 J   해치 위에서 S',
-    'D0': 'TAIL로 화살표에서 고리를 향해 I   반대편 착지',
-    'G1': 'GAUNTLET K로 금이 간 빗장 파괴',
-    'S1': 'SHADOW I로 두 감지선을 지나 손잡이에서 E',
-    'R0': 'SHOCK K로 하부와 상부 중계기를 차례로 작동',
-    'F0': 'CHAIN J → TAIL I → SHOCK K',
-}
-INTERACT = {'W0.BELL', 'W1.TAG', 'W1.TAG2', 'B1.LEDGER', 'B2.LOG', 'B3.SAFE', 'S1.HANDLE'}
 # Standing positions on fixed geometry. Bonus revive pads are separate from travel pads.
 PADS = {
     'H0': (11890, 6380),
@@ -128,7 +114,6 @@ class CampaignLevel(Level):
         self.world.play_sound = play_sound
         self.encounters = Encounters(self.world, self.combat)
         self.combat.enemies = []
-        self.combat.message = 'U 공격    I / J / K 기술    Space 패링    Shift 대시'
         self.roster = {
             z: {uid for uid in info['entities'] if self.world.view.ix[uid][1] in ACTORS}
             for z, info in ZONES.items()
@@ -162,7 +147,6 @@ class CampaignLevel(Level):
         self.map_open = False
         self.cursor = 0
         self.pending = False
-        self.feedback = 0
         self.error = ''
         self.update_inventory()
         self.place(PADS[self.checkpoint] if self.checkpoint else self.world.view.start)
@@ -227,10 +211,11 @@ class CampaignLevel(Level):
         )
         self.saved_dead.update(self.dead & self.roster[z])
         if self.roster[z] <= self.dead:
+            if z in BONUS and not self.waypoints:
+                self.tips.acquire('travel')
             self.safe.add(z)
         self.checkpoint = z
         self.seen.add(z)
-        self.feedback = 2
         if self.combat.play_sound:
             self.combat.play_sound('save')
         self.pending = True
@@ -243,6 +228,9 @@ class CampaignLevel(Level):
                 self.commit(z)
         for z, name in BOSS.items():
             if z + '.' + name in self.dead and z not in self.flags:
+                # Only the first boss clear teaches a skill. S0 may also unlock fast travel.
+                if name != 'CORE':
+                    self.tips.acquire(name.lower())
                 self.commit(z)
                 self.update_inventory()
         for z, goal in GOALS.items():
@@ -323,15 +311,9 @@ class CampaignLevel(Level):
 
     def interact(self):
         for uid, obj in self.world.view.active.items():
-            if uid not in INTERACT:
-                continue
-            l, b, r, _t = obj['box']
-            if math.dist((self.player.x, self.player.y), ((l + r) / 2, b)) > 130:
-                continue
-            required = {'B2.LOG': 'B2.anchor141', 'B3.SAFE': 'B3.crack', 'S1.HANDLE': 'S1.SCAN_88.5'}
-            if uid in required and required[uid] not in self.flags:
-                continue
-            self.flags.add('W1.TAG' if uid == 'W1.TAG2' else uid)
+            target = self.world.interaction_target(uid, obj['box'])
+            if target:
+                self.flags.add(target)
         self.progress()
 
     def devices(self):
@@ -398,7 +380,6 @@ class CampaignLevel(Level):
         w.track(self.player)
         w.refresh(self.player)
         self.encounters.sync()
-        could_switch = self.combat.can_switch_character()
         self.before_x = self.player.x
         old_flags = self.flags.copy()
         super().update(dt)
@@ -425,9 +406,6 @@ class CampaignLevel(Level):
                 self.combat.play_sound('plate')
             if (self.flags - old_flags) & ELECTRODES.keys():
                 self.combat.play_sound('power')
-            if self.combat.can_switch_character() and not could_switch:
-                self.combat.play_sound('ready')
-        self.feedback = max(0, self.feedback - dt)
         if killed or self.flags != old_flags or self.pending and self.checkpoint:
             self.pending = True
             self.progress()
@@ -545,16 +523,13 @@ class CampaignLevel(Level):
         art.sprite('position', *xy(self.player.x, self.player.y), 24)
         art.sprite('bonus', 62, 684, 32)
         font.draw(91, 684, '7번 건선거    /    ' + ZONES[self.zone]['name'], ui.IVORY)
-        font.draw(854, 684, f'발견 {len(self.seen)} / 20     완료 {len(self.safe)} / 20', ui.CRYSTAL)
+        if self.error:
+            font.draw(854, 684, self.error, (251, 138, 102))
         if self.waypoints:
             dest = self.waypoints[self.cursor]
             token = {'B1': 'cargo', 'B2': 'book', 'B3': 'record', 'S0': 'cloak'}[dest]
             art.sprite(token, 70, 33, 43, 36)
-            label = '← →   ' + ZONES[dest]['name'] + '     Enter 이동'
-        else:
-            art.sprite('bonus', 70, 33, 29)
-            label = '보너스 구역을 완전히 탐사하면 이동 지점이 열립니다'
-        font.draw(107, 32, label, ui.IVORY)
+            font.draw(107, 32, '← →   ' + ZONES[dest]['name'] + '     Enter 이동', ui.IVORY)
         for x, symbol, label in [
             (814, 'position', '현재'),
             (926, 'locked', '잠금'),
@@ -573,114 +548,10 @@ class CampaignLevel(Level):
         for actor in self.encounters.fringe:
             actor.draw_sprite(w.camera_x, w.camera_y)
 
-        def marker(x, y, label, color=CYAN):
-            # Keep interaction cues above the player when standing on the device.
-            if not (w.camera_x < x < w.camera_x + 1280 and w.camera_y < y < w.camera_y + 720):
-                return
-            y += 26
-            if abs(self.player.x - x) < 64 and self.player.y - 16 < y < self.player.y + 174:
-                y = self.player.y + 180
-            x = round(x - w.camera_x)
-            y = min(612, round(y - w.camera_y))
-            width = sum(20 if ord(char) > 255 else 6 if char in ' I!' else 12 for char in label)
-            half = width // 2 + 10
-            x = max(half, min(1279 - half, x))
-            p.draw_rectangle(x - half, y - 15, x + half, y + 15, 9, 16, 21, 220, filled=True)
-            p.draw_rectangle(x - half, y - 15, x + half, y + 15, 128, 107, 73)
-            font.draw(x - width // 2, y, label, color)
-
-        for uid, obj in w.view.active.items():
-            if uid in self.flags:
-                continue
-            l, b, r, t = obj['box']
-            if uid in INTERACT:
-                marker((l + r) / 2, b + 92, 'E')
-            if obj['kind'] == 'sensor':
-                marker((l + r) / 2, b + 115, 'I', INK)
-        for uid, (x, y) in PLATES.items():
-            if uid not in self.flags:
-                marker(x - 270, y, 'J →')
-                marker(x, y + 42, '◆', INK)
-        for uid, (cast, pin) in RULES['pins'].items():
-            if uid not in self.flags:
-                marker(*cast, 'I →' if pin[0] > cast[0] else '← I')
-        for uid, (x, y) in ELECTRODES.items():
-            if uid not in self.flags:
-                marker(x, y + 57, 'K')
-        for uid, (l, b, r, t) in w.closed.items():
-            if uid in HATCHES:
-                marker((l + r) / 2, t, 'S ↓' if HATCHES[uid] in self.flags else '잠금', INK)
-            if uid in ('P14.LOCK', 'B3.crack'):
-                marker(l - 27, b + 76, 'K')
-            if uid == 'P23.LOCK':
-                marker(l - 27, b + 76, 'I')
-        for actor in self.combat.enemies:
-            if actor.state == 'windup':
-                marker(actor.x, actor.y + 165, '!', (255, 161, 69))
-        zone = self.zone
-        goal = PROMPTS.get(zone, ZONES[zone]['objective'])
-        if zone in ('A0', 'A1', 'A2') and 'A3' not in self.flags:
-            goal += f'    남은 적 {len(self.opening - self.dead)} / 17'
-        if zone in self.flags:
-            goal = (
-                '완료'
-                if zone in self.safe
-                else f'목표 달성    남은 적 {len(self.roster[zone] - self.dead)}'
-            )
-            if zone == 'A2' and 'A3' not in self.flags:
-                goal = '오른쪽 해치 위에서 S로 내려가세요'
-            elif zone == 'A3':
-                goal = 'CHAIN 해금    아래 해치 위에서 S'
-            elif zone == 'H0':
-                goal = '오른쪽 해치에서 S    선미는 왼쪽으로'
-            elif zone == 'A0' and 'R0' in self.flags:
-                goal = (
-                    '출발대 위 전극에서 SHOCK K' if 'P19.CAP' not in self.flags else '갑판 위로 2단 점프'
-                )
-            elif zone == 'T0' and 'D0' not in self.flags:
-                goal = 'TAIL 해금    오른쪽으로 돌아가 고리에 I'
-        label = ZONES[zone]['name'] + '    ' + goal
-        end = max(485, min(1267, 90 + sum(21 if ord(ch) > 255 else 11 for ch in label)))
-        ui.panel(12, 634, end, 710, 'hud')
-        hint = {
-            'A0': 'parry',
-            'A1': 'drop',
-            'A2': 'drop',
-            'A3': 'parry',
-            'H0': 'swap',
-            'G1': 'fracture',
-            'S1': 'cloak',
-            'D0': 'grapple',
-            'R0': 'power',
-            'B1': 'cargo',
-            'B2': 'book',
-            'B3': 'record',
-        }.get(zone, 'bonus')
-        if zone in self.safe:
-            hint = 'complete'
-        w.art.sprite(hint, 42, 686, 25, 26)
-        font.draw(66, 686, label, ui.IVORY)
-        status = '교체 가능' if self.combat.can_switch_character() else '교체 대기'
-        if len(self.inventory.characters) == 1:
-            status = 'DUMMY'
-        w.art.sprite('swap', 42, 656, 23, 21)
-        font.draw(66, 656, 'M 지도    Tab ' + status, ui.CRYSTAL)
         if self.error:
-            font.draw(299, 656, self.error, (251, 138, 102))
-        elif self.feedback:
-            w.art.sprite('save', 325, 656, 18, 24)
-            font.draw(345, 656, '저장 완료', ui.BRASS)
-        if self.zone in self.safe and ZONES[self.zone]['reward'] in ('CHART', 'LOG', 'ARCHIVE'):
-            marker(*ZONES[self.zone]['waypoint'], '◆ ' + ZONES[self.zone]['reward'])
-        if self.complete or self.combat.hp <= 0:
-            ui.panel(250, 286, 1030, 438, 'selected' if self.complete else 'iron')
-            w.art.sprite('bonus' if self.complete else 'parry', 308, 365, 57, 57)
-            font.draw(
-                355,
-                365,
-                '관제기 정지  ·  7번 건선거 탈출 성공     Esc 메뉴'
-                if self.complete
-                else '전투 실패     R 저장 지점에서 재도전     Esc 메뉴',
-                INK,
-            )
+            w.art.sprite('save', 1244, 680, 26, 35, tint=(255, 86, 68))
+        if self.combat.hp <= 0:
+            p.draw_rectangle(0, 0, 1280, 720, 36, 4, 7, 115, filled=True)
+        elif self.complete:
+            w.art.sprite('bonus', 640, 635, 74)
         w.art.finish()

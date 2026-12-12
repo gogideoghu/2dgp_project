@@ -5,7 +5,7 @@ from pathlib import Path
 import pico2d as p
 
 
-CUES = ('swing', 'hit', 'defeat', 'parry', 'hatch', 'drop', 'plate', 'save', 'ready', 'power')
+CUES = ('swing', 'hit', 'defeat', 'parry', 'hatch', 'drop', 'plate', 'save', 'power')
 AUDIO_DIR = Path(__file__).parent / 'assets' / 'audio'
 
 

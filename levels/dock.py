@@ -78,7 +78,11 @@ EXTRA = [
     rect(124.7, 62, 125, 74.4),
     rect(18, 37, 31.9, 37.3),
 ]
-# The two floor hatches need an explicit key press, even after unlocking.
+INTERACT = {'W0.BELL', 'W1.TAG', 'W1.TAG2', 'B1.LEDGER', 'B2.LOG', 'B3.SAFE', 'S1.HANDLE'}
+INTERACT_FLAGS = {'W1.TAG2': 'W1.TAG'}
+INTERACT_REQUIRES = {'B2.LOG': 'B2.anchor141', 'B3.SAFE': 'B3.crack', 'S1.HANDLE': 'S1.SCAN_88.5'}
+
+# Floor hatches need an explicit key press, even after unlocking.
 HATCHES = {'A.HATCH01': 'A2', 'A.HATCH02': 'A3', 'H0.hatch073': 'H0'}
 PLATES = {'H0.CHAIN_STOP': (11890, 6380), 'P21.LOCK': (53 * 145, 3770), 'F0.LOCK_J': (8700, 10875)}
 ELECTRODES = {
@@ -103,6 +107,7 @@ class Dock(World):
     def __init__(self, flags):
         super().__init__()
         self.view = View()
+        self.hero = None
         self.art = DrydockArt()
         self.terrain = None
         self.flags = flags
@@ -226,6 +231,19 @@ class Dock(World):
                 continue
             self.flags.add(uid)
 
+    def interaction_target(self, uid, bounds):
+        # Use exactly the same conditions for the visual cue and the E action.
+        if uid not in INTERACT or not self.hero:
+            return None
+        target = INTERACT_FLAGS.get(uid, uid)
+        needed = INTERACT_REQUIRES.get(uid)
+        if target in self.flags or (needed and needed not in self.flags):
+            return None
+        l, b, r, _ = bounds
+        if math.hypot(self.hero.x - (l + r) / 2, self.hero.y - b) <= 130:
+            return target
+        return None
+
     def draw_terrain(self):
         from terrain_render import StoneTerrain
 
@@ -267,13 +285,18 @@ class Dock(World):
                         filled=True,
                     )
                 art.sprite('sensor', x, y + 59, 48, 118, tint=TEAL if solved else NATURAL)
-            elif uid == 'W0.BELL':
-                art.sprite('bell', x, y + 77, 79, 151, tint=TEAL if solved else NATURAL)
-            elif uid in ('W1.TAG', 'W1.TAG2', 'B1.LEDGER', 'B2.LOG', 'B3.SAFE', 'S1.HANDLE'):
-                name = {'B2.LOG': 'book', 'B3.SAFE': 'record', 'S1.HANDLE': 'open'}.get(uid, 'cargo')
-                art.sprite(
-                    name, x, y + 58 + 3 * math.sin(art.time * 2), 74, alpha=120 if solved else 255
-                )
+            elif uid in INTERACT:
+                solved = INTERACT_FLAGS.get(uid, uid) in self.flags
+                if self.interaction_target(uid, obj['box']):
+                    # Keep the glint clear of low platforms and the player's body.
+                    side = 1 if self.hero.x <= (l + r) / 2 else -1
+                    art.glint(x + 40 * side, y + (105 if uid == 'W0.BELL' else 88))
+                if uid == 'W0.BELL':
+                    art.sprite('bell', x, y + 77, 79, 151, tint=TEAL if solved else NATURAL)
+                else:
+                    name = {'B2.LOG': 'book', 'B3.SAFE': 'record', 'S1.HANDLE': 'open'}.get(uid, 'cargo')
+                    bob = 0 if solved else 3 * math.sin(art.time * 2)
+                    art.sprite(name, x, y + 58 + bob, 74, alpha=100 if solved else 255)
 
         for uid, ((ax, ay), (px, py)) in RULES['pins'].items():
             if uid not in self.flags:

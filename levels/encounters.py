@@ -217,9 +217,6 @@ def spawn(record, world):
         enemy.y = y
         enemy.band = RULES['bands'].get(uid, (x - 230, x + 230))
         enemy.permit = False
-    enemy.display_name = {'melee': '갑판병', 'ranged': '사수', 'CORE': '관제기'}.get(
-        record.get('unlock', kind), record.get('unlock', kind)
-    )
     for key, value in record['state'].items():
         setattr(enemy, key, value)
     # Interrupt live attacks. After a camera cut an enemy must telegraph again.

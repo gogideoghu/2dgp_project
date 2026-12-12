@@ -7,6 +7,13 @@ from player import Player
 from combat import Enemy, CharacterSkills, HIT_STUN, ATTACK_DURATION, WEAPON, contact_delay, overlaps
 
 
+def draw_attack_signal(x, y, color):
+    # Preserve the attack timing and color without a floating punctuation mark.
+    for dy in range(-8, 9):
+        half = 6 - abs(dy) * 0.65
+        p.draw_line(x-half, y+dy, x+half, y+dy, *color)
+
+
 class PlayerTarget:
     """Expose the enemy-facing hit interface while retaining player defenses."""
     ignores_hit_stun = False
@@ -284,7 +291,7 @@ class ChainBoss(CharacterBoss):
         state = self.pending if self.state == 'skill_warning' else self.state
         if self.state == 'skill_warning':
             self.actor.draw(camera_x, camera_y, 'warn_' + state, self.elapsed, self.facing)
-            p.draw_rectangle(self.x-camera_x-5, self.y-camera_y+160, self.x-camera_x+5, self.y-camera_y+181, 255, 175, 45, filled=True)
+            draw_attack_signal(self.x-camera_x, self.y-camera_y+162, (255,175,45))
             return
         self.actor.draw(camera_x, camera_y, state, self.elapsed, self.facing)
 
@@ -405,7 +412,6 @@ class GauntletBoss(CharacterBoss):
             self.actor.draw(camera_x, camera_y, self.pending, 0., self.facing)
             x, y = self.x-camera_x, self.y-camera_y+160
             color = (255,106,88) if self.pending == 'gauntlet_grab' else (255,182,73)
-            p.draw_rectangle(x-4,y,x+4,y+17,*color,filled=True)
-            p.draw_rectangle(x-4,y-8,x+4,y-3,*color,filled=True)
+            draw_attack_signal(x, y, color)
             return
         self.actor.draw(camera_x, camera_y, self.gauntlet_motion(), self.elapsed, self.facing)

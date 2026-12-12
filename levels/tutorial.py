@@ -97,6 +97,7 @@ class TutorialLevel(Level):
         world, player, combat = self.world, self.player, self.combat
         if self.inventory is None and self.boss.hp <= 0:
             self.inventory = Inventory(tuple(c for c in CHARACTERS if c.name in ('dummy', 'chain')))
+            self.tips.acquire('chain')
         if not world.opened and self.remaining_enemies == 0:
             world.opened = True
             world.walls = world.base_walls + tuple(world.chain_walls)
@@ -107,12 +108,3 @@ class TutorialLevel(Level):
                 and player.x > 550 * 6 and player.y > point(550, 320)[1]):
             self.complete = True
             clear_input(player)
-
-    def draw(self, font):
-        super().draw(font)
-        font.draw(20, s.HEIGHT-30, f'{self.player.character.name.upper()} 튜토리얼   A/D 이동 · W 점프/벽점프 · Shift 대시 · S 급강하', (255,255,255))
-        font.draw(20, s.HEIGHT-60, 'U 공격 · Space 패링      R 재시작 · Esc 메인 메뉴', (255,240,180))
-        goal = '튜토리얼 완료!   R 다시 시작 · Esc 메인 메뉴' if self.complete else f'남은 일반 적 {self.remaining_enemies}   ·   일반 적을 모두 처치하면 파란 문이 열립니다.'
-        font.draw(20, s.HEIGHT-90, goal, (130,230,255))
-        if self.inventory:
-            font.draw(20, s.HEIGHT-120, 'CHAIN 해금!   Tab 캐릭터 교체', (130,230,255))

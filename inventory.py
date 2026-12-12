@@ -69,8 +69,6 @@ class Inventory:
 
     def draw(self, player, combat, font, title_font=None):
         if not self.is_open:
-            art.panel(1042,10,1267,46)
-            font.draw(1070,28,'Tab    캐릭터 교체',art.IVORY)
             return
 
         title = title_font or font
@@ -122,6 +120,4 @@ class Inventory:
         font.draw(454,145,f'{weapon.name}   ·   공격 {weapon.damage}    방어 {weapon.defense}    '
                   f'사거리 {weapon.reach:g}    초당 {weapon.attacks_per_second:g}회',art.MUTED)
         art.divider(441,1180,123)
-        hint = ('↑ / ↓   교체     숫자 키 / 클릭   직접 선택' if combat.can_switch_character()
-                else '교체하려면 전투를 벗어나 지상에 서세요')
-        font.draw(454,84,hint,art.IVORY)
+        font.draw(454,84,'↑ / ↓   교체     숫자 키 / 클릭   직접 선택',art.IVORY)

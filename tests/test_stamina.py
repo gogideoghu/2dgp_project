@@ -14,14 +14,15 @@ class StaminaTests(unittest.TestCase):
         self.player.stamina = 1
         self.player.stamina_recovery_time = .5
         self.combat.enemies.clear()
-        with patch('combat.p.draw_rectangle') as draw, patch('combat.p.load_font') as font:
+        with (patch('combat.p.draw_rectangle') as draw, patch('combat.p.draw_line'),
+              patch('combat.p.load_font') as font):
             self.combat.draw(font.return_value, camera_x=77, camera_y=13)
         fills = [call.args[:4] for call in draw.call_args_list if call.args[4:] == (94, 220, 128)]
         left = self.player.x - 77 - (3 * 15 - 2) / 2
         bottom = self.player.y - 13 - 14
         self.assertEqual(fills, [(left, bottom, left+13, bottom+5),
                                  (left+15, bottom, left+21.5, bottom+5),
-                                 (20, 61, 38, 68), (40, 61, 49, 68)])
+                                 (30, 29, 88, 34), (90, 29, 119, 34)])
 
     def setUp(self):
         self.loader = patch('player.p.load_image')

@@ -11,9 +11,10 @@ from combat import Enemy
 from inventory import Inventory
 from player import Player
 from levels import Level
+from levels.mechanics import MechanicTips
+from levels.drydock_art import DrydockArt
 from levels.tutorial import TutorialLevel
 from world import World
-import settings as s
 
 ASSETS = Path(__file__).resolve().parents[1] / 'assets'
 DATA = json.loads((ASSETS / 'VESSEL_World_V2.json').read_text(encoding='utf-8-sig'))
@@ -95,11 +96,12 @@ class Campaign:
         self.complete=False
         self.map_open=False
         self.atlas=None
-        self.hint=''
+        self.art=DrydockArt()
         self.pending_anchor=None
         self.state={'room':'A00','entry':None,'heroes':['dummy'],'opened':[],'done':{},'dead':{},'cleared':[]}
         if SAVE.exists():
             self.state.update(json.loads(SAVE.read_text(encoding='utf8')))
+        self.tips=MechanicTips(self.state['heroes'])
         self.enter(self.state['room'],self.state['entry'])
 
     def save(self):
@@ -117,6 +119,7 @@ class Campaign:
             self.level=TutorialLevel(self.sound)
         else:
             self.level=Level(Facility(self.room,self.marks),self.sound)
+        self.level.tips=self.tips
         self.player,self.combat,self.world=self.level.player,self.level.combat,self.level.world
         self.inventory=Inventory(tuple(c for c in CHARACTERS if c.name in self.state['heroes']))
         if rid!='A00':
@@ -177,7 +180,6 @@ class Campaign:
 
     def travel(self,q):
         if not self.allowed(q):
-            self.hint='개방 조건  '+EDGES[q['edge']]['gate']
             return
         if self.clear_goal() and self.rid not in self.state['cleared']: self.state['cleared'].append(self.rid)
         self.snapshot()
@@ -188,7 +190,6 @@ class Campaign:
         self.enter(q['target'],q['edge'])
         self.combat.equip_character(hero)
         self.combat.hp,self.combat.shield=hp,shield
-        self.hint=''
         self.save()
 
     def nearby(self):
@@ -237,6 +238,7 @@ class Campaign:
             hero=BOSSES.get(self.rid) if self.rid in BOSSES and self.clear_goal() else None
         if hero and hero!='final' and hero not in self.state['heroes']:
             self.state['heroes'].append(hero)
+            self.tips.acquire(hero)
             self.inventory=Inventory(tuple(c for c in CHARACTERS if c.name in self.state['heroes']))
             self.snapshot()
             self.save()
@@ -256,9 +258,9 @@ class Campaign:
             return
         self.level.draw(font)
         if self.rid!='A00':
-            for q in self.room['portals']:
-                x,y=point(q['spawn_candidate_H'])
-                font.draw(x-self.world.camera_x-20,y-self.world.camera_y+35,'E '+q['target'],(120,240,220))
-        font.draw(22,152,self.room['name']+'   ·   '+self.room['goal'],(245,220,160))
-        font.draw(22,125,'M 지도    E 출입구    Tab 교체    '+self.hint,(230,240,235))
-        if self.complete:font.draw(430,385,'VESSEL  ·  최종 아레나 클리어',(255,220,130))
+            for portal in self.room['portals']:
+                x,y=point(portal['spawn_candidate_H'])
+                x,y=x-self.world.camera_x,y-self.world.camera_y
+                if -32<x<1312 and -60<y<720:
+                    symbol = 'open' if self.allowed(portal) else 'lock'
+                    self.art.sprite(symbol, x, y+35, 42)

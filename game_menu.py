@@ -121,7 +121,7 @@ class Game:
         if self.level:
             level = self.level
             level.draw(font)
-            if level.inventory and not getattr(level, 'map_open', False):
+            if level.inventory and level.inventory.is_open and not getattr(level, 'map_open', False):
                 level.inventory.draw(level.player, level.combat, font)
             return
         p.clear_canvas()

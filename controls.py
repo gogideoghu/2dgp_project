@@ -85,7 +85,6 @@ def handle_combat(event, combat):
     if slot is not None:
         if combat.grapple and slot == 0:
             combat.cancel_grapple()
-            combat.message = 'Grapple released.'
         elif combat.hp and combat.state == 'idle' and player.dash_remaining <= 0:
             combat.use_skill(slot)
         return
