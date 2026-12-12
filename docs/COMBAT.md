@@ -1,5 +1,7 @@
 # COMBAT — 공격·스킬·적·보스
 
+V4의 일반 적은 같은 층에서 근접 2명과 사수 1명까지 동시에 공격한다. CHAIN과 GAUNTLET은 기존 보스 로직을 사용한다. 나머지 보스의 예고와 공격은 `levels/encounters.py`에서 처리한다. [V4 본편](CAMPAIGN_V4.md)
+
 > **범위:** 전투 및 적 행동. 체력/실드의 피해 순서, 비전투 판정과 회복은 [HEALTH.md](HEALTH.md), 적 처치 상태 저장은 [SAVE_SYSTEM.md](SAVE_SYSTEM.md)가 기준이다.
 
 ## 1. 플레이어 기본 전투 (기존 구현 문서)

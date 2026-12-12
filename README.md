@@ -1,9 +1,11 @@
 # VESSEL
 
-Python과 pico2d로 만든 2D 횡스크롤 액션 게임이다. 메인 메뉴에서 VESSEL 월드 V2, 튜토리얼, 기본 테스트맵을 선택할 수 있다.
+Python과 pico2d로 만든 2D 횡스크롤 액션 게임이다. 메인 메뉴의 첫 항목에서 V4 본편을 시작하거나 이어서 플레이한다.
 
 | 레벨 | 플레이 내용 |
 | --- | --- |
+| 본편 · 7번 건선거 | 17명과 CHAIN을 상대하는 도입부에서 시작한다. 한 척의 폐선에 연결된 20개 구역에서 능력을 모아 관제기를 정지한다. |
+| VESSEL 월드 V2 | 기존 방 단위 캠페인과 저장 파일을 유지한다. |
 | 튜토리얼 레벨 | DUMMY로 점프·벽타기·대시·전투를 익힌다. 일반 적 8명을 처치해 파란 문을 열고 CHAIN 보스 처치 후 출구에 도달하면 완료된다. |
 | 기본 테스트맵 | 여섯 캐릭터를 교체하며 이동, 전투, 고유 능력을 시험한다. 근접 적 4명, 원거리 적 2명과 능력별 장치가 있다. |
 
@@ -15,7 +17,11 @@ Python과 pico2d로 만든 2D 횡스크롤 액션 게임이다. 메인 메뉴에
 python main.py
 ```
 
-메뉴는 `W/S` 또는 `↑/↓`로 이동하고 `Enter`나 마우스 왼쪽 클릭으로 선택한다. 레벨에서 `R`은 현재 레벨을 처음부터 다시 시작하고 `Esc`는 메인 메뉴로 돌아간다. 인벤토리가 열려 있으면 `Esc`로 먼저 닫는다. 메인 메뉴에서 `Esc`를 누르면 종료한다. 처음에는 전체화면으로 시작한다. `F11`로 선택한 화면 모드는 다음 실행에도 적용된다. 이번 실행을 창으로 시작하려면 `--windowed`를 붙인다.
+메뉴는 `W/S` 또는 `↑/↓`로 이동하고 `Enter`나 마우스 왼쪽 클릭으로 선택한다. V4에서는 사망 후 `R`로 마지막 저장 지점에서 다시 시도한다. 개발 레벨에서는 `R`로 처음부터 다시 시작한다. `Esc`는 메인 메뉴로 돌아간다. 인벤토리가 열려 있으면 `Esc`로 먼저 닫는다. 메인 메뉴에서 `Esc`를 누르면 종료한다. 기본 실행은 처음에 전체화면으로 시작한다. 설치 시 만든 V4 바탕화면 바로가기는 창 모드로 열린다. `F11`로 선택한 화면 모드는 다음 실행에도 적용된다. 이번 실행을 창으로 시작하려면 `--windowed`를 붙인다.
+
+본편만 바로 열려면 `python main.py --campaign --windowed`를 실행한다. 이동은 A/D, 점프는 W, 회색 발판 하강은 S, 대시는 Shift, 공격은 U, 패링은 Space, 기술은 I/J/K다. E로 조사하고 Tab으로 캐릭터를 교체한다. M으로 발견한 지도와 이동 지점을 본다. 첫 항목에서 N을 누르면 기존 저장을 백업하고 새 게임을 시작할 수 있다.
+
+[본편 진행과 검증 결과](docs/CAMPAIGN_V4.md) · [전체 월드](docs/VESSEL_World.png) · [도입부](docs/VESSEL_Opening.png) · [아트 및 사운드 목록](docs/VESSEL_Resources.md)
 
 튜토리얼을 바로 열 때는 `python training.py`, 기본 테스트맵은 `python tutorial.py`를 사용한다. 두 레벨의 진행은 해당 플레이 세션 동안 유지된다.
 
@@ -24,6 +30,8 @@ python main.py
 | 경로 | 역할 |
 | --- | --- |
 | `main.py`, `game_menu.py` | 공통 실행 루프, 메뉴 선택, 레벨 재시작과 복귀 |
+| `levels/campaign.py`, `levels/dock.py`, `levels/encounters.py` | 본편 진행·지도·저장, 고정 지형과 장치, 적과 보스 |
+| `levels/stream.py`, `assets/v4/` | 공간 인덱스 빌드, 데이터와 화면 가시성 처리 |
 | `levels/tutorial.py`, `levels/sandbox.py` | 각 레벨의 지형, 시작 위치, 적과 진행 조건 |
 | `world.py`, `terrain_render.py` | 공통 충돌, 카메라와 지형 출력 |
 | `player.py`, `controls.py`, `combat.py` | 이동, 입력, 전투 |
@@ -32,7 +40,7 @@ python main.py
 
 ## 문서 목차
 
-방·저장·웨이포인트 문서는 다음 본편 설계에 참고할 기획이다. 현재 실행 범위는 위의 두 레벨이다.
+V4의 실제 진행 순서와 검증 범위는 [본편 문서](docs/CAMPAIGN_V4.md)를 따른다. 각 기능 문서에서 이전 설계와의 차이를 확인할 수 있다.
 
 | 파일 | 담당 내용 |
 | --- | --- |
@@ -64,4 +72,4 @@ python main.py
 
 ## VESSEL 월드 V2
 
-python vessel_v2.py로 캠페인을 시작한다. M은 월드맵, E는 인접 출입구, Tab은 캐릭터 교체다. 진행 기록은 %LOCALAPPDATA%\VESSEL\campaign-v2.json에 저장한다. Windows 배포본은 PyInstaller가 설치된 환경에서 python -m PyInstaller VESSEL.spec으로 빌드한다.
+`python vessel_v2.py`로 이전 캠페인을 시작한다. M은 월드맵, E는 인접 출입구, Tab은 캐릭터 교체다. 진행 기록은 %LOCALAPPDATA%\VESSEL\campaign-v2.json에 저장한다. Windows 배포본은 PyInstaller가 설치된 환경에서 `python -m PyInstaller VESSEL.spec`으로 빌드한다. 생성된 `dist/VESSEL` 폴더 전체를 함께 배포한다. 실행 파일은 네 가지 메뉴 항목을 모두 제공한다.

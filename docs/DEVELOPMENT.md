@@ -2,7 +2,7 @@
 
 ## 실행 구조
 
-`main.py`가 SDL 창과 입력, 폰트, 오디오, 120Hz 업데이트를 관리한다. `game_menu.py`는 두 레벨 중 하나를 생성하고, 인벤토리가 열린 동안에는 시뮬레이션을 멈춘다. 메뉴에서 레벨을 다시 선택하거나 플레이 중 R을 누르면 레벨의 플레이어, 전투, 지형과 장치를 새로 생성한다.
+`main.py`가 SDL 창과 입력, 폰트, 오디오, 120Hz 업데이트를 관리한다. `game_menu.py`는 본편과 개발 레벨, V2 중 선택한 항목을 열고, 인벤토리가 열린 동안에는 시뮬레이션을 멈춘다. 개발 레벨은 R로 초기화한다. 본편은 사망 후 R로 저장된 진행을 복원한다. 경계를 넘을 때는 현재 세션을 유지한다.
 
 `levels/__init__.py`의 `Level`은 공통 플레이어와 전투를 준비한다. `levels/tutorial.py`는 튜토리얼 도면, 함정, 출구와 CHAIN 해금을, `levels/sandbox.py`는 기본 테스트맵의 벽, 적과 능력 시험 장치를 담당한다. 공통 충돌과 카메라는 `world.py`에 있다.
 
@@ -20,11 +20,18 @@
 ## 검증
 
 ```powershell
-python -m unittest discover -q
+python verify.py
+python -m unittest discover -s tests
+python tools/playthrough_v4.py
+python tools/playthrough_v4.py --render all
+python tools/benchmark_v4.py
+python main.py --campaign --windowed --smoke-test
 python main.py --smoke-test
 python training.py --smoke-test
 python tutorial.py --smoke-test
 ```
+
+`assets/v4/world.json`을 편집하면 `python levels/stream.py`로 index, rules, payload를 함께 다시 만든다. `verify.py`는 임시 폴더에 재생성한 결과와 Git에 등록한 파일을 비교한다. 자동 플레이와 지점 순회 측정은 개별 임시 세이브를 사용한다. [V4 검증 범위](CAMPAIGN_V4.md)를 참고한다.
 
 `tests/test_game_menu.py`는 SDL 키보드와 마우스 이벤트로 두 레벨의 진입·복귀와 인벤토리 닫기를 확인한다. `tests/test_tutorial.py`는 출발 위치, 함정, 일반 적 처치에 따른 문 개방, CHAIN 해금·완료 조건을 검증한다. 기본 테스트맵에서 GAUNTLET 보스 동작을 확인할 때는 `python tutorial.py --gauntlet-boss`를 사용한다.
 

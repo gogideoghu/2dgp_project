@@ -1,5 +1,7 @@
 # CHARACTERS — 캐릭터 획득과 교체
 
+V4에서는 해금한 캐릭터만 Tab 목록에 표시한다. 첫 보스는 CHAIN이며 TAIL은 선미에 있다. GAUNTLET과 SHADOW의 획득 순서는 자유다. [V4 본편](CAMPAIGN_V4.md)
+
 > **담당 범위:** 캐릭터 목록, 기본 이동 속도, 해금/선택/교체, 고유 능력의 연결. HP·실드 수치 계산과 회복의 유일한 상세 기준은 [HEALTH.md](HEALTH.md)이다.
 
 ## 1. 캐릭터 목록
