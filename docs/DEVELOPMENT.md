@@ -13,6 +13,8 @@
 | 캐릭터와 전투 | [characters.py](../characters.py)에 수치와 기술 ID가 있다. [combat.py](../combat.py), [vessel_skills.py](../vessel_skills.py), [gauntlet.py](../gauntlet.py), [boss.py](../boss.py)가 타격, 방어와 기술을 처리한다. |
 | 화면과 소리 | [건선거 원화](../levels/drydock_art.py), [인벤토리](../inventory.py), [획득 설명](../levels/mechanics.py), [효과음](../combat_audio.py)을 각각 관리한다. |
 
+[미니맵](../levels/minimap.py)은 [전체 지도](../levels/campaign.py)와 구역 발견 및 사슬 우물 가림 판정을 공유한다. 화면 오른쪽과 위쪽에서 16px씩 여백을 두고, 논리 화면 기준 222×132px 테두리 안에 주변 4,000×2,200px를 표시한다. 공간 색인만 조회하며 월드의 활성 목록과 저장 상태는 바꾸지 않는다.
+
 ## 월드 데이터를 바꿀 때
 
 [배치 원본](../assets/v4/world.json)을 수정했다면 `python levels/stream.py`로 `index.json`, `rules.json`과 `payload.bin`을 함께 생성한다. `python verify.py`는 임시 폴더에 다시 만든 결과를 저장소의 파일과 대조한다. 구역과 통로의 배치, 시작 시야와 중복 읽기 여부도 검사한다.
@@ -31,6 +33,7 @@ python tools/playthrough_v4.py
 
 | 변경 범위 | 관련 검사 |
 |---|---|
+| 미니맵의 구역 발견, 보스 방 가림, 문과 이동 지점, 20구역 표시 범위와 화면 전환 | [test_minimap.py](../tests/test_minimap.py) |
 | 같은 높이 급강하, 2단 점프, 다른 층 착지, 방향 전환, 견인과 일시정지 | [test_camera.py](../tests/test_camera.py) |
 | 교체 알림음 제거, 글자 없는 일반 플레이, 기믹 설명 순서, 이어하기 | [test_quiet_gameplay.py](../tests/test_quiet_gameplay.py) |
 | 구역 상태, 저장, 보너스, 잠금, 장치와 이동 경로 | [test_campaign_v4.py](../tests/test_campaign_v4.py) · [test_dock_routes.py](../tests/test_dock_routes.py) |

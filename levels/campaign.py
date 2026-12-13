@@ -11,7 +11,7 @@ import ui_art as ui
 from characters import CHARACTERS
 from controls import clear_input
 from inventory import Inventory
-from levels import Level
+from levels import Level, minimap
 from levels.dock import (
     ACTORS,
     CYAN,
@@ -476,28 +476,17 @@ class CampaignLevel(Level):
             return 60 + x / 20, 45 + y / 20
 
         for uid, (bounds, kind, *_) in self.world.view.ix.items():
-            if not self.world.view.entry and self.world.view.inside_mask(uid):
-                continue
-            if OWNER.get(uid) not in self.seen or kind not in (
-                'solid',
-                'deck',
-                'oneway',
-                'lock',
-                'door',
-                'hatch',
-            ):
+            if kind not in minimap.TERRAIN or not minimap.charted(self.world.view, self.seen, uid):
                 continue
             l, b, r, t = bounds
             color = (
                 (133, 159, 166)
                 if kind in ('solid', 'deck', 'oneway')
-                else (CYAN if uid in self.flags else (240, 141, 72))
+                else (CYAN if uid in self.flags else minimap.LOCKED)
             )
             p.draw_rectangle(*xy(l, b), *xy(r, t), *color, filled=True)
         for uid, (bounds, kind, *_) in self.world.view.ix.items():
-            if OWNER.get(uid) not in self.seen or uid in self.flags:
-                continue
-            if not self.world.view.entry and self.world.view.inside_mask(uid):
+            if uid in self.flags or not minimap.charted(self.world.view, self.seen, uid):
                 continue
             symbol = {
                 'P23.LOCK': 'cloak',
@@ -548,8 +537,12 @@ class CampaignLevel(Level):
         for actor in self.encounters.fringe:
             actor.draw_sprite(w.camera_x, w.camera_y)
 
+        playing = self.combat.hp > 0 and not self.complete and not self.inventory.is_open
+        if playing:
+            minimap.draw_minimap(w, self.player, self.seen, self.waypoints)
         if self.error:
-            w.art.sprite('save', 1244, 680, 26, 35, tint=(255, 86, 68))
+            save_x = minimap.LEFT - 37 if playing else 1244
+            w.art.sprite('save', save_x, 680, 26, 35, tint=(255, 86, 68))
         if self.combat.hp <= 0:
             p.draw_rectangle(0, 0, 1280, 720, 36, 4, 7, 115, filled=True)
         elif self.complete:
