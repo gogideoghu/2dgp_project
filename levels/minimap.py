@@ -4,9 +4,23 @@ import pico2d as p
 
 import settings as s
 import ui_art as ui
-from levels.dock import CYAN, GATES, OWNER, ZONES
+from levels.dock import CYAN, EXTRA_BY_ZONE, HATCHES, OWNER, STATIC, ZONES
+from levels.stream import touches
 
-TERRAIN = {'solid', 'deck', 'oneway'} | GATES
+TERRAIN = STATIC | {'oneway'}
+# A gate on a boundary can be seen before crossing into the next zone.
+GATE_ZONES = {
+    'stern_pass': {'W0', 'T0'}, 'B3.crack': {'B3'},
+    'P10.LOCK': {'H0', 'D0'}, 'P21.LOCK': {'W1', 'B1'},
+    'P24.UNDER': {'D0', 'S1'}, 'P24.LOCK': {'D0', 'S1'},
+    'P23.LOCK': {'G0', 'B3'}, 'P25.LOCK': {'T0', 'R0'},
+    'P20.LOCK': {'F0', 'F1'}, 'P15.LOCK': {'S0', 'S1'},
+}
+# Leave the outline of narrow rooms, gate seals and shaft entrances clear.
+LABEL_OFFSETS = {
+    'R0': (-28, 6), 'W1': (-27, 0), 'B1': (31, 0), 'B3': (25, 0),
+    'A0': (10, 5), 'A2': (-10, -3), 'F1': (0, 13), 'S0': (0, 8),
+}
 LOCKED = (240, 141, 72)
 SCALE = 20
 # Interior of the metal frame, in logical screen coordinates.
@@ -16,7 +30,38 @@ CX, CY = (LEFT + RIGHT) // 2, (BOTTOM + TOP) // 2
 
 
 def charted(view, seen, uid):
-    return OWNER.get(uid) in seen and (view.entry or not view.inside_mask(uid))
+    return (
+        uid not in view.retracted
+        and OWNER.get(uid) in seen
+        and (view.entry or not view.inside_mask(uid))
+    )
+
+
+def geometry(world, seen, region=None):
+    """Read the collision layout without loading any objects or revealing unseen rooms."""
+    view = world.view
+    for uid in (sorted(view.query(region)) if region else view.ix):
+        box, kind, *_ = view.ix[uid]
+        if kind in TERRAIN and charted(view, seen, uid):
+            yield uid, tuple(box), kind
+    for zone, walls in EXTRA_BY_ZONE.items():
+        if zone in seen:
+            for box in walls:
+                if region is None or touches(box, region):
+                    yield None, box, 'partition'
+    # Some runtime seals move or replace the source object's bounds entirely.
+    for uid, box in world.gates.items():
+        if region is not None and not touches(box, region):
+            continue
+        if not seen.intersection(GATE_ZONES.get(uid, (OWNER.get(uid),))):
+            continue
+        if uid in view.ix and not view.entry and view.inside_mask(uid):
+            continue
+        yield uid, box, 'gate'
+
+
+def unlocked(uid, flags):
+    return uid in flags or (uid in HATCHES and HATCHES[uid] in flags)
 
 
 def draw_minimap(world, player, seen, waypoints):
@@ -42,16 +87,12 @@ def draw_minimap(world, player, seen, waypoints):
         p.draw_line(LEFT, j, RIGHT, j, 91, 155, 162, 36)
 
     # Query only the spatial index. Never stream or wake actors for the minimap.
-    view = world.view
-    for uid in sorted(view.query(region), key=lambda u: (view.ix[u][1] in GATES, u)):
-        box, kind, *_ = view.ix[uid]
-        if kind not in TERRAIN or not charted(view, seen, uid):
-            continue
+    for uid, box, kind in geometry(world, seen, region):
         l, b = xy(box[0], box[1])
         r, t = xy(box[2], box[3])
         l, b, r, t = max(LEFT, l), max(BOTTOM, b), min(RIGHT, r), min(TOP, t)
-        if kind in GATES:
-            color = CYAN if uid in world.flags else LOCKED
+        if kind == 'gate':
+            color = CYAN if unlocked(uid, world.flags) else LOCKED
             p.draw_rectangle(l, b, r, t, *color, filled=True)
         elif kind == 'oneway':
             p.draw_rectangle(l, max(b, t - 1), r, t, 146, 191, 194, filled=True)

@@ -11,7 +11,7 @@ import ui_art as ui
 from characters import CHARACTERS
 from controls import clear_input
 from inventory import Inventory
-from levels import Level, minimap
+from levels import Level, minimap, signals
 from levels.dock import (
     ACTORS,
     CYAN,
@@ -291,6 +291,8 @@ class CampaignLevel(Level):
             return 'B1'
         if x >= 18299 and 2700 <= y < 4850:
             return 'B3'
+        if 12905 <= x < 14043 and 4640 <= y < 4900:
+            return 'D0'
         if 10875 <= x < 14514 and 2030 <= y < 4900:
             return 'S1'
         if (x < 6380 and y > 7000) or x < 2550 or (y < 3450 and x < 8555):
@@ -473,37 +475,36 @@ class CampaignLevel(Level):
         ui.divider(40, 1240, 67)
 
         def xy(x, y):
-            return 60 + x / 20, 45 + y / 20
+            return 90 + x / 21.5, 44 + y / 21.5
 
-        for uid, (bounds, kind, *_) in self.world.view.ix.items():
-            if kind not in minimap.TERRAIN or not minimap.charted(self.world.view, self.seen, uid):
-                continue
-            l, b, r, t = bounds
-            color = (
-                (133, 159, 166)
-                if kind in ('solid', 'deck', 'oneway')
-                else (CYAN if uid in self.flags else minimap.LOCKED)
-            )
+        seals = []
+        for uid, (l, b, r, t), kind in minimap.geometry(self.world, self.seen):
+            color = (133, 159, 166)
+            if kind == 'gate':
+                if minimap.unlocked(uid, self.flags):
+                    color = CYAN
+                else:
+                    color = minimap.LOCKED
+                    # The two leaves of P24 open together. Leave the neighboring
+                    # hook seal clear on the floor just below them.
+                    if uid != 'P24.UNDER':
+                        x, y = xy((l + r) / 2, (b + t) / 2)
+                        if uid == 'P10.EXIT':
+                            x, y = x + 7, y - 13
+                        seals.append((uid, x, y))
+            elif kind == 'oneway':
+                b = max(b, t - 20)
+                color = (173, 202, 200)
             p.draw_rectangle(*xy(l, b), *xy(r, t), *color, filled=True)
-        for uid, (bounds, kind, *_) in self.world.view.ix.items():
-            if uid in self.flags or not minimap.charted(self.world.view, self.seen, uid):
-                continue
-            symbol = {
-                'P23.LOCK': 'cloak',
-                'P14.LOCK': 'fracture',
-                'P17.LOCK': 'power',
-                'P16.LOCK': 'cloak',
-                'P19.CAP': 'power',
-                'P10.EXIT': 'grapple',
-                'P12.LOCK': 'grapple',
-            }.get(uid, 'locked')
-            if kind in ('door', 'lock', 'hatch'):
-                l, b, r, t = bounds
-                art.sprite(symbol, *xy((l + r) / 2, (b + t) / 2), 15, 18)
+        for uid, x, y in seals:
+            p.draw_rectangle(x - 11, y - 10, x + 11, y + 10, 13, 19, 22, 225, filled=True)
+            signals.emblem(art, uid, self.flags, x, y, 21)
         for zone in sorted(self.seen):
             x, y = xy(*ZONES[zone]['focus'])
+            dx, dy = minimap.LABEL_OFFSETS.get(zone, (0, 0))
+            x, y = x + dx, y + dy
             color = CYAN if zone in self.safe else ((247, 179, 100) if zone in self.flags else INK)
-            p.draw_rectangle(x - 19, y + 3, x + 31, y + 27, 11, 21, 25, filled=True)
+            font.draw(x + 1, y + 14, zone, (6, 14, 16))
             art.sprite('complete' if zone in self.safe else 'incomplete', x - 11, y + 15, 13, 13)
             font.draw(x, y + 15, zone, color)
         for index, z in enumerate(self.waypoints):
@@ -519,13 +520,15 @@ class CampaignLevel(Level):
             token = {'B1': 'cargo', 'B2': 'book', 'B3': 'record', 'S0': 'cloak'}[dest]
             art.sprite(token, 70, 33, 43, 36)
             font.draw(107, 32, '← →   ' + ZONES[dest]['name'] + '     Enter 이동', ui.IVORY)
-        for x, symbol, label in [
-            (814, 'position', '현재'),
-            (926, 'locked', '잠금'),
-            (1034, 'complete', '완료'),
-        ]:
-            art.sprite(symbol, x, 32, 21, 24)
-            font.draw(x + 18, 32, label, ui.MUTED)
+        for i, (mark, (name, key, _)) in enumerate(signals.SKILLS.items()):
+            x = (420, 551, 661, 836, 1001)[i]
+            art.sprite(mark, x, 32, 26, 16 if mark == 'plate' else 27)
+            font.draw(x + 17, 32, name.upper() + ' ' + key, ui.IVORY)
+        if not self.error:
+            for x, symbol, label in [(846, 'position', '현재'), (965, 'locked', '잠금'),
+                                     (1080, 'complete', '완료')]:
+                art.sprite(symbol, x, 684, 21, 24)
+                font.draw(x + 18, 684, label, ui.MUTED)
         font.draw(1160, 32, 'M 닫기', ui.BRASS)
 
     def draw(self, font):
@@ -539,6 +542,7 @@ class CampaignLevel(Level):
 
         playing = self.combat.hp > 0 and not self.complete and not self.inventory.is_open
         if playing:
+            signals.draw_prompt(w, font)
             minimap.draw_minimap(w, self.player, self.seen, self.waypoints)
         if self.error:
             save_x = minimap.LEFT - 37 if playing else 1244

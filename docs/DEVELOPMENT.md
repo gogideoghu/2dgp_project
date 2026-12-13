@@ -13,7 +13,9 @@
 | 캐릭터와 전투 | [characters.py](../characters.py)에 수치와 기술 ID가 있다. [combat.py](../combat.py), [vessel_skills.py](../vessel_skills.py), [gauntlet.py](../gauntlet.py), [boss.py](../boss.py)가 타격, 방어와 기술을 처리한다. |
 | 화면과 소리 | [건선거 원화](../levels/drydock_art.py), [인벤토리](../inventory.py), [획득 설명](../levels/mechanics.py), [효과음](../combat_audio.py)을 각각 관리한다. |
 
-[미니맵](../levels/minimap.py)은 [전체 지도](../levels/campaign.py)와 구역 발견 및 사슬 우물 가림 판정을 공유한다. 화면 오른쪽과 위쪽에서 16px씩 여백을 두고, 논리 화면 기준 222×132px 테두리 안에 주변 4,000×2,200px를 표시한다. 공간 색인만 조회하며 월드의 활성 목록과 저장 상태는 바꾸지 않는다.
+[미니맵](../levels/minimap.py)은 [전체 지도](../levels/campaign.py)와 구역 발견 및 사슬 우물 가림 판정을 공유한다. 화면 오른쪽과 위쪽에서 16px씩 여백을 두고, 논리 화면 기준 222×132px 테두리 안에 주변 4,000×2,200px를 표시한다. 공간 색인과 구역별 보강 벽, 실제 문 좌표를 조회한다. 월드의 활성 목록과 저장 상태는 바꾸지 않는다.
+
+[길 안내](../levels/wayfinding.py)는 진행 상태와 실제 발판 좌표를 이용한다. [문양과 키 표시](../levels/signals.py)는 문, 기술 사용 지점, M 지도의 기호를 연결한다. E는 실제 조작과 같은 `Dock.interaction_target` 판정으로 그린다. `View.retracted`는 접힌 발판과 제거한 중복 발판을 충돌, 화면 및 지도에서 함께 제외한다.
 
 ## 월드 데이터를 바꿀 때
 
@@ -35,7 +37,8 @@ python tools/playthrough_v4.py
 |---|---|
 | 미니맵의 구역 발견, 보스 방 가림, 문과 이동 지점, 20구역 표시 범위와 화면 전환 | [test_minimap.py](../tests/test_minimap.py) |
 | 같은 높이 급강하, 2단 점프, 다른 층 착지, 방향 전환, 견인과 일시정지 | [test_camera.py](../tests/test_camera.py) |
-| 교체 알림음 제거, 글자 없는 일반 플레이, 기믹 설명 순서, 이어하기 | [test_quiet_gameplay.py](../tests/test_quiet_gameplay.py) |
+| 복귀 발판, 지도와 실제 벽 일치, 갈고리 실패 후 복귀, 장치 7곳과 기술 5종 표시 | [test_wayfinding.py](../tests/test_wayfinding.py) |
+| 교체 알림음 제거, 평상시 문구 숨김, 기믹 설명 순서, 이어하기 | [test_quiet_gameplay.py](../tests/test_quiet_gameplay.py) |
 | 구역 상태, 저장, 보너스, 잠금, 장치와 이동 경로 | [test_campaign_v4.py](../tests/test_campaign_v4.py) · [test_dock_routes.py](../tests/test_dock_routes.py) |
 | 메뉴, 전체화면 전환, 인벤토리 입력 | [test_game_menu.py](../tests/test_game_menu.py) · [test_display.py](../tests/test_display.py) · [test_inventory.py](../tests/test_inventory.py) |
 | 피해와 실드, 스태미나, 기술 | [test_combat.py](../tests/test_combat.py) · [test_stamina.py](../tests/test_stamina.py) · [test_vessel_skills.py](../tests/test_vessel_skills.py) |

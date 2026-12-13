@@ -102,9 +102,8 @@ DECOR = [
     ('lantern', 12170, 6904, 247),
     ('pennant', 11620, 5320, 286),
     ('cargo_stack', 7417, 4984, 108),
-    ('lantern', 5526, 5300, 290),
     ('valve', 5640, 3896, 252),
-    ('cargo_stack', 9370, 3822, 104),
+    ('cargo_stack', 9310, 3822, 104),
     ('pennant', 2950, 5245, 229),
     ('winch', 3970, 5230, 234),
     ('lantern', 13730, 5276, 244),
@@ -229,11 +228,6 @@ class DrydockArt:
             a = round(left + i * length)
             b = round(left + (i + 1) * length)
             self.sprite(name, (a + b) / 2, top - height / 2, b - a, height, **style)
-
-    def glint(self, x, y):
-        # A small reflection on usable objects, separate from combat's parry flash.
-        wave = math.sin(self.time * 2.6)
-        self.sprite('bonus', x, y + wave * 3, 23, 23, alpha=round(212 + 35 * wave))
 
     def bulkhead(self, bounds, uid, unlocked):
         l, b, r, t = bounds

@@ -70,6 +70,7 @@ class View:
         self.active = {}
         self.states = {}
         self.gone = set()
+        self.retracted = set()
         self.cells = defaultdict(set)
         self.entry = False
         self.reads = 0
@@ -99,7 +100,7 @@ class View:
         ids = set()
         for key in tiles(box):
             ids.update(self.cells.get(key, ()))
-        return {u for u in ids - self.gone if touches(self.render_box(u), box)}
+        return {u for u in ids - self.gone - self.retracted if touches(self.render_box(u), box)}
 
     def collision(self, swept):
         """Metadata only. The game must provide the actual swept hurtbox."""
