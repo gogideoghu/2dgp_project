@@ -1,10 +1,10 @@
 # ANIMATIONS — 캐릭터 아틀라스 및 리소스
 
-캐릭터별 런타임 아틀라스는 프로젝트 루트에, 원본과 배치 정보는 `tools/atlas_sources/`에 있다.
+게임이 읽는 캐릭터 아틀라스와 [프레임 목록](../atlas_manifest.json)은 프로젝트 루트에 있다. [제작 원본](../tools/atlas_sources/)과 [V4 배경·장치·관제기·효과음](VESSEL_Resources.md)을 별도로 관리한다.
 
 추가 스킬 11종은 각 캐릭터 아틀라스의 전투 포즈와 `motion.py`의 전용 키프레임을 사용한다. `assets/vessel_skills.png`는 스킬당 192×192 투명 프레임 여섯 장으로 구성된 이펙트 시트다. 원화는 `assets/painted_effects.png`에 있다. 원화의 앞 11칸은 동작별 회전·이동·잔광이 붙는 애니메이션으로 패킹한다. 재생성 도구는 `tools/build_vessel_effects.py`이며 제작 시 pygame을 사용한다.
 
-무기고 배경과 UI용 철제 패널·선택 테두리·HUD 플레이트·구분선은 `assets/ui/`에 있다. 캐릭터 초상화는 여섯 게임 아틀라스의 대기 자세에서 추출했다. `ui_art.py`는 패널의 모서리 비율을 유지해 메인 메뉴, 교체 화면과 플레이 HUD에 그린다.
+Tab 화면의 무기고 배경과 UI용 철제 패널·선택 테두리·HUD 플레이트·구분선은 `assets/ui/`에 있다. 캐릭터 초상화는 여섯 게임 아틀라스의 대기 자세에서 추출했다. `ui_art.py`는 패널의 모서리 비율을 유지해 메인 메뉴, 교체 화면과 플레이 HUD에 그린다. 메인 메뉴의 배경은 건선거의 갑판 원화다.
 
 ## 1. 공통 캐릭터 아틀라스 규격
 
@@ -12,9 +12,9 @@
 | --- | --- |
 | 최종 파일 | 캐릭터별 완성 `*_atlas.png` 1장 |
 | 이미지 | 기본 `4096×3072`, CHAIN·GAUNTLET `4096×3584` RGBA PNG |
-| 그리드 | 8열, 기본 6행. CHAIN은 51셀, GAUNTLET은 55셀 사용 |
+| 그리드 | 8열, 기본 6행. CHAIN과 GAUNTLET은 7행 |
 | 단일 셀 | `512×512` |
-| 투명 여백 | 셀 내부 **최소 32px** (기존 공통 규격 문장 기준) |
+| 투명 여백 | 셀 가장자리에서 최소 32px |
 | 원본 배치 기준 높이 | 128 설계 단위 |
 | 텍스처의 기준 높이 | 프레임별 `frame_reference_heights`. 여섯 캐릭터의 정지 자세는 모두 350px |
 | 발 기준점 | 셀 좌하단 기준 `(256, 128)` |
@@ -28,7 +28,7 @@
 - 원본 시트는 빌드/편집에만 사용하고 런타임에는 완성 아틀라스만 로드한다.
 - `4096×3072×4byte`의 비압축 RGBA 데이터는 캐릭터당 약 **48MiB**다. PNG 압축 파일 크기와 다르며, 여섯 캐릭터를 모두 동시에 GPU에 보관한다고 가정하지 않는다.
 
-**기존 문서 간 불일치 정리:** 이전 README에는 다른 문단에서 '64px 투명 테두리'도 기록되어 있었다. 이 문서에서는 아틀라스 **공통 규격 섹션에 명시된 최소 32px**을 기준으로 통일한다. 실제 아틀라스·검증 스크립트와 일치하는지 확인 후 변경해야 하며, 64px을 추가 의무사항으로 중복 정의하지 않는다.
+실제 등록 프레임은 DUMMY 40개, CHAIN 51개, TAIL 45개, GAUNTLET 55개, SHOCK 31개, SHADOW 34개다. [검증 도구](../tools/validate_uniform_atlases.ps1)가 이미지 크기와 셀 사방 32px의 투명 여백을 확인한다.
 
 ## 2. 동작별 리소스 주의사항
 
@@ -67,7 +67,7 @@ GAUNTLET 아틀라스에는 Gemini 시트에서 가져온 반대손 공격·니�
 
 ## 3. 원본 관리 및 검증 명령
 
-기존 도구 위치 기록:
+아틀라스 원본과 관련 도구는 다음 위치에 있다.
 
 ```text
 tools/atlas_sources/recipe.json
@@ -79,12 +79,12 @@ build/animation-audit/
 atlas_manifest.json
 ```
 
-PowerShell 예시:
+원본을 편집한 경우 Windows PowerShell에서 실행하는 순서다. 그림 검증 도구는 .NET Framework의 `System.Drawing`을 사용하므로 여기서는 `powershell.exe`로 실행한다. 아틀라스 빌드는 PNG와 매니페스트를 다시 쓴다. 검증만 할 때는 두 번째 명령부터 실행한다.
 
 ```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_uniform_atlases.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/validate_uniform_atlases.ps1
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/preview_animation_frames.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File tools/build_uniform_atlases.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File tools/validate_uniform_atlases.ps1
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File tools/preview_animation_frames.ps1
 python tools/verify_animation_render.py
 ```
 
@@ -92,8 +92,7 @@ python tools/verify_animation_render.py
 
 - `recipe.json`에서 원본 이미지 범위와 공통 셀 배치를 정의한다.
 - 원본 범위를 벗어난 참조는 빌드 단계에서 차단한다.
-- SHADOW 원본 재가져오기(기존 기록): `tools/import_shadow.ps1` 실행 후 공통 아틀라스 재빌드.
-- 실제 스크립트 경로나 자산 구성은 소스 프로젝트에서 반드시 확인한다.
+- SHADOW의 [제작 기록](../tools/atlas_sources/shadow_generation.md)을 참고한다. 원본을 변경했을 때는 `tools/import_shadow.ps1` 실행 후 공통 아틀라스를 다시 빌드한다.
 
 ## 4. 최적화·품질 기준
 
@@ -105,13 +104,13 @@ python tools/verify_animation_render.py
 
 ## 5. 전체화면 출력과 배경
 
-화면은 1280×720 논리 좌표를 사용한다. SDL은 Windows 모니터별 DPI를 인식하며, 배경·적·이펙트 텍스처에 선형 필터를 사용한다. HUD와 메뉴 글자는 현재 출력 배율에 맞는 크기로 래스터화한다.
+화면은 1280×720 논리 좌표를 사용한다. SDL은 Windows 모니터별 DPI를 인식하며, 배경·적·이펙트 텍스처에 선형 필터를 사용한다. 메뉴와 지도, 인벤토리, 획득 시 한 번 나오는 기믹 설명은 현재 출력 배율에 맞춰 그린다. 평소 HUD는 게이지로 정보를 전달한다.
 
 두 연습 맵은 `vessel_vaults.png`의 아치형 지하 시설을 배경으로 사용한다. 카메라 위치에 따라 파노라마의 표시 구간이 이동한다. `vessel_stone.png`의 돌결은 월드 좌표에 맞춰 벽과 바닥 전체에 이어지며, 노출된 윗면에만 `vessel_floor.png`를 얇게 겹친다.
 
-원본 배포본에서 다시 가져오려면 다음 두 명령을 실행한다. 가져오기 도구는 장검·CHAIN 시트와 가시 바리케이드의 흰 배경을 투명하게 처리한다. 장검의 동작별 원본 범위와 발 위치는 `tools/atlas_sources/recipe.json`에 기록한다.
+장검과 CHAIN, 가시 원본이 들어 있는 제작용 ZIP에서 다시 가져올 때만 다음 명령을 실행한다. 첫 명령의 경로는 실제 원본 위치에 맞춘다. 가져오기 도구는 장검·CHAIN 시트와 가시 바리케이드의 흰 배경을 투명하게 처리한다. 장검의 동작별 원본 범위와 발 위치는 `tools/atlas_sources/recipe.json`에 기록한다.
 
 ```powershell
-python tools/import_vessel_art.py "C:/Users/ryz/Downloads/VESSEL_sprites_and_assets.zip"
-powershell -NoProfile -ExecutionPolicy Bypass -File tools/build_uniform_atlases.ps1 -Only dummy
+python tools/import_vessel_art.py "VESSEL_sprites_and_assets.zip"
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File tools/build_uniform_atlases.ps1
 ```

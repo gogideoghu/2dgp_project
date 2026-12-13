@@ -1,48 +1,55 @@
-# DEVELOPMENT — 레벨 구성과 검증
+# VESSEL · 개발과 검증
 
-## 실행 구조
+[설계](GAME_DESIGN.md) · [실행과 조작](../README.md) · [V4 경로와 최근 측정](CAMPAIGN_V4.md)
 
-`main.py`가 SDL 창과 입력, 폰트, 오디오, 120Hz 업데이트를 관리한다. `game_menu.py`는 본편과 개발 레벨, V2 중 선택한 항목을 열고, 인벤토리가 열린 동안에는 시뮬레이션을 멈춘다. 개발 레벨은 R로 초기화한다. 본편은 사망 후 R로 저장된 진행을 복원한다. 경계를 넘을 때는 현재 세션을 유지한다.
+## 소스 구조
 
-`levels/__init__.py`의 `Level`은 공통 플레이어와 전투를 준비한다. `levels/tutorial.py`는 튜토리얼 도면, 함정, 출구와 CHAIN 해금을, `levels/sandbox.py`는 기본 테스트맵의 벽, 적과 능력 시험 장치를 담당한다. 공통 충돌과 카메라는 `world.py`에 있다.
+| 담당 | 파일과 동작 |
+|---|---|
+| 실행 | [main.py](../main.py)가 SDL 창, 입력, 폰트, 소리와 120Hz 업데이트를 관리한다. [game_menu.py](../game_menu.py)가 메뉴, 새 게임 백업과 재도전을 처리한다. |
+| 레벨 | [Level](../levels/__init__.py)이 플레이어와 전투를 준비한다. [V4](../levels/campaign.py), [기본 테스트맵](../levels/sandbox.py), [튜토리얼](../levels/tutorial.py), [V2](../levels/legacy_v2.py)가 진행과 배치를 나눈다. |
+| 월드 | [dock.py](../levels/dock.py)가 고정 지형과 장치, [stream.py](../levels/stream.py)가 스프라이트와 데이터 읽기, [encounters.py](../levels/encounters.py)가 전투원과 보스 활성화를 맡는다. |
+| 이동과 시야 | [controls.py](../controls.py)와 [player.py](../player.py)가 입력과 이동을 처리한다. [world.py](../world.py)의 카메라는 물리 틱에서 갱신하고 [display.py](../display.py)는 계산된 위치를 그린다. |
+| 캐릭터와 전투 | [characters.py](../characters.py)에 수치와 기술 ID가 있다. [combat.py](../combat.py), [vessel_skills.py](../vessel_skills.py), [gauntlet.py](../gauntlet.py), [boss.py](../boss.py)가 타격, 방어와 기술을 처리한다. |
+| 화면과 소리 | [건선거 원화](../levels/drydock_art.py), [인벤토리](../inventory.py), [획득 설명](../levels/mechanics.py), [효과음](../combat_audio.py)을 각각 관리한다. |
 
-## 프로토타입 기능과 검증 범위
+## 월드 데이터를 바꿀 때
 
-- A/D 이동·점프·2단점프·벽점프·벽 미끄러짐·대시·급강하.
-- 가로/세로 카메라, AABB 충돌, 단일 테스트 맵.
-- 기본 공격·패링·피격·대시 무적, 근접/원거리 적과 투사체.
-- TAIL 갈고리 및 공중 공격, CHAIN 착지 광역 공격.
-- 여섯 캐릭터 아틀라스와 테스트 맵에서의 교체.
-- 별도 DUMMY 튜토리얼, CHAIN 보스, 함정.
-- 실드 회복과 교체는 `Combat.is_out_of_combat()`에서 4초 경과와 적 타게팅 여부를 함께 확인한다. 튜토리얼 함정도 공통 피해 경로를 사용한다.
-- `test_display.py`는 SDL 가상 화면에서 전체화면 왕복 전환과 16:9·4:3 출력의 인벤토리 클릭을 검증한다. 스태미나 HUD와 발밑 게이지의 부분 회복 표시는 `test_stamina.py`에서 검증한다.
-- `tests/test_camera.py`는 같은 높이의 급강하, 2단 점프 중 하강 전환, 아래층 착지, 높은 발판, 방향 전환, 견인, 일시정지와 위치 재설정을 확인한다.
-- `tests/test_quiet_gameplay.py`는 교체 알림음, 일반 플레이의 글자 출력, 기믹 설명 순서와 중복 방지, 지도·인벤토리 일시정지, 조사 거리 및 V2 이어하기를 검사한다.
+[배치 원본](../assets/v4/world.json)을 수정했다면 `python levels/stream.py`로 `index.json`, `rules.json`과 `payload.bin`을 함께 생성한다. `python verify.py`는 임시 폴더에 다시 만든 결과를 저장소의 파일과 대조한다. 구역과 통로의 배치, 시작 시야와 중복 읽기 여부도 검사한다.
 
-## 검증
+월드 좌표는 왼쪽 아래가 원점이며 1H는 145px이다. 스프라이트 시트의 잘라낼 영역은 왼쪽 위가 원점이다. [장치와 지형](ROOMS.md), [캐릭터 아틀라스](ANIMATIONS.md), [실제 배포 원화](VESSEL_Resources.md)를 함께 참조한다.
+
+## 자동 검사
 
 ```powershell
 python verify.py
 python -m unittest discover -s tests
 python tools/playthrough_v4.py
-python tools/playthrough_v4.py --render all
-python tools/benchmark_v4.py
-python main.py --campaign --windowed --smoke-test
-python main.py --smoke-test
-python training.py --smoke-test
-python tutorial.py --smoke-test
 ```
 
-`assets/v4/world.json`을 편집하면 `python levels/stream.py`로 index, rules, payload를 함께 다시 만든다. `verify.py`는 임시 폴더에 재생성한 결과와 Git에 등록한 파일을 비교한다. 자동 플레이와 지점 순회 측정은 개별 임시 세이브를 사용한다. [V4 검증 범위](CAMPAIGN_V4.md)를 참고한다.
+[자동 플레이](../tools/playthrough_v4.py)는 임시 저장 폴더에서 GAUNTLET 경로, SHADOW 경로, 전체 구역 경로를 각각 진행하고 저장을 다시 연다. 경로 하나만 확인하려면 `gauntlet`, `shadow` 또는 `all`을 인자로 붙인다. 전체 구역에서 렌더링도 확인하려면 `python tools/playthrough_v4.py --render all`을 사용한다. `python tools/benchmark_v4.py`는 별도의 성능 측정이다.
 
-`tests/test_game_menu.py`는 SDL 키보드와 마우스 이벤트로 두 레벨의 진입·복귀와 인벤토리 닫기를 확인한다. `tests/test_tutorial.py`는 출발 위치, 함정, 일반 적 처치에 따른 문 개방, CHAIN 해금·완료 조건을 검증한다. 기본 테스트맵에서 GAUNTLET 보스 동작을 확인할 때는 `python tutorial.py --gauntlet-boss`를 사용한다.
+| 변경 범위 | 관련 검사 |
+|---|---|
+| 같은 높이 급강하, 2단 점프, 다른 층 착지, 방향 전환, 견인과 일시정지 | [test_camera.py](../tests/test_camera.py) |
+| 교체 알림음 제거, 글자 없는 일반 플레이, 기믹 설명 순서, 이어하기 | [test_quiet_gameplay.py](../tests/test_quiet_gameplay.py) |
+| 구역 상태, 저장, 보너스, 잠금, 장치와 이동 경로 | [test_campaign_v4.py](../tests/test_campaign_v4.py) · [test_dock_routes.py](../tests/test_dock_routes.py) |
+| 메뉴, 전체화면 전환, 인벤토리 입력 | [test_game_menu.py](../tests/test_game_menu.py) · [test_display.py](../tests/test_display.py) · [test_inventory.py](../tests/test_inventory.py) |
+| 피해와 실드, 스태미나, 기술 | [test_combat.py](../tests/test_combat.py) · [test_stamina.py](../tests/test_stamina.py) · [test_vessel_skills.py](../tests/test_vessel_skills.py) |
 
-아틀라스와 모션 검증 도구 및 제작 방식은 [ANIMATIONS.md](ANIMATIONS.md)에 있다.
+## Windows 실행과 배포
 
-## 문서 변경 절차
+```powershell
+python main.py --windowed --smoke-test
+python main.py --campaign --windowed --smoke-test
+python tutorial.py --windowed --smoke-test
+python tutorial.py --gauntlet-boss --windowed --smoke-test
+python training.py --windowed --smoke-test
+python vessel_v2.py --windowed --smoke-test
+```
 
-1. 사용자가 게임 규칙 변경을 확정한 경우 **담당 문서**부터 수정한다.
-2. 변경된 규칙과 연결되는 문서를 링크·요약 수준에서 동기화한다.
-3. 실제 구현 변경과 문서 변경을 구분한다.
-4. 변경된 동작에 한해 최소 회귀 테스트 실행 여부를 기록한다.
-5. 미확정 규칙은 `[미확정]`으로 남겨 임의 결정을 금지한다.
+PyInstaller를 설치한 환경에서 `python -m PyInstaller VESSEL.spec`으로 빌드한다. [빌드 설정](../VESSEL.spec)은 `main.py`를 시작점으로 사용한다. 배포할 때는 `dist/VESSEL` 폴더 전체를 옮긴다. 바로가기는 해당 폴더의 `VESSEL.exe`를 대상으로 하고 시작 위치를 같은 폴더로 둔다. 창 모드로 열 때는 인수에 `--windowed`를 넣는다.
+
+실행 설정은 `vessel_settings.json`에 기록되며 V4의 [진행 저장](SAVE_SYSTEM.md)과 독립적이다. 배포본을 교체할 때는 사용자 설정과 저장 파일을 유지한다.
+
+기능을 바꾸면 [담당 문서](../README.md)와 관련 회귀 검사를 함께 갱신한다. 설계 의도와 현재 관측한 값, 이전 버전의 측정 범위를 구분한다.
