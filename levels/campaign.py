@@ -370,16 +370,16 @@ class CampaignLevel(Level):
             ):
                 self.combat.hazard_cooldown = 1
 
+    def update_view(self, dt):
+        super().update_view(dt)
+        self.world.art.time += dt
+        self.world.refresh(self.player)
+        self.encounters.sync()
+
     def update(self, dt):
-        if self.map_open or self.complete:
-            return
-        if self.combat.hp <= 0:
+        if self.map_open or self.complete or self.combat.hp <= 0:
             return
         w = self.world
-        w.art.time += dt
-        w.track(self.player)
-        w.refresh(self.player)
-        self.encounters.sync()
         self.before_x = self.player.x
         old_flags = self.flags.copy()
         super().update(dt)

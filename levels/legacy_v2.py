@@ -145,6 +145,7 @@ class Campaign:
         if entry:
             portal=next(q for q in self.room['portals'] if q['edge']==entry)
             self.player.x,self.player.y=point(portal['spawn_candidate_H'])
+        self.world.follow(self.player)
         self.state.update(room=rid,entry=entry)
 
     def clear_goal(self):

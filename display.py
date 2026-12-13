@@ -142,7 +142,6 @@ def draw_scene(player, combat, font):
     cx = cy = 0
     sight = None
     if world:
-        world.follow(player)
         world.draw()
         cx, cy = world.camera_x, world.camera_y
         sight = Sight(player, world)

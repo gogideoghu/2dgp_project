@@ -15,7 +15,11 @@ class Level:
         self.tips = MechanicTips()
         self.complete = False
 
+    def update_view(self, dt):
+        self.world.track(self.player, dt=dt)
+
     def update(self, dt):
+        self.update_view(dt)
         self.tips.update(dt)
         self.combat.update(dt)
 

@@ -31,8 +31,20 @@ def sweep_box(box, dx, dy, walls):
     return dx, max(dy, floor-bottom), grounded
 
 
+def follow_axis(current, target, dt, rate, margin):
+    """Ease toward a real position without passing it or losing sight of the hero."""
+    distance = target - current
+    if abs(distance) < 0.25:
+        return target
+    # Close large gaps more promptly. Keep the final approach gentle after landing.
+    response = rate + 8 * min(1, (distance / margin) ** 2)
+    remaining = distance * math.exp(-response * dt)
+    return target - max(-margin, min(margin, remaining))
+
+
 class World:
     base_walls = ()
+    camera_height = s.CAMERA_FOLLOW_HEIGHT
     background_file = 'vessel_vaults.png'
     terrain_color = (182, 204, 202)
 
@@ -46,6 +58,7 @@ class World:
         self.powered = False
         self.camera_x = 0
         self.camera_y = 0
+        self._rise_speed = self._pan_speed = 0.0
         self.textures = None
 
     def update_sensor(self, cloaked, player_box):
@@ -77,8 +90,49 @@ class World:
         self.terrain = StoneTerrain(self.terrain_color)
 
     def follow(self, player):
-        self.camera_x = max(0, min(self.width - s.WIDTH, player.x - s.WIDTH / 2))
-        self.camera_y = max(0, min(self.height - s.HEIGHT, player.y - s.CAMERA_FOLLOW_HEIGHT))
+        # Establish the initial view before the first simulation tick.
+        self.track(player, snap=True)
+
+    def pan_horizontal(self, center, dt):
+        target = max(center - 56, min(self.camera_x, center + 56))
+        eased = follow_axis(self.camera_x, target, dt, rate=8, margin=270)
+        # Pulls and knockbacks can move the body hundreds of pixels in one tick.
+        # Accelerate into the pan, but stop as soon as the player is back inside.
+        direction = 1 if eased > self.camera_x else -1
+        speed = min(840, max(0, direction * self._pan_speed) + 4200 * dt)
+        x = self.camera_x + direction * min(abs(eased - self.camera_x), speed * dt)
+        return max(center - 420, min(center + 420, x))
+
+    def pan_vertical(self, player, target, dt):
+        if not player.is_grounded:
+            if player.fast_fall_requested or player.fast_falling:
+                # Cancel a climb immediately on DOWN, even before the next physics step.
+                target = min(target, self.camera_y)
+            else:
+                target = max(target - s.JUMP_HEIGHT - 8, min(self.camera_y, target))
+        if target <= self.camera_y:
+            # Never lead the feet on descent. Limit the gap on deep drops.
+            return follow_axis(self.camera_y, target, dt, rate=7, margin=145)
+
+        # Ease into a higher landing, keeping room for the head on repeated jumps.
+        speed = min(self._rise_speed + 2700 * dt, 440 if player.is_grounded else 900)
+        eased = follow_axis(self.camera_y, target, dt, rate=7, margin=160)
+        headroom = player.y + s.PLAYER_HEIGHT + 48 - s.HEIGHT
+        return max(headroom, min(eased, self.camera_y + speed * dt))
+
+    def track(self, player, snap=False, dt=1/120):
+        if not snap and dt <= 0:
+            return
+        x = player.x - s.WIDTH / 2
+        y = player.y - self.camera_height
+        if not snap:
+            x = self.pan_horizontal(x, dt)
+            y = self.pan_vertical(player, y, dt)
+        x = max(0, min(self.width - s.WIDTH, x))
+        y = max(0, min(self.height - s.HEIGHT, y))
+        self._pan_speed = 0.0 if snap else (x - self.camera_x) / dt
+        self._rise_speed = 0.0 if snap else max(0.0, (y - self.camera_y) / dt)
+        self.camera_x, self.camera_y = x, y
 
     def resolve(self, player, old_x, old_y):
         half = s.COLLISION_WIDTH / 2

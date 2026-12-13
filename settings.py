@@ -51,7 +51,7 @@ DASH_JUMP_BOOST = 600.0
 AIR_BOOST_DECAY = 2.5
 WALL_CONTACT_DISTANCE = 5.0
 WALL_SLIDE_SPEED = 60.0
-# Start following slightly above ground so a normal jump also moves the view.
+# Resting screen height of the feet in the training, sandbox and V2 levels.
 CAMERA_FOLLOW_HEIGHT = HEIGHT * .32
 WALL_JUMP_PUSH = 240.0
 WALL_JUMP_RELEASE = 0.20

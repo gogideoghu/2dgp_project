@@ -102,6 +102,7 @@ REQUIRES = {
 
 class Dock(World):
     width, height = 23200, 12760
+    camera_height = 245
     arena_bounds = (11087, 7384, 12816, 8611)
 
     def __init__(self, flags):
@@ -131,17 +132,8 @@ class Dock(World):
         self.targets = {'P14.LOCK': self.gates['P14.LOCK'], 'B3.crack': self.gates['B3.crack']}
         self.anchors = ()
 
-    def follow(self, player):
-        # Camera advances in simulation ticks, independently of drawing frequency.
-        pass
-
-    def track(self, player, snap=False):
-        bias = min(135, max(-135, player.vx * 0.30))
-        x = player.x - 640 + bias
-        y = player.y - 245 + min(0, player.vy * 0.22)
-        alpha = 1 if snap else 0.105
-        self.camera_x = max(0, min(self.width - 1280, self.camera_x + alpha * (x - self.camera_x)))
-        self.camera_y = max(0, min(self.height - 720, self.camera_y + alpha * (y - self.camera_y)))
+    def track(self, player, snap=False, dt=1/120):
+        super().track(player, snap=snap, dt=dt)
         self.eye = (self.camera_x, self.camera_y, self.camera_x + 1280, self.camera_y + 720)
 
     def refresh(self, player):
